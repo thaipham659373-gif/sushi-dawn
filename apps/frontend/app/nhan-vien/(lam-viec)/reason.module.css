@@ -1,0 +1,96 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.field input:focus {
+  border-color: var(--forest);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.field input.invalid {
+  border-color: var(--red);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset,
+.presetOn {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.preset:hover {
+  border-color: var(--forest);
+}
+.presetOn {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--red);
+  font-size: 12.5px;
+}
+
+.stepper {
+  display: inline-grid;
+  grid-template-columns: 36px 46px 36px;
+  height: 38px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.stepper button {
+  border: 0;
+  background: var(--paper);
+  color: var(--forest);
+  font-size: 18px;
+  line-height: 1;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--forest-soft);
+}
+.stepper button:disabled {
+  color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+.stepper input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--border);
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+.stepper input:focus {
+  outline: none;
+  background: var(--forest-soft);
+}

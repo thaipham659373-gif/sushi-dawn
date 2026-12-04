@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Đang offline · Sushi Dawn Quản lý</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 24px;
+        place-items: center;
+        background: #fafbf8;
+        color: #25362e;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        box-sizing: border-box;
+      }
+      main {
+        max-width: 420px;
+        text-align: center;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+      }
+      h1 {
+        margin: 18px 0 8px;
+        color: #183c32;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 22px;
+        color: #65746a;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      button {
+        min-height: 46px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #b7442b;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/quan-ly/icon-192.png" alt="" />
+      <h1>Bạn đang offline</h1>
+      <p>
+        Không kết nối được máy chủ Sushi Dawn nên chưa mở được trang này. Báo cáo luôn lấy số mới từ máy chủ,
+        vì vậy cần có mạng để xem. Kiểm tra Wi-Fi hoặc 4G rồi thử lại.
+      </p>
+      <button type="button" onclick="location.reload()">Thử lại</button>
+    </main>
+    <script>
+      window.addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

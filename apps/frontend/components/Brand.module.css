@@ -1,0 +1,56 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  padding-top: max(14px, env(safe-area-inset-top));
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--forest-deep);
+  line-height: 1.2;
+}
+
+.tag {
+  font-size: 9px;
+  letter-spacing: 2.1px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.table {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 11px;
+  font-weight: 700;
+  color: var(--forest);
+  font-size: 13px;
+  white-space: nowrap;
+}

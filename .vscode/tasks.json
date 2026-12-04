@@ -1,0 +1,64 @@
+{
+  // Chạy bằng menu Terminal > Run Task... (không cần gõ lệnh).
+  // Trên Windows các task dùng cmd.exe nên không vướng chặn script của PowerShell.
+  "version": "2.0.0",
+  "windows": { "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } } },
+  "tasks": [
+    {
+      "label": "1. Cài lần đầu",
+      "detail": "npm install, tạo .env, tạo bảng, tài khoản quản lý, nhập thực đơn + ảnh",
+      "type": "shell",
+      "command": "node scripts/lan-dau.mjs ${input:matKhauPostgres}",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Backend (cổng 4000)",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "sushi-backend",
+        "pattern": { "regexp": "^__khong_bao_gio_khop__$" },
+        "background": { "activeBegins": true, "beginsPattern": ".", "endsPattern": "Sushi Dawn API" }
+      }
+    },
+    {
+      "label": "Frontend (cổng 3000)",
+      "type": "shell",
+      "command": "npm run dev:frontend",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "sushi-frontend",
+        "pattern": { "regexp": "^__khong_bao_gio_khop__$" },
+        "background": { "activeBegins": true, "beginsPattern": ".", "endsPattern": "Ready in" }
+      }
+    },
+    {
+      "label": "2. Chạy web (backend + frontend)",
+      "detail": "Mở 2 terminal: backend http://127.0.0.1:4000, frontend http://localhost:3000",
+      "dependsOn": ["Backend (cổng 4000)", "Frontend (cổng 3000)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Tạo dữ liệu mẫu + link QR",
+      "detail": "5 bàn, nhân viên, bảng giá, mở lượt bàn B01, in link QR (backend phải đang chạy)",
+      "type": "shell",
+      "command": "npx tsx scripts/seed-dev.ts",
+      "options": { "cwd": "${workspaceFolder}/apps/backend" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "matKhauPostgres",
+      "type": "promptString",
+      "description": "Mật khẩu tài khoản postgres (đặt lúc cài PostgreSQL). Chỉ cần lần đầu, khi chưa có .env",
+      "password": true
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "/quan-ly",
+  "name": "Sushi Dawn · Quản lý",
+  "short_name": "SD Quản lý",
+  "description": "Báo cáo doanh thu, khách, thời gian phục vụ và quản trị quán Sushi Dawn.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/quan-ly",
+  "scope": "/quan-ly",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafbf8",
+  "theme_color": "#ffffff",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/quan-ly/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/quan-ly/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/quan-ly/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Doanh thu",
+      "url": "/quan-ly/doanh-thu",
+      "icons": [{ "src": "/quan-ly/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bill & giao dịch",
+      "url": "/quan-ly/bill",
+      "icons": [{ "src": "/quan-ly/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+/* M14 · Thực đơn buffet + phần dùng chung của các màn thực đơn (ảnh món, nút xác nhận). */
+
+.headButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.headButtons :global(.btn) {
+  text-decoration: none;
+}
+
+.saved {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.saved span {
+  flex: 1;
+}
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+/* ---------- Thanh lọc ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.search:focus-within,
+.select:focus {
+  border-color: var(--forest);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+}
+.select {
+  min-height: 48px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+}
+.status {
+  margin: 0;
+}
+.empty {
+  color: var(--muted);
+}
+
+/* ---------- Nhóm + thẻ món ---------- */
+.section {
+  margin-bottom: 28px;
+}
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: var(--forest-deep);
+  font-size: 18px;
+}
+.groupTitle small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  scroll-margin-top: 120px;
+}
+.cardArchived {
+  background: #f7f8f5;
+}
+.cardArchived .cardMain {
+  opacity: 0.7;
+}
+.cardSaved {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.cardMain {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+}
+.cardText {
+  flex: 1;
+  min-width: 0;
+}
+.cardText h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+.spec {
+  margin: 3px 0 0;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 600;
+}
+.desc {
+  display: -webkit-box;
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.noImage {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.thumb,
+.thumbEmpty {
+  flex: none;
+  border-radius: 12px;
+  background: #eef1ec;
+  object-fit: cover;
+}
+.thumbEmpty {
+  display: inline-grid;
+  place-items: center;
+  color: #9aa59d;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cardActions :global(.btn) {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.dangerGhost {
+  color: var(--red);
+}
+.dangerBtn {
+  background: var(--red);
+}
+.dangerBtn:hover {
+  background: #93322c;
+}
+.confirm,
+.confirmDanger {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--forest-soft);
+}
+.confirmDanger {
+  background: var(--red-bg);
+}
+.confirm p,
+.confirmDanger p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .headButtons {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+  .headButtons :global(.btn) {
+    width: 100%;
+  }
+  .select,
+  .status {
+    width: 100%;
+  }
+}

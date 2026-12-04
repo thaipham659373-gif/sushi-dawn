@@ -1,0 +1,305 @@
+/* Phần dùng chung của các màn báo cáo: bộ chọn kỳ, biểu đồ cột, bảng số liệu. */
+
+.picker {
+  margin-bottom: 22px;
+}
+.pickerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.presets {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.group {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+.dates label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.dates input {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.periodText {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Thẻ số liệu ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.tiles article {
+  min-width: 0;
+  margin: 0;
+  animation: tileIn 0.34s var(--ease-out) backwards;
+}
+/* Thẻ số liệu hiện lần lượt */
+.tiles article:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.tiles article:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.tiles article:nth-child(4) {
+  animation-delay: 0.12s;
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Biểu đồ ---------- */
+.chart {
+  margin: 0;
+}
+.chartTitle {
+  margin-bottom: 14px;
+  color: var(--forest-deep);
+  font-size: 17px;
+  font-weight: 700;
+}
+.chartEmpty {
+  margin: 0;
+  padding: 40px 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.plot {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-rows: 210px auto;
+}
+.axis {
+  position: relative;
+}
+.axis span {
+  position: absolute;
+  right: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.area {
+  position: relative;
+}
+.grid,
+.zero {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid #edf0e9;
+}
+.zero {
+  border-top: 1px solid #b9c4b8;
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+}
+.slot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.slot:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
+}
+.bar {
+  position: absolute;
+  left: 50%;
+  width: min(30px, 70%);
+  border-radius: 4px 4px 0 0;
+  transform: translateX(-50%);
+  transform-origin: bottom;
+  transition: opacity 0.15s;
+  /* Cột mọc lên từ đường 0 (dùng thuộc tính scale riêng để không đè translateX). */
+  animation: barGrow 0.55s var(--ease-out) backwards;
+}
+.barNeg {
+  border-radius: 0 0 4px 4px;
+  transform-origin: top;
+}
+@keyframes barGrow {
+  from {
+    scale: 1 0;
+  }
+}
+.bars:hover .bar:not(.barOn) {
+  opacity: 0.55;
+}
+.tip {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(24, 60, 50, 0.14);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tip b {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tip small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.slot:first-child .tip {
+  left: 0;
+  transform: translate(0, -100%);
+}
+.slot:last-child .tip {
+  right: 0;
+  left: auto;
+  transform: translate(0, -100%);
+}
+.xLabels {
+  grid-column: 2;
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+}
+.xLabels span {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- Bảng số liệu ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tableWrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+.table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.table .r {
+  text-align: right;
+}
+.table tfoot td {
+  border-top: 2px solid var(--forest-deep);
+  font-weight: 700;
+}
+.table a {
+  color: var(--forest);
+  font-weight: 600;
+}
+.muted {
+  color: var(--muted);
+}
+.sectionTitle {
+  margin: 0 0 6px;
+}
+.note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.more {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .plot {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: 180px auto;
+  }
+  .group {
+    width: 100%;
+  }
+}
+.footNote {
+  margin-top: 20px;
+}

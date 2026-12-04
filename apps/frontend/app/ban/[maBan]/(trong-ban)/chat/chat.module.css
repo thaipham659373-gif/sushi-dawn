@@ -1,0 +1,213 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 20px 190px; /* chừa chỗ cho ô nhập + tin nhanh */
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #fff;
+  font-weight: 700;
+}
+.head h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--forest-deep);
+}
+.head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 14px 0 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+.empty {
+  margin: 0;
+  padding: 36px 8px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 82%;
+  animation: rise 0.25s var(--ease-out) both;
+}
+.rowMe {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.who {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bubble {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.me {
+  background: var(--forest);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+.staff {
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  border-bottom-left-radius: 5px;
+}
+.other {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 5px;
+}
+.sending {
+  opacity: 0.6;
+}
+.time {
+  font-size: 11px;
+  color: var(--muted);
+}
+.retry {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.composer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+}
+.composer > * {
+  width: 100%;
+  max-width: 608px;
+  margin: 0 auto;
+}
+.quick {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.quick::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest);
+}
+.chip:hover {
+  background: var(--forest-soft);
+}
+.inputRow {
+  display: flex;
+  gap: 8px;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 23px;
+  font-size: 16px; /* 16px để iPhone không tự phóng to */
+}
+.input:focus {
+  outline: none;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 4px var(--forest-soft);
+}
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+  transition: transform 0.12s;
+}
+.send:active {
+  transform: scale(0.92);
+}
+.send:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+}
+.error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--red-bg);
+  color: var(--red);
+  font-size: 12px;
+}
+.closed {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* CSS Modules đổi tên @keyframes theo từng file, nên keyframes dùng ở đây phải khai báo lại trong file. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -1,0 +1,1307 @@
+{
+  "zipEntries": [
+    "[Content_Types].xml",
+    "_rels/.rels",
+    "xl/workbook.xml",
+    "xl/_rels/workbook.xml.rels",
+    "xl/theme/theme1.xml",
+    "xl/styles.xml",
+    "xl/sharedStrings.xml",
+    "xl/drawings/drawing1.xml",
+    "xl/media/image1.png",
+    "xl/media/image2.png",
+    "xl/media/image3.png",
+    "xl/media/image4.png",
+    "xl/media/image5.png",
+    "xl/media/image6.png",
+    "xl/media/image7.png",
+    "xl/media/image8.png",
+    "xl/media/image9.png",
+    "xl/media/image10.png",
+    "xl/media/image11.png",
+    "xl/media/image12.png",
+    "xl/media/image13.png",
+    "xl/media/image14.png",
+    "xl/media/image15.png",
+    "xl/media/image16.png",
+    "xl/media/image17.png",
+    "xl/media/image18.png",
+    "xl/media/image19.png",
+    "xl/media/image20.png",
+    "xl/media/image21.png",
+    "xl/media/image22.png",
+    "xl/media/image23.png",
+    "xl/media/image24.png",
+    "xl/media/image25.png",
+    "xl/media/image26.png",
+    "xl/media/image27.png",
+    "xl/media/image28.png",
+    "xl/media/image29.png",
+    "xl/media/image30.png",
+    "xl/media/image31.png",
+    "xl/media/image32.png",
+    "xl/media/image33.png",
+    "xl/media/image34.png",
+    "xl/media/image35.png",
+    "xl/media/image36.png",
+    "xl/media/image37.png",
+    "xl/media/image38.png",
+    "xl/media/image39.png",
+    "xl/media/image40.png",
+    "xl/media/image41.png",
+    "xl/media/image42.png",
+    "xl/media/image43.png",
+    "xl/media/image44.png",
+    "xl/media/image45.png",
+    "xl/media/image46.png",
+    "xl/media/image47.png",
+    "xl/media/image48.png",
+    "xl/media/image49.png",
+    "xl/media/image50.png",
+    "xl/media/image51.png",
+    "xl/media/image52.png",
+    "xl/media/image53.png",
+    "xl/media/image54.png",
+    "xl/media/image55.png",
+    "xl/media/image56.png",
+    "xl/media/image57.png",
+    "xl/worksheets/sheet1.xml",
+    "xl/media/image59.png",
+    "xl/media/image60.png",
+    "xl/media/image61.png",
+    "xl/media/image62.png",
+    "xl/media/image63.png",
+    "xl/media/image64.png",
+    "xl/media/image65.png",
+    "xl/media/image66.png",
+    "xl/media/image67.png",
+    "xl/media/image68.png",
+    "xl/media/image58.png",
+    "xl/charts/chart1.xml",
+    "xl/worksheets/sheet2.xml",
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/_rels/sheet1.xml.rels",
+    "xl/worksheets/_rels/sheet2.xml.rels",
+    "xl/drawings/_rels/drawing1.xml.rels",
+    "xl/drawings/_rels/drawing2.xml.rels",
+    "xl/drawings/drawing2.xml",
+    "docProps/core.xml",
+    "docProps/app.xml",
+    "xl/calcChain.xml"
+  ],
+  "sheets": [
+    {
+      "rows": [
+        {
+          "row": 1,
+          "cells": {
+            "A": "THỰC ĐƠN NHÀ HÀNG SUSHI & SASHIMI — BẢNG GIÁ, NGUYÊN LIỆU CHẾ BIẾN & HÌNH ẢNH",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": "",
+            "F": "",
+            "G": ""
+          }
+        },
+        {
+          "row": 2,
+          "cells": {
+            "A": "Tổng hợp 68 món ăn & thức uống trích xuất từ thực đơn gốc kèm ảnh minh họa, định lượng, công thức nguyên liệu và link tra cứu ảnh tương tự chất lượng cao",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": "",
+            "F": "",
+            "G": ""
+          }
+        },
+        {
+          "row": 3,
+          "cells": {}
+        },
+        {
+          "row": 4,
+          "cells": {
+            "A": "Mã món",
+            "B": "Hình ảnh",
+            "C": "Tên món ăn / Thức uống",
+            "D": "Danh mục",
+            "E": "Quy cách / Khối lượng",
+            "F": "Giá bán (VNĐ)",
+            "G": "Nguyên liệu chế biến chính & Gia vị"
+          }
+        },
+        {
+          "row": 5,
+          "cells": {
+            "A": "MN-001",
+            "B": "",
+            "C": "Rong Nho + Sốt mè",
+            "D": "Khai vị & Salad",
+            "E": "1 phần",
+            "F": "35000",
+            "G": "Rong nho tươi tách nước, sốt mè rang Nhật Bản (Goma dressing), đá viên ngâm giòn"
+          }
+        },
+        {
+          "row": 6,
+          "cells": {
+            "A": "MN-002",
+            "B": "",
+            "C": "Rong biển trộn mè (Đĩa)",
+            "D": "Khai vị & Salad",
+            "E": "1 đĩa",
+            "F": "29000",
+            "G": "Rong biển tươi Wakame thái sợi, dầu mè, hạt mè rang, giấm gạo, nước tương, đường, ớt sợi"
+          }
+        },
+        {
+          "row": 7,
+          "cells": {
+            "A": "MN-003",
+            "B": "",
+            "C": "Salad rong nho sốt mè rang",
+            "D": "Khai vị & Salad",
+            "E": "1 phần",
+            "F": "45000",
+            "G": "Rong nho tươi, xà lách, bắp cải tím, cà chua bi, bắp mỹ, dưa leo, sốt mè rang Nhật Bản"
+          }
+        },
+        {
+          "row": 8,
+          "cells": {
+            "A": "MN-004",
+            "B": "",
+            "C": "Salad Da cá hồi",
+            "D": "Khai vị & Salad",
+            "E": "1 phần",
+            "F": "72000",
+            "G": "Da cá hồi chiên giòn, xà lách lô lô, cà chua bi, dưa leo, trứng cá chuồn (tobiko), sốt mè rang / mayonnaise"
+          }
+        },
+        {
+          "row": 9,
+          "cells": {
+            "A": "MN-005",
+            "B": "",
+            "C": "Salad cá ngừ",
+            "D": "Khai vị & Salad",
+            "E": "1 phần",
+            "F": "72000",
+            "G": "Cá ngừ ngâm dầu / cá ngừ áp chảo, xà lách tươi, cà chua bi, hành tây, bắp ngọt, sốt mè rang hoặc sốt mayonnaise"
+          }
+        },
+        {
+          "row": 10,
+          "cells": {
+            "A": "MN-006",
+            "B": "",
+            "C": "Cá hồi sống 5 miếng",
+            "D": "Món sống & Sashimi",
+            "E": "5 miếng",
+            "F": "120000",
+            "G": "Phi lê cá hồi tươi sống (Salmon sashimi), củ cải trắng bào sợi, lá tía tô, mù tạt (wasabi), gừng hồng, nước tương"
+          }
+        },
+        {
+          "row": 11,
+          "cells": {
+            "A": "MN-007",
+            "B": "",
+            "C": "Cá hồi sống 10 miếng",
+            "D": "Món sống & Sashimi",
+            "E": "10 miếng",
+            "F": "230000",
+            "G": "Phi lê cá hồi tươi sống cắt dày (10 lát), củ cải trắng bào sợi, lá tía tô, wasabi tươi, gừng hồng, nước tương Nhật"
+          }
+        },
+        {
+          "row": 12,
+          "cells": {
+            "A": "MN-008",
+            "B": "",
+            "C": "Cá hồi sống 20 miếng (Tặng 1 phần rong nho)",
+            "D": "Món sống & Sashimi",
+            "E": "20 miếng + 1 rong nho",
+            "F": "460000",
+            "G": "Phi lê cá hồi tươi sống (20 lát), rong nho tươi, sốt mè rang, củ cải trắng bào, lá tía tô, wasabi, nước tương"
+          }
+        },
+        {
+          "row": 13,
+          "cells": {
+            "A": "MN-009",
+            "B": "",
+            "C": "Cá hồi dĩa",
+            "D": "Món sống & Sashimi",
+            "E": "1 dĩa",
+            "F": "135000",
+            "G": "Phi lê cá hồi tươi xếp dĩa tròn, củ cải trắng bào sợi, ngò tây/tía tô, chanh tươi, wasabi, nước tương"
+          }
+        },
+        {
+          "row": 14,
+          "cells": {
+            "A": "MN-010",
+            "B": "",
+            "C": "Sashimi cá hồi",
+            "D": "Món sống & Sashimi",
+            "E": "1 khay lớn",
+            "F": "179000",
+            "G": "Phi lê cá hồi tươi cắt lát dày, củ cải bào, lá tía tô, mù tạt wasabi, gừng hồng ngâm chua, nước tương Kikkoman"
+          }
+        },
+        {
+          "row": 15,
+          "cells": {
+            "A": "MN-011",
+            "B": "",
+            "C": "Sashimi Cá trích ép trứng vàng",
+            "D": "Món sống & Sashimi",
+            "E": "1 phần",
+            "F": "85000",
+            "G": "Cá trích ngâm giấm ép trứng cá chuồn vàng (Kogane Kazunoko Nishin), củ cải trắng bào, lá tía tô, wasabi, nước tương"
+          }
+        },
+        {
+          "row": 16,
+          "cells": {
+            "A": "MN-012",
+            "B": "",
+            "C": "Sashimi Cá Trích ép trứng vàng 10 miếng",
+            "D": "Món sống & Sashimi",
+            "E": "10 miếng",
+            "F": "139000",
+            "G": "10 lát cá trích ép trứng vàng cắt xéo, củ cải trắng bào sợi, lá tía tô, chanh, wasabi, gừng hồng, nước tương"
+          }
+        },
+        {
+          "row": 17,
+          "cells": {
+            "A": "MN-013",
+            "B": "",
+            "C": "Sashimi Bạch Tuộc 10 miếng",
+            "D": "Món sống & Sashimi",
+            "E": "10 miếng",
+            "F": "139000",
+            "G": "Râu bạch tuộc Nhật luộc chín tới cắt lát (Tako sashimi - 10 miếng), củ cải bào, lá tía tô, tắc/chanh, wasabi, nước tương"
+          }
+        },
+        {
+          "row": 18,
+          "cells": {
+            "A": "MN-014",
+            "B": "",
+            "C": "Sashimi set 1",
+            "D": "Món sống & Sashimi",
+            "E": "18 miếng",
+            "F": "310000",
+            "G": "6 miếng Sò Đỏ (Hokkigai), 6 miếng Cá Trích ép trứng, 6 miếng Bạch Tuộc (Tako), củ cải bào, lá tía tô, wasabi, nước tương"
+          }
+        },
+        {
+          "row": 19,
+          "cells": {
+            "A": "MN-015",
+            "B": "",
+            "C": "Sashimi set 3",
+            "D": "Món sống & Sashimi",
+            "E": "1 set thập cẩm",
+            "F": "179000",
+            "G": "Cá hồi tươi, bạch tuộc luộc, cá trích ép trứng, sò đỏ Nhật, củ cải trắng bào, lá tía tô, wasabi, gừng hồng"
+          }
+        },
+        {
+          "row": 20,
+          "cells": {
+            "A": "MN-016",
+            "B": "",
+            "C": "Sashimi set 4 (Tặng kèm 1 salad rong nho)",
+            "D": "Món sống & Sashimi",
+            "E": "24 miếng + 1 salad",
+            "F": "370000",
+            "G": "6 sò đỏ, 6 cá hồi, 6 cá trích ép trứng, 6 bạch tuộc, tặng kèm 1 phần salad rong nho sốt mè, củ cải bào, tía tô, wasabi"
+          }
+        },
+        {
+          "row": 21,
+          "cells": {
+            "A": "MN-017",
+            "B": "",
+            "C": "Sashimi set 5 (Tặng kèm 1 salad da cá hồi 59k)",
+            "D": "Món sống & Sashimi",
+            "E": "33 miếng + 1 salad",
+            "F": "715000",
+            "G": "9 cá hồi, 9 cá trích ép trứng, 9 bạch tuộc, 6 sò đỏ, tặng kèm 1 salad da cá hồi chiên giòn, củ cải bào, tía tô, wasabi"
+          }
+        },
+        {
+          "row": 22,
+          "cells": {
+            "A": "MN-018",
+            "B": "",
+            "C": "Cơm nấm cá hồi sống",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "4 viên",
+            "F": "68000",
+            "G": "Cơm trộn giấm Nhật (Shari), 4 lát cá hồi tươi sống (Salmon Nigiri), mù tạt wasabi, nước tương, gừng hồng"
+          }
+        },
+        {
+          "row": 23,
+          "cells": {
+            "A": "MN-019",
+            "B": "",
+            "C": "Cơm nấm Sò Đỏ",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "44000",
+            "G": "Cơm sushi trộn giấm, 2 miếng sò đỏ Bắc Cực (Hokkigai), lá rong biển khô (Nori) quấn ngang"
+          }
+        },
+        {
+          "row": 24,
+          "cells": {
+            "A": "MN-020",
+            "B": "",
+            "C": "Sushi lươn nhật",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "40000",
+            "G": "Cơm sushi trộn giấm, lươn Nhật nướng sốt Kabayaki (Unagi), đai rong biển Nori, mè trắng rang"
+          }
+        },
+        {
+          "row": 25,
+          "cells": {
+            "A": "MN-021",
+            "B": "",
+            "C": "Tôm nướng phô mai",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "34000",
+            "G": "Cơm sushi, tôm luộc xẻ bướm (Ebi), phô mai lát/bào, sốt mayonnaise khò lửa (Aburi), trứng cá chuồn"
+          }
+        },
+        {
+          "row": 26,
+          "cells": {
+            "A": "MN-022",
+            "B": "",
+            "C": "Sốt cá hồi nướng (món mới)",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "24000",
+            "G": "Cơm sushi cuộn rong biển Nori (Gunkan), cá hồi nướng băm nhuyễn trộn sốt mayonnaise, sốt teriyaki, mè rang"
+          }
+        },
+        {
+          "row": 27,
+          "cells": {
+            "A": "MN-023",
+            "B": "",
+            "C": "Rong biển trộn mè (Gunkan)",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "24000",
+            "G": "Cơm sushi, lá rong biển khô Nori cuộn phễu (Gunkan), rong biển tươi trộn mè Wakame"
+          }
+        },
+        {
+          "row": 28,
+          "cells": {
+            "A": "MN-024",
+            "B": "",
+            "C": "Cơm nắm thanh cua chiên",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "4 viên",
+            "F": "30000",
+            "G": "Cơm sushi trộn giấm, thanh cua Nhật (Kanikama) tẩm bột chiên giòn, đai rong biển Nori, sốt tương/mayo"
+          }
+        },
+        {
+          "row": 29,
+          "cells": {
+            "A": "MN-025",
+            "B": "",
+            "C": "Sốt Cua (món mới)",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "25000",
+            "G": "Cơm sushi cuộn rong biển Nori (Gunkan), thịt thanh cua xé sợi trộn sốt mayonnaise béo ngậy"
+          }
+        },
+        {
+          "row": 30,
+          "cells": {
+            "A": "MN-026",
+            "B": "",
+            "C": "Cơm nắm thanh cua",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "15000",
+            "G": "Cơm sushi trộn giấm, thanh cua Nhật (Kani), đai rong biển khô Nori quấn giữa"
+          }
+        },
+        {
+          "row": 31,
+          "cells": {
+            "A": "MN-027",
+            "B": "",
+            "C": "Trứng cá chuồn cam",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "25000",
+            "G": "Cơm sushi, lá rong biển Nori quấn Gunkan, trứng cá chuồn màu cam (Orange Tobiko) giòn tan"
+          }
+        },
+        {
+          "row": 32,
+          "cells": {
+            "A": "MN-028",
+            "B": "",
+            "C": "Sốt mayo cá ngừ đại dương",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "20000",
+            "G": "Cơm sushi, lá rong biển Nori, cá ngừ đại dương hấp chín xé nhuyễn trộn sốt mayonnaise và hành tây"
+          }
+        },
+        {
+          "row": 33,
+          "cells": {
+            "A": "MN-029",
+            "B": "",
+            "C": "Cá trích ép trứng vàng (Nigiri)",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "20000",
+            "G": "Cơm sushi trộn giấm, lát cá trích ép trứng vàng (Kazunoko Nishin), đai rong biển Nori"
+          }
+        },
+        {
+          "row": 34,
+          "cells": {
+            "A": "MN-030",
+            "B": "",
+            "C": "Bạch tuộc luộc",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "20000",
+            "G": "Cơm sushi trộn giấm, lát bạch tuộc luộc giòn (Tako), đai rong biển khô Nori"
+          }
+        },
+        {
+          "row": 35,
+          "cells": {
+            "A": "MN-031",
+            "B": "",
+            "C": "Tôm Luộc",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "24000",
+            "G": "Cơm sushi trộn giấm, tôm sú luộc xẻ bướm (Ebi Nigiri)"
+          }
+        },
+        {
+          "row": 36,
+          "cells": {
+            "A": "MN-032",
+            "B": "",
+            "C": "Sốt mayo rau củ",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "20000",
+            "G": "Cơm sushi quấn rong biển Nori, bắp ngọt, cà rốt, đậu Hà Lan/dưa leo hạt lựu trộn sốt mayonnaise"
+          }
+        },
+        {
+          "row": 37,
+          "cells": {
+            "A": "MN-033",
+            "B": "",
+            "C": "Trứng cá chuồn đen",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "25000",
+            "G": "Cơm sushi, lá rong biển Nori quấn Gunkan, trứng cá chuồn đen (Black Tobiko nhuộm mực ống)"
+          }
+        },
+        {
+          "row": 38,
+          "cells": {
+            "A": "MN-034",
+            "B": "",
+            "C": "Trứng cá chuồn đỏ",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "25000",
+            "G": "Cơm sushi, lá rong biển Nori quấn Gunkan, trứng cá chuồn đỏ (Red Tobiko)"
+          }
+        },
+        {
+          "row": 39,
+          "cells": {
+            "A": "MN-035",
+            "B": "",
+            "C": "Trứng cá chuồn vị wasabi xanh",
+            "D": "Sushi Nigiri & Gunkan",
+            "E": "2 viên",
+            "F": "25000",
+            "G": "Cơm sushi, lá rong biển Nori quấn Gunkan, trứng cá chuồn xanh vị mù tạt (Wasabi Tobiko)"
+          }
+        },
+        {
+          "row": 40,
+          "cells": {
+            "A": "MN-036",
+            "B": "",
+            "C": "Cơm cuộn lươn nhật nướng",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "84000",
+            "G": "Cơm sushi, rong biển Nori, lươn Nhật nướng phủ trên, thanh cua, dưa leo, trứng cuộn, sốt Unagi (Kabayaki), mè rang"
+          }
+        },
+        {
+          "row": 41,
+          "cells": {
+            "A": "MN-037",
+            "B": "",
+            "C": "Maki cá hồi chiên sốt teriyaki",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "1 phần 8 viên",
+            "F": "84000",
+            "G": "Cơm sushi, rong biển Nori, nhân cá hồi chiên giòn, dưa leo, phủ sốt Teriyaki, sốt mayonnaise, chà bông/mè"
+          }
+        },
+        {
+          "row": 42,
+          "cells": {
+            "A": "MN-038",
+            "B": "",
+            "C": "Cơm cuộn phủ rong biển trộn mè",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "59000",
+            "G": "Cơm sushi, rong biển Nori, nhân thanh cua/tôm chiên, dưa leo, phủ rong biển Wakame trộn mè và trứng cá chuồn đỏ"
+          }
+        },
+        {
+          "row": 43,
+          "cells": {
+            "A": "MN-039",
+            "B": "",
+            "C": "Cơm cuộn cá hồi nướng trứng cá chuồn",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "1 phần 4 viên",
+            "F": "69000",
+            "G": "Cơm sushi, rong biển Nori, nhân thanh cua, dưa leo, phủ cá hồi khò lửa (Aburi), sốt mayo, trứng cá chuồn cam"
+          }
+        },
+        {
+          "row": 44,
+          "cells": {
+            "A": "MN-040",
+            "B": "",
+            "C": "Cơm cuộn cá hồi sống",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "1 phần 4 viên",
+            "F": "59000",
+            "G": "Cơm sushi, rong biển Nori, nhân thanh cua, dưa leo, bơ/trứng, phủ lát cá hồi tươi sống trên mặt"
+          }
+        },
+        {
+          "row": 45,
+          "cells": {
+            "A": "MN-041",
+            "B": "",
+            "C": "Maki cá hồi sống 1 phần 8 viên",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "1 phần 8 viên",
+            "F": "69000",
+            "G": "Cơm sushi, lá rong biển Nori bọc ngoài (Hosomaki), nhân cá hồi tươi sống cắt thanh"
+          }
+        },
+        {
+          "row": 46,
+          "cells": {
+            "A": "MN-042",
+            "B": "",
+            "C": "Cơm cuộn sét đặc biệt 1 (món mới)",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "16 viên (4 loại)",
+            "F": "250000",
+            "G": "4 viên cuộn tôm phủ rong biển, 4 viên cuộn cá hồi nướng phô mai, 4 viên lươn Nhật nướng, 4 viên cuộn chiên sốt"
+          }
+        },
+        {
+          "row": 47,
+          "cells": {
+            "A": "MN-043",
+            "B": "",
+            "C": "Cơm cuộn tôm phô mai",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "24000",
+            "G": "Cơm sushi, rong biển Nori, nhân tôm chiên/luộc, dưa leo, phủ phô mai lát trên mặt"
+          }
+        },
+        {
+          "row": 48,
+          "cells": {
+            "A": "MN-044",
+            "B": "",
+            "C": "Cơm cuộn chiên giòn nhỏ",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "19000",
+            "G": "Cơm sushi cuộn rong biển, nhân thanh cua/xúc xích, dưa leo, lăn bột chiên xù (Panko) chiên vàng giòn"
+          }
+        },
+        {
+          "row": 49,
+          "cells": {
+            "A": "MN-045",
+            "B": "",
+            "C": "Cơm cuộn thanh cua",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "15000",
+            "G": "Cơm sushi lăn mè đen/trắng, rong biển Nori, nhân thanh cua, dưa leo, sốt mayonnaise"
+          }
+        },
+        {
+          "row": 50,
+          "cells": {
+            "A": "MN-046",
+            "B": "",
+            "C": "Cơm cuộn xúc xích",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "15000",
+            "G": "Cơm sushi lăn mè, rong biển Nori, nhân xúc xích tiệt trùng, dưa leo, sốt mayonnaise"
+          }
+        },
+        {
+          "row": 51,
+          "cells": {
+            "A": "MN-047",
+            "B": "",
+            "C": "Cơm cuộn chiên giòn lớn",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "24000",
+            "G": "Cơm cuộn cỡ lớn nhân thanh cua, trứng, dưa leo, tẩm bột Tempura và bột chiên xù Panko chiên giòn rụm"
+          }
+        },
+        {
+          "row": 52,
+          "cells": {
+            "A": "MN-048",
+            "B": "",
+            "C": "Cơm cuộn gà phô mai",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "24000",
+            "G": "Cơm sushi, rong biển Nori, nhân gà chiên giòn, dưa leo, phủ phô mai và sốt mayonnaise, mè rang"
+          }
+        },
+        {
+          "row": 53,
+          "cells": {
+            "A": "MN-049",
+            "B": "",
+            "C": "Cơm cuộn cali maki",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "24000",
+            "G": "Cơm sushi phủ trứng cá chuồn/mè bên ngoài, rong biển Nori, nhân thanh cua, trứng cuộn Tamago, dưa leo, bơ"
+          }
+        },
+        {
+          "row": 54,
+          "cells": {
+            "A": "MN-050",
+            "B": "",
+            "C": "Cơm cuộn futo maki",
+            "D": "Cơm cuộn (Maki & Rolls)",
+            "E": "4 viên",
+            "F": "24000",
+            "G": "Cơm sushi cuộn cỡ lớn, rong biển Nori, nhân trứng cuộn, thanh cua, dưa leo, cà rốt, củ cải vàng Takuan, chà bông"
+          }
+        },
+        {
+          "row": 55,
+          "cells": {
+            "A": "MN-051",
+            "B": "",
+            "C": "Sushi combo (vừa)",
+            "D": "Combo thập cẩm",
+            "E": "15 viên + 2 hũ sốt",
+            "F": "104000",
+            "G": "Cơm sushi, rong biển Nori, trứng cuộn, thanh cua, tôm luộc, trứng cá chuồn, rong biển trộn mè, sốt chấm mayonnaise/teriyaki"
+          }
+        },
+        {
+          "row": 56,
+          "cells": {
+            "A": "MN-052",
+            "B": "",
+            "C": "Sushi combo (lớn)",
+            "D": "Combo thập cẩm",
+            "E": "19 viên + 3 hũ sốt",
+            "F": "146000",
+            "G": "Cơm sushi, cá hồi, tôm, bạch tuộc, thanh cua, trứng cá chuồn (đỏ/đen), rong biển trộn mè, cơm cuộn, 3 hũ sốt chấm"
+          }
+        },
+        {
+          "row": 57,
+          "cells": {
+            "A": "MN-053",
+            "B": "",
+            "C": "Combo đại",
+            "D": "Combo thập cẩm",
+            "E": "21 viên + phụ kiện",
+            "F": "183000",
+            "G": "21 viên sushi các loại (cá hồi, tôm, lươn, bạch tuộc, trứng cá chuồn, rong biển, maki), 1 bịch nước tương, 1 hũ gừng + wasabi, 3 hũ sốt"
+          }
+        },
+        {
+          "row": 58,
+          "cells": {
+            "A": "MN-054",
+            "B": "",
+            "C": "Combo set 2 (Tặng kèm 1 phần Rong biển trộn mè)",
+            "D": "Combo thập cẩm",
+            "E": "1 khay tròn lớn + quà tặng",
+            "F": "359000",
+            "G": "Khay sushi tổng hợp (cá hồi sống, cá trích, tôm, bạch tuộc, maki cuộn, gunkan trứng cá), tặng kèm 1 phần rong biển trộn mè"
+          }
+        },
+        {
+          "row": 59,
+          "cells": {
+            "A": "MN-055",
+            "B": "",
+            "C": "Combo set 3 (Tặng 1 ly nước Trà Đào)",
+            "D": "Combo thập cẩm",
+            "E": "1 khay chữ nhật + 1 trà đào",
+            "F": "290000",
+            "G": "Khay sushi tổng hợp (maki sốt phô mai/teriyaki, nigiri cá hồi, tôm, thanh cua, gunkan trứng cá), tặng kèm 1 ly trà đào dầm"
+          }
+        },
+        {
+          "row": 60,
+          "cells": {
+            "A": "MN-056",
+            "B": "",
+            "C": "Tôm chiên bột xù",
+            "D": "Món chiên",
+            "E": "2 con",
+            "F": "30000",
+            "G": "Tôm sú tươi lột vỏ chừa đuôi, bột mì, trứng gà, bột chiên xù Panko Nhật Bản, dầu ăn, tương ớt/mayonnaise"
+          }
+        },
+        {
+          "row": 61,
+          "cells": {
+            "A": "MN-057",
+            "B": "",
+            "C": "Gà lắc phô mai",
+            "D": "Món chiên",
+            "E": "1 phần",
+            "F": "39000",
+            "G": "Thịt ức/đùi gà phi lê cắt miếng vừa ăn, bột chiên giòn, bột chiên xù, bột phô mai Hàn Quốc lắc đều"
+          }
+        },
+        {
+          "row": 62,
+          "cells": {
+            "A": "MN-058",
+            "B": "",
+            "C": "Tôm lắc phô mai",
+            "D": "Món chiên",
+            "E": "1 phần",
+            "F": "60000",
+            "G": "Tôm sú tẩm bột chiên xù Panko chiên vàng giòn, lắc đều cùng bột phô mai mặn ngọt béo ngậy"
+          }
+        },
+        {
+          "row": 63,
+          "cells": {
+            "A": "MN-059",
+            "B": "",
+            "C": "Cá hồi chiên bột xù lắc phô mai",
+            "D": "Món chiên",
+            "E": "1 phần",
+            "F": "109000",
+            "G": "Phi lê cá hồi cắt khối, tẩm bột mì, trứng, bột chiên xù Panko chiên giòn, lắc bột phô mai, ăn kèm xà lách và sốt"
+          }
+        },
+        {
+          "row": 64,
+          "cells": {
+            "A": "MN-060",
+            "B": "",
+            "C": "Nước tương, gừng, wasabi",
+            "D": "Gia vị & Sốt chấm",
+            "E": "1 phần",
+            "F": "18000",
+            "G": "Nước tương Nhật Bản (Shoyu), gừng hồng ngâm chua ngọt (Gari), mù tạt xanh (Wasabi)"
+          }
+        },
+        {
+          "row": 65,
+          "cells": {
+            "A": "MN-061",
+            "B": "",
+            "C": "Sốt chấm sushi thêm",
+            "D": "Gia vị & Sốt chấm",
+            "E": "1 hũ",
+            "F": "5000",
+            "G": "Sốt mayonnaise Nhật Bản pha chế đặc biệt (spicy mayo / sốt béo chuyên chấm sushi & đồ chiên)"
+          }
+        },
+        {
+          "row": 66,
+          "cells": {
+            "A": "MN-062",
+            "B": "",
+            "C": "Trà tắc mật ong",
+            "D": "Thức uống",
+            "E": "1 ly",
+            "F": "19000",
+            "G": "Hồng trà/trà nhài ủ lạnh, nước cốt tắc (quất) tươi, mật ong nguyên chất, đường phèn, lát tắc, đá viên"
+          }
+        },
+        {
+          "row": 67,
+          "cells": {
+            "A": "MN-063",
+            "B": "",
+            "C": "Trà dâu dằm",
+            "D": "Thức uống",
+            "E": "1 ly",
+            "F": "19000",
+            "G": "Trà lài/hồng trà, dâu tây tươi dằm đường, mứt dâu, đá viên, lá bạc hà trang trí"
+          }
+        },
+        {
+          "row": 68,
+          "cells": {
+            "A": "MN-064",
+            "B": "",
+            "C": "Trà Đào dầm",
+            "D": "Thức uống",
+            "E": "1 ly",
+            "F": "19000",
+            "G": "Hồng trà đào, đào ngâm cắt miếng dằm nhẹ, сироp (syrup) đào, lá dứa/bạc hà, đá viên"
+          }
+        },
+        {
+          "row": 69,
+          "cells": {
+            "A": "MN-065",
+            "B": "",
+            "C": "Sting (lon)",
+            "D": "Thức uống",
+            "E": "1 lon 320ml",
+            "F": "20000",
+            "G": "Nước tăng lực Sting hương dâu tây đỏ đóng lon (nước bão hòa CO2, đường mía, taurine, inositol, vitamin B, hương dâu)"
+          }
+        },
+        {
+          "row": 70,
+          "cells": {
+            "A": "MN-066",
+            "B": "",
+            "C": "Coca cola (lon)",
+            "D": "Thức uống",
+            "E": "1 lon 320ml",
+            "F": "20000",
+            "G": "Nước ngọt có gas Coca-Cola đóng lon (nước bão hòa CO2, đường mía, màu tự nhiên caramel, caffeine, hương cola)"
+          }
+        },
+        {
+          "row": 71,
+          "cells": {
+            "A": "MN-067",
+            "B": "",
+            "C": "Pepsi (lon)",
+            "D": "Thức uống",
+            "E": "1 lon 320ml",
+            "F": "20000",
+            "G": "Nước ngọt có gas Pepsi đóng lon (nước bão hòa CO2, đường, màu thực phẩm, chất điều chỉnh độ acid, caffeine)"
+          }
+        },
+        {
+          "row": 72,
+          "cells": {
+            "A": "MN-068",
+            "B": "",
+            "C": "7up (lon)",
+            "D": "Thức uống",
+            "E": "1 lon 320ml",
+            "F": "20000",
+            "G": "Nước ngọt có gas 7Up hương chanh đóng lon (nước bão hòa CO2, đường, acid citric, hương chanh tự nhiên)"
+          }
+        },
+        {
+          "row": 73,
+          "cells": {
+            "A": "TỔNG CỘNG / TRUNG BÌNH (68 MÓN)",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": "",
+            "F": "90367.647058823524",
+            "G": "Tổng giá trị 1 phần toàn menu: 6145000,0 ₫"
+          }
+        }
+      ],
+      "hyperlinks": [],
+      "name": "Thực Đơn & Nguyên Liệu",
+      "path": "xl/worksheets/sheet1.xml"
+    },
+    {
+      "rows": [
+        {
+          "row": 1,
+          "cells": {
+            "A": "BẢNG TỔNG HỢP & PHÂN TÍCH CƠ CẤU THỰC ĐƠN SUSHI",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": "",
+            "F": "",
+            "G": ""
+          }
+        },
+        {
+          "row": 2,
+          "cells": {
+            "A": "Thống kê tự động bằng công thức Excel (COUNTIF, AVERAGEIF, MINIFS, MAXIFS, SUMIF) từ bảng Thực Đơn & Nguyên Liệu",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": "",
+            "F": "",
+            "G": ""
+          }
+        },
+        {
+          "row": 4,
+          "cells": {
+            "A": "STT",
+            "B": "Nhóm danh mục",
+            "C": "Số lượng món",
+            "D": "Tỷ trọng (%)",
+            "E": "Giá thấp nhất (VNĐ)",
+            "F": "Giá trung bình (VNĐ)",
+            "G": "Giá cao nhất (VNĐ)"
+          }
+        },
+        {
+          "row": 5,
+          "cells": {
+            "A": "1",
+            "B": "Khai vị & Salad",
+            "C": "5",
+            "D": "7.3529411764705885E-2",
+            "E": "29000",
+            "F": "50600",
+            "G": "72000"
+          }
+        },
+        {
+          "row": 6,
+          "cells": {
+            "A": "2",
+            "B": "Món sống & Sashimi",
+            "C": "12",
+            "D": "0.17647058823529413",
+            "E": "85000",
+            "F": "255083.33333333334",
+            "G": "715000"
+          }
+        },
+        {
+          "row": 7,
+          "cells": {
+            "A": "3",
+            "B": "Sushi Nigiri & Gunkan",
+            "C": "18",
+            "D": "0.26470588235294118",
+            "E": "15000",
+            "F": "28222.222222222223",
+            "G": "68000"
+          }
+        },
+        {
+          "row": 8,
+          "cells": {
+            "A": "4",
+            "B": "Cơm cuộn (Maki & Rolls)",
+            "C": "15",
+            "D": "0.22058823529411764",
+            "E": "15000",
+            "F": "56200",
+            "G": "250000"
+          }
+        },
+        {
+          "row": 9,
+          "cells": {
+            "A": "5",
+            "B": "Combo thập cẩm",
+            "C": "5",
+            "D": "7.3529411764705885E-2",
+            "E": "104000",
+            "F": "216400",
+            "G": "359000"
+          }
+        },
+        {
+          "row": 10,
+          "cells": {
+            "A": "6",
+            "B": "Món chiên",
+            "C": "4",
+            "D": "5.8823529411764705E-2",
+            "E": "30000",
+            "F": "59500",
+            "G": "109000"
+          }
+        },
+        {
+          "row": 11,
+          "cells": {
+            "A": "7",
+            "B": "Gia vị & Sốt chấm",
+            "C": "2",
+            "D": "2.9411764705882353E-2",
+            "E": "5000",
+            "F": "11500",
+            "G": "18000"
+          }
+        },
+        {
+          "row": 12,
+          "cells": {
+            "A": "8",
+            "B": "Thức uống",
+            "C": "7",
+            "D": "0.10294117647058823",
+            "E": "19000",
+            "F": "19571.428571428572",
+            "G": "20000"
+          }
+        },
+        {
+          "row": 13,
+          "cells": {
+            "A": "TỔNG CỘNG / TOÀN THỰC ĐƠN",
+            "B": "",
+            "C": "68",
+            "D": "0.99999999999999989",
+            "E": "5000",
+            "F": "90367.647058823524",
+            "G": "715000"
+          }
+        }
+      ],
+      "hyperlinks": [],
+      "name": "Thống Kê & Phân Tích",
+      "path": "xl/worksheets/sheet2.xml"
+    },
+    {
+      "rows": [
+        {
+          "row": 1,
+          "cells": {
+            "A": "DANH MỤC NGUYÊN LIỆU CỐT LÕI (MASTER INGREDIENTS) PHỤC VỤ CHẾ BIẾN TOÀN MENU",
+            "B": "",
+            "C": "",
+            "D": "",
+            "E": ""
+          }
+        },
+        {
+          "row": 3,
+          "cells": {
+            "A": "Mã NL",
+            "B": "Nhóm nguyên liệu",
+            "C": "Tên nguyên liệu chuẩn",
+            "D": "Đặc điểm / Yêu cầu sơ chế",
+            "E": "Các món sử dụng tiêu biểu"
+          }
+        },
+        {
+          "row": 4,
+          "cells": {
+            "A": "NL-01",
+            "B": "Hải sản tươi & Sashimi",
+            "C": "Phi lê Cá hồi tươi (Salmon)",
+            "D": "Bảo quản lạnh 0-4°C chuẩn Sashimi; cắt lát dày cho sashimi, lát mỏng cho nigiri/maki, giữ da làm salad",
+            "E": "Cá hồi sống 5/10/20 miếng, Sashimi cá hồi, Cơm nắm cá hồi, Maki cá hồi, Cá hồi chiên xù"
+          }
+        },
+        {
+          "row": 5,
+          "cells": {
+            "A": "NL-02",
+            "B": "Hải sản tươi & Sashimi",
+            "C": "Cá trích ép trứng vàng (Kazunoko Nishin)",
+            "D": "Rã đông mát tự nhiên, cắt lát xéo vừa ăn cho sashimi hoặc cắt miếng mỏng đặt lên cơm nigiri",
+            "E": "Sashimi cá trích ép trứng vàng, Sashimi set 1/3/4/5, Nigiri cá trích ép trứng"
+          }
+        },
+        {
+          "row": 6,
+          "cells": {
+            "A": "NL-03",
+            "B": "Hải sản tươi & Sashimi",
+            "C": "Bạch tuộc Nhật luộc (Tako)",
+            "D": "Râu bạch tuộc luộc chín giòn, thái lát xéo gợn sóng trang trí sashimi hoặc buộc đai nori làm nigiri",
+            "E": "Sashimi bạch tuộc 10 miếng, Sashimi set 1/3/4/5, Nigiri bạch tuộc luộc"
+          }
+        },
+        {
+          "row": 7,
+          "cells": {
+            "A": "NL-04",
+            "B": "Hải sản tươi & Sashimi",
+            "C": "Sò đỏ Bắc Cực (Hokkigai)",
+            "D": "Làm sạch nội tạng, chần sơ giữ màu đỏ tươi, xẻ đôi đặt lên cơm nắm hoặc xếp khay đá",
+            "E": "Cơm nắm sò đỏ, Sashimi set 1/3/4/5"
+          }
+        },
+        {
+          "row": 8,
+          "cells": {
+            "A": "NL-05",
+            "B": "Hải sản & Topping Sushi",
+            "C": "Tôm sú (Ebi)",
+            "D": "Loại 1: Luộc xẻ bướm làm Ebi Nigiri. Loại 2: Lột vỏ chừa đuôi tẩm bột Panko chiên giòn",
+            "E": "Tôm luộc, Tôm nướng phô mai, Tôm chiên bột xù, Tôm lắc phô mai, Cơm cuộn tôm"
+          }
+        },
+        {
+          "row": 9,
+          "cells": {
+            "A": "NL-06",
+            "B": "Hải sản & Topping Sushi",
+            "C": "Lươn Nhật nướng sốt Kabayaki (Unagi)",
+            "D": "Làm nóng hoặc khò lửa trước khi phục vụ để dậy mùi thơm sốt lươn, rắc mè trắng rang",
+            "E": "Sushi lươn Nhật, Cơm cuộn lươn Nhật nướng, Cơm cuộn set đặc biệt 1"
+          }
+        },
+        {
+          "row": 10,
+          "cells": {
+            "A": "NL-07",
+            "B": "Hải sản & Topping Sushi",
+            "C": "Trứng cá chuồn (Tobiko Cam / Đỏ / Đen / Xanh Wasabi)",
+            "D": "Bảo quản đông/mát, giữ độ giòn nổ lách tách; đắp lên phễu Gunkan hoặc lăn vỏ cơm cuộn Cali",
+            "E": "Trứng cá chuồn cam/đỏ/đen/xanh wasabi, Cơm cuộn cá hồi nướng trứng cá chuồn, Cali maki"
+          }
+        },
+        {
+          "row": 11,
+          "cells": {
+            "A": "NL-08",
+            "B": "Hải sản & Đồ chín",
+            "C": "Thanh cua Nhật (Kanikama / Surimi)",
+            "D": "Dùng trực tiếp cho Nigiri/Maki, xé sợi trộn sốt mayo làm Gunkan sốt cua, hoặc tẩm bột chiên",
+            "E": "Cơm nắm thanh cua, Cơm nắm thanh cua chiên, Cơm cuộn thanh cua, Sốt cua, Cali/Futo maki"
+          }
+        },
+        {
+          "row": 12,
+          "cells": {
+            "A": "NL-09",
+            "B": "Hải sản & Đồ chín",
+            "C": "Cá ngừ đại dương & Phi lê Gà",
+            "D": "Cá ngừ hấp/ngâm dầu xé nhuyễn trộn mayo; gà phi lê cắt khối chiên giòn lắc phô mai hoặc cuộn maki",
+            "E": "Salad cá ngừ, Sốt mayo cá ngừ đại dương, Gà lắc phô mai, Cơm cuộn gà phô mai"
+          }
+        },
+        {
+          "row": 13,
+          "cells": {
+            "A": "NL-10",
+            "B": "Gạo & Rong biển",
+            "C": "Gạo Nhật hạt tròn (Japonica) & Giấm trộn cơm (Sushi-zu)",
+            "D": "Nấu chín dẻo, trộn hỗn hợp giấm gạo + đường + muối khi còn nóng, quạt nguội về nhiệt độ phòng",
+            "E": "Toàn bộ các món Sushi Nigiri, Gunkan, Cơm cuộn Maki và các khay Combo"
+          }
+        },
+        {
+          "row": 14,
+          "cells": {
+            "A": "NL-11",
+            "B": "Gạo & Rong biển",
+            "C": "Rong biển khô (Lá Nori)",
+            "D": "Giữ kín tránh ẩm; dùng nguyên tấm cuộn Maki, cắt dải 2.5cm quấn Gunkan, cắt sợi nhỏ đai Nigiri",
+            "E": "Tất cả các món Cơm cuộn, Gunkan và Nigiri"
+          }
+        },
+        {
+          "row": 15,
+          "cells": {
+            "A": "NL-12",
+            "B": "Rau củ & Rong tươi",
+            "C": "Rong nho tươi & Rong biển trộn mè (Chuka Wakame)",
+            "D": "Rong nho ngâm nước đá cho giòn; Wakame trộn sẵn dầu mè và hạt mè rang",
+            "E": "Rong nho + sốt mè, Salad rong nho, Rong biển trộn mè (đĩa/gunkan), Cơm cuộn phủ rong biển"
+          }
+        },
+        {
+          "row": 16,
+          "cells": {
+            "A": "NL-13",
+            "B": "Rau củ & Đồ ăn kèm",
+            "C": "Xà lách, Dưa leo, Củ cải trắng, Lá tía tô, Bơ, Bắp ngọt",
+            "D": "Củ cải trắng bào sợi mỏng lót dưới Sashimi; dưa leo bỏ ruột cắt thanh dài cuộn Maki; xà lách làm salad",
+            "E": "Các món Salad, các khay Sashimi, Cơm cuộn và Sốt mayo rau củ"
+          }
+        },
+        {
+          "row": 17,
+          "cells": {
+            "A": "NL-14",
+            "B": "Bột chiên & Phô mai",
+            "C": "Bột mì, Trứng gà, Bột chiên xù (Panko), Phô mai lát & Bột phô mai",
+            "D": "Áo 3 lớp (bột khô - trứng - Panko) chiên ngập dầu 170°C; phô mai lát khò lửa hoặc bột phô mai lắc",
+            "E": "Tôm/Cá hồi/Gà lắc phô mai, Tôm chiên xù, Cơm cuộn chiên giòn lớn/nhỏ, Tôm nướng phô mai"
+          }
+        },
+        {
+          "row": 18,
+          "cells": {
+            "A": "NL-15",
+            "B": "Gia vị & Sốt Nhật",
+            "C": "Nước tương Nhật (Shoyu), Wasabi, Gừng hồng (Gari), Sốt Mè rang, Mayonnaise, Sốt Teriyaki/Unagi",
+            "D": "Đóng hũ nhỏ đi kèm từng phần hoặc rưới trực tiếp lên bề mặt cơm cuộn và salad",
+            "E": "Nước tương gừng wasabi, Sốt chấm thêm, và gia vị nêm nếm cho toàn bộ menu"
+          }
+        },
+        {
+          "row": 19,
+          "cells": {
+            "A": "NL-16",
+            "B": "Nguyên liệu Pha chế & Nước ngọt",
+            "C": "Cốt trà lài/hồng trà, Tắc tươi, Mật ong, Dâu tây dằm, Đào ngâm, Nước ngọt lon (Sting, Coca, Pepsi, 7Up)",
+            "D": "Ủ trà chuẩn vị, kết hợp trái cây tươi/ngâm và đá viên; nước ngọt ướp lạnh",
+            "E": "Trà tắc mật ong, Trà dâu dằm, Trà đào dầm, Sting, Coca, Pepsi, 7Up"
+          }
+        }
+      ],
+      "hyperlinks": [],
+      "name": "Danh Mục Nguyên Liệu Bếp",
+      "path": "xl/worksheets/sheet3.xml"
+    }
+  ]
+}

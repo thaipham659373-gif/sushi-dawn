@@ -1,0 +1,187 @@
+/* M15 · Thêm / sửa món: form bên trái, ảnh + trạng thái + lưu trữ bên phải. */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  align-items: start;
+  gap: 20px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.side > p {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+}
+.field label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-family: inherit;
+}
+.field textarea {
+  min-height: 110px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.field input:disabled {
+  background: #f1f4ef;
+  color: var(--muted);
+}
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--forest);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.field small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.field small a {
+  color: var(--forest);
+  font-weight: 600;
+}
+.field small.bad {
+  color: var(--red);
+}
+.field .short {
+  max-width: 160px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.buttons :global(.btn) {
+  text-decoration: none;
+}
+
+/* ---------- Ảnh ---------- */
+.imageBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fafbf8;
+}
+.previewTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 600;
+}
+.imageButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.small {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.serveRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dangerGhost {
+  color: var(--red);
+}
+.dangerBtn {
+  background: var(--red);
+}
+.dangerBtn:hover {
+  background: #93322c;
+}
+.confirm,
+.confirmDanger {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--forest-soft);
+}
+.confirmDanger {
+  background: var(--red-bg);
+}
+.confirm p,
+.confirmDanger p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .buttons :global(.btn) {
+    flex: 1;
+  }
+}

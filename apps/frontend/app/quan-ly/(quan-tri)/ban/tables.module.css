@@ -1,0 +1,239 @@
+/* Bàn & mã QR: lưới thẻ bàn bên trái, mã QR của bàn đang chọn bên phải; trang in 4 thẻ / A4. */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.withPanel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.card:hover:not(:disabled) {
+  border-color: var(--forest);
+}
+.cardOn {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.cardOff {
+  opacity: 0.6;
+  cursor: default;
+}
+.code {
+  color: var(--forest-deep);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qrHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--forest);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ---------- Bảng mã QR ---------- */
+.panel {
+  position: sticky;
+  top: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panelHead h2 {
+  margin: 0;
+}
+.close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.qrBox {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+.qrBox img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+.qrBox p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.warn {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+.warn code,
+.link code {
+  font-size: 12.5px;
+}
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.link input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: #f7f8f5;
+  color: var(--ink);
+  font-size: 13px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.buttons a {
+  text-decoration: none;
+}
+.small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ---------- Trang in: chỉ hiện khi in ---------- */
+.sheet {
+  display: none;
+}
+
+@media print {
+  .screenOnly {
+    display: none !important;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  .ticket {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 132mm;
+    padding: 8mm;
+    border: 1px dashed #9aa59d;
+    break-inside: avoid;
+    color: #14241d;
+    text-align: center;
+  }
+  .ticketBrand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18pt;
+    font-weight: 700;
+  }
+  .ticketTable {
+    margin: 4mm 0 3mm;
+    font-size: 26pt;
+    font-weight: 700;
+  }
+  .ticket img {
+    width: 62mm;
+    height: 62mm;
+  }
+  .ticketText {
+    margin: 4mm 0 1mm;
+    font-size: 11.5pt;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .ticketSmall {
+    margin: 0;
+    font-size: 10pt;
+  }
+}
+
+@media (max-width: 1100px) {
+  .withPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    position: static;
+    order: -1;
+  }
+}
+@media (max-width: 520px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,4493 @@
+{
+  "revision": "sushi-dawn-api-design-v1-2026-10-31",
+  "designOnly": true,
+  "backendImplemented": false,
+  "databaseChanged": false,
+  "basePath": "/api/v1",
+  "openApiSpecification": false,
+  "endpointCount": 113,
+  "actorCounts": {
+    "public": 5,
+    "staff": 52,
+    "manager": 33,
+    "guest_device": 16,
+    "print_agent": 7
+  },
+  "databaseModelSha256": "061fe4b8831d30c3a80c658a3dfb42e85ce979b9c42867ac70d1e774a9e9839d",
+  "technicalConventions": "QUY-UOC-API.md",
+  "businessRules": "QUY-TAC-CHUNG.md",
+  "endpoints": [
+    {
+      "id": "KH14",
+      "group": "Tin nhắn lượt buffet",
+      "method": "GET",
+      "path": "/api/v1/guest/current/chat",
+      "summary": "Đọc tin nhắn của lượt",
+      "auth": "guest_device",
+      "request": {},
+      "response": {
+        "closed": "boolean",
+        "messages": "array {id, senderRole, text, sentAt}",
+        "guestIdentity": "guestName (senderName for chat), no phone number"
+      },
+      "rules": [
+        "Tin nhắn nằm trong bộ nhớ và bị xóa khi xác nhận thu đủ hoặc đóng lượt."
+      ],
+      "tables": [
+        "visits",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P1",
+      "implementationStatus": "implemented",
+      "moneyEncoding": "N/A",
+      "successStatus": 200,
+      "notesOnContract": "Chat uses its own rate limit and does not persist request receipts."
+    },
+    {
+      "id": "KH15",
+      "group": "Tin nhắn lượt buffet",
+      "method": "POST",
+      "path": "/api/v1/guest/current/chat",
+      "summary": "Gửi tin nhắn trong lượt",
+      "auth": "guest_device",
+      "request": {
+        "body": {
+          "text": "string, 1–500 ký tự"
+        }
+      },
+      "response": {
+        "accepted": "boolean"
+      },
+      "rules": [
+        "Tin nhắn nằm trong bộ nhớ và bị xóa khi xác nhận thu đủ hoặc đóng lượt."
+      ],
+      "tables": [
+        "visits",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P1",
+      "implementationStatus": "implemented",
+      "moneyEncoding": "N/A",
+      "successStatus": 201,
+      "notesOnContract": "Chat uses its own rate limit and does not persist request receipts."
+    },
+    {
+      "id": "NV47",
+      "group": "Tin nhắn lượt buffet",
+      "method": "GET",
+      "path": "/api/v1/staff/visits/{visitId}/chat",
+      "summary": "Đọc tin nhắn của lượt",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid"
+        }
+      },
+      "response": {
+        "closed": "boolean",
+        "messages": "array {id, senderRole, text, sentAt}",
+        "deviceIdentity": "deviceSessionId, guestName (senderName for chat), phoneNumber"
+      },
+      "rules": [
+        "Tin nhắn nằm trong bộ nhớ và bị xóa khi xác nhận thu đủ hoặc đóng lượt."
+      ],
+      "tables": [
+        "visits",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P1",
+      "implementationStatus": "implemented",
+      "moneyEncoding": "N/A",
+      "successStatus": 200,
+      "notesOnContract": "Chat uses its own rate limit and does not persist request receipts."
+    },
+    {
+      "id": "NV48",
+      "group": "Tin nhắn lượt buffet",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/chat",
+      "summary": "Gửi tin nhắn trong lượt",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid"
+        },
+        "body": {
+          "text": "string, 1–500 ký tự"
+        }
+      },
+      "response": {
+        "accepted": "boolean"
+      },
+      "rules": [
+        "Tin nhắn nằm trong bộ nhớ và bị xóa khi xác nhận thu đủ hoặc đóng lượt."
+      ],
+      "tables": [
+        "visits",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P1",
+      "implementationStatus": "implemented",
+      "moneyEncoding": "N/A",
+      "successStatus": 201,
+      "notesOnContract": "Chat uses its own rate limit and does not persist request receipts."
+    },
+    {
+      "id": "CC01",
+      "group": "Công khai",
+      "method": "GET",
+      "path": "/api/v1/public/restaurant",
+      "summary": "Thông tin giới thiệu công khai và các gói buffet đang áp dụng",
+      "auth": "public",
+      "request": {},
+      "response": {
+        "restaurant": "object tên Sushi Dawn/giờ 09:00–22:00/hướng dẫn; nội dung công khai",
+        "packages": "array thời lượng/giá người lớn-trẻ em theo chính sách hiệu lực",
+        "promotionTerms": "array điều kiện ưu đãi công khai, không có dữ liệu lượt bàn"
+      },
+      "rules": [
+        "Không trả tài khoản ngân hàng, ảnh chứng từ, tài khoản nhân viên hoặc lượt/bill riêng.",
+        "Giới thiệu có thể phục vụ tĩnh; endpoint này chỉ cần khi frontend muốn lấy nội dung/cấu hình thống nhất qua API.",
+        "Không tạo CMS chưa được yêu cầu."
+      ],
+      "tables": [
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions"
+      ],
+      "designGaps": [
+        "Nội dung giới thiệu/giờ mở không có bảng CMS trong ERD; có thể dùng cấu hình tĩnh của ứng dụng."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "CC02",
+      "group": "Công khai",
+      "method": "GET",
+      "path": "/api/v1/public/tables/{tableCode}/entry",
+      "summary": "Kiểm tra điểm vào QR bàn trước khi kích hoạt máy",
+      "auth": "public",
+      "request": {
+        "query": {
+          "k": "Fixed QR key"
+        }
+      },
+      "response": {
+        "table": "code, label",
+        "entryState": "open | not_open"
+      },
+      "rules": [
+        "QR bàn chỉ xác định bàn, không tạo quyền gọi hoặc cookie phiên khách.",
+        "Chỉ trả thông tin cần cho trang kích hoạt/bàn chưa mở; không trả visitId, số khách, đơn, thời gian còn lại hay bill trước xác thực.",
+        "Không tự chuyển máy cũ sang lượt mới của cùng bàn."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT01",
+      "group": "Xác thực tài khoản",
+      "method": "POST",
+      "path": "/api/v1/auth/staff/sessions",
+      "summary": "Đăng nhập tài khoản nhân viên",
+      "auth": "public",
+      "request": {
+        "username": "string, bắt buộc",
+        "password": "string, bắt buộc; không ghi log"
+      },
+      "response": {
+        "account": "{id, displayName, role:staff}",
+        "session": "{expiresAt}",
+        "csrfToken": "string; dùng cho các lệnh thay đổi dữ liệu"
+      },
+      "rules": [
+        "Chỉ tài khoản active và role staff; yêu cầu mạng quán kể cả bước đăng nhập.",
+        "Tạo account_sessions; Set-Cookie phiên riêng HttpOnly/Secure, không trả token_hash/password_hash.",
+        "Đây là endpoint đăng nhập, không phải quyền công khai thao tác nhân viên; giới hạn thử sai là cấu hình bảo vệ đăng nhập, không phải giới hạn gọi món."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions"
+      ],
+      "designGaps": [
+        "Cấu hình xác định mạng quán, origin frontend, vòng đời cookie và giới hạn đăng nhập cần cụ thể khi triển khai; chưa có cấu hình VPS/router thực tế."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT02",
+      "group": "Xác thực tài khoản",
+      "method": "POST",
+      "path": "/api/v1/auth/manager/sessions",
+      "summary": "Đăng nhập tài khoản quản lý",
+      "auth": "public",
+      "request": {
+        "username": "string, bắt buộc",
+        "password": "string, bắt buộc; không ghi log"
+      },
+      "response": {
+        "account": "{id, displayName, role:manager}",
+        "session": "{expiresAt}",
+        "csrfToken": "string"
+      },
+      "rules": [
+        "Chỉ tài khoản active và role manager; cho truy cập từ ngoài quán.",
+        "Cookie quản lý riêng; không cấp quyền vào API staff bằng tài khoản manager.",
+        "Không cho client tự chọn role để đổi quyền của một tài khoản."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions"
+      ],
+      "designGaps": [
+        "Cần cấu hình cookie/origin/thời hạn tài khoản thực tế."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT03",
+      "group": "Xác thực tài khoản",
+      "method": "GET",
+      "path": "/api/v1/auth/staff/session",
+      "summary": "Kiểm tra phiên nhân viên đang đăng nhập",
+      "auth": "staff",
+      "request": {},
+      "response": {
+        "account": "{id, displayName, role:staff}",
+        "session": "{expiresAt}",
+        "csrfToken": "string"
+      },
+      "rules": [
+        "Xác minh phiên chưa thu hồi/hết hạn, tài khoản còn active và đúng mạng quán.",
+        "Không coi việc frontend còn hiển thị trang là phiên vẫn hợp lệ."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT04",
+      "group": "Xác thực tài khoản",
+      "method": "GET",
+      "path": "/api/v1/auth/manager/session",
+      "summary": "Kiểm tra phiên quản lý đang đăng nhập",
+      "auth": "manager",
+      "request": {},
+      "response": {
+        "account": "{id, displayName, role:manager}",
+        "session": "{expiresAt}",
+        "csrfToken": "string"
+      },
+      "rules": [
+        "Chỉ phiên quản lý hợp lệ, tài khoản active; không có quyền phục vụ/thu tiền."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT05",
+      "group": "Xác thực tài khoản",
+      "method": "DELETE",
+      "path": "/api/v1/auth/staff/session",
+      "summary": "Đăng xuất phiên nhân viên hiện tại",
+      "auth": "staff",
+      "request": {
+        "headers": {
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {},
+      "rules": [
+        "Thu hồi account_sessions hiện tại và yêu cầu xóa đúng cookie nhân viên.",
+        "Không thu hồi phiên khách hoặc quản lý cùng trình duyệt."
+      ],
+      "tables": [
+        "account_sessions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 204,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "XT06",
+      "group": "Xác thực tài khoản",
+      "method": "DELETE",
+      "path": "/api/v1/auth/manager/session",
+      "summary": "Đăng xuất phiên quản lý hiện tại",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {},
+      "rules": [
+        "Thu hồi phiên quản lý hiện tại và xóa đúng cookie; các API kiểm tra lại trạng thái server."
+      ],
+      "tables": [
+        "account_sessions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 204,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH01",
+      "group": "Khách / Kích hoạt máy",
+      "method": "POST",
+      "path": "/api/v1/guest/activations",
+      "summary": "Tạo phiên máy từ QR bàn của lượt đang mở",
+      "auth": "public",
+      "request": {
+        "body": {
+          "tableCode": "Table code",
+          "tableKey": "Fixed QR key",
+          "guestName": "Guest name",
+          "phoneNumber": "Phone number",
+          "turnstileToken": "Turnstile token"
+        }
+      },
+      "response": {
+        "visit": "object thông tin tối thiểu đúng lượt được cấp",
+        "permissions": "object canView/canOrder/canRequestAssistance và lý do khóa",
+        "Set-Cookie": "cookie phiên khách opaque; HttpOnly/Secure/SameSite theo cấu hình triển khai, không đưa token vào JSON",
+        "csrfToken": "string token chống CSRF của phiên máy để gọi các lệnh ghi; không phải token phiên/cookie",
+        "device": "id, guestName, phoneNumber"
+      },
+      "rules": [
+        "Fixed table QR and Turnstile required"
+      ],
+      "tables": [
+        "device_invitations",
+        "device_sessions",
+        "visits",
+        "dining_tables"
+      ],
+      "designGaps": [
+        "Cần thực hiện consume lời mời và tạo phiên nguyên tử, xử lý mất phản hồi như quy tắc nêu trên; không lưu hoặc replay token phiên plaintext."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH02",
+      "group": "Khách / Lượt hiện tại",
+      "method": "GET",
+      "path": "/api/v1/guest/current",
+      "summary": "Xem phiên máy và lượt buffet hiện tại",
+      "auth": "guest_device",
+      "request": {},
+      "response": {
+        "table": "object mã/tên bàn",
+        "visit": "object gói/giờ mở/hạn gọi/serverTime/số khách đã tham gia và còn dùng trong phạm vi đã cấp",
+        "permissions": "object canView/canOrder/canRequestAssistance/canRequestPayment + reason",
+        "paymentState": "string trạng thái bill phù hợp cho khách",
+        "csrfToken": "string token chống CSRF của phiên máy để gọi các lệnh ghi; không phải token phiên/cookie",
+        "device": "id, guestName, phoneNumber",
+        "chatLastMessageAt": "ISO timestamp or null"
+      },
+      "rules": [
+        "Lượt lấy từ cookie phiên máy đã xác thực, không nhận visitId tự do từ khách.",
+        "Gia hạn hoặc đổi mạng giữ cùng phiên; thời hạn gọi không phải thời hạn cookie.",
+        "Khi lượt đóng/thu hồi: từ chối quyền, yêu cầu xóa cookie qua Set-Cookie khi máy liên lạc; không cấp vào lượt mới."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "dining_tables",
+        "tickets",
+        "time_changes",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH03",
+      "group": "Khách / Thực đơn",
+      "method": "GET",
+      "path": "/api/v1/guest/current/menu",
+      "summary": "Xem, tìm và lọc thực đơn của lượt hiện tại",
+      "auth": "guest_device",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "search": "string tên món tùy chọn",
+          "groupId": "UUID nhóm tùy chọn"
+        }
+      },
+      "response": {
+        "groups": "array nhóm đang active",
+        "dishes": "array id/tên/mô tả/imageUrl|null/quy cách phần/contentVersion/available",
+        "canOrder": "boolean + lý do khóa theo lượt"
+      },
+      "rules": [
+        "Cùng menu cho gói 60 và 90; không có đơn giá bán riêng cho món buffet.",
+        "Món tạm hết vẫn hiển thị available=false; món/nhóm active=false không nhận gọi mới.",
+        "Đây không phải giỏ server; thao tác Thêm và −/+ tại menu chỉ cập nhật giỏ cục bộ.",
+        "Không đặt hạn mức nghiệp vụ số phần/lần hoặc cooldown từ tham số phân trang."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "menu_groups",
+        "menu_dishes"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH04",
+      "group": "Khách / Đơn",
+      "method": "GET",
+      "path": "/api/v1/guest/current/orders",
+      "summary": "Xem lịch sử chung các đơn của lượt",
+      "auth": "guest_device",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "status": "string trạng thái lọc tùy chọn"
+        }
+      },
+      "response": {
+        "orders": "array đơn, thời điểm nhận/trạng thái, canCancel do server tính",
+        "page": "object cursor tiếp theo",
+        "guestIdentity": "guestName (senderName for chat), no phone number"
+      },
+      "rules": [
+        "Mọi máy hợp lệ trong cùng lượt đều xem toàn bộ đơn lượt đó.",
+        "Không lộ đơn lượt trước/sau hoặc bàn khác; số máy không dùng để tính khách.",
+        "Đơn đã nhận đúng hạn vẫn theo dõi sau hết giờ hoặc thanh toán đến khi lượt đóng."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "orders",
+        "order_items",
+        "deliveries",
+        "quantity_exclusions",
+        "serving_corrections"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH05",
+      "group": "Khách / Đơn",
+      "method": "POST",
+      "path": "/api/v1/guest/current/orders",
+      "summary": "Gửi các món đã chọn thành một đơn mới",
+      "auth": "guest_device",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "items": "array không rỗng {dishId:UUID, quantity:integer>0 theo phần, contentVersion:integer, note:string|null}",
+          "note": "string|null ghi chú chung"
+        }
+      },
+      "response": {
+        "order": "object id/trạng thái pending/receivedAt/ghi chú và snapshot từng dòng",
+        "receipt": "object xác nhận đã lưu, đối chiếu Idempotency-Key"
+      },
+      "rules": [
+        "Chỉ Gửi đơn mới tạo orders/order_items; tăng giảm giỏ không gọi endpoint này.",
+        "Server xác định lượt và creator_session từ cookie; kiểm tra quyền, hạn nhận thực tế, checkout/paid/đóng/thu hồi trong cùng transaction.",
+        "Kiểm tra món/nhóm còn active, trạng thái phục vụ và quy cách/phiên bản; lỗi trả chi tiết để khách quyết định, không âm thầm thay món/lượng.",
+        "Nhận đơn thành công không đồng nghĩa duyệt hoặc đã giao; nhân viên vẫn có thể duyệt từng phần.",
+        "Mỗi lần gửi là một đơn riêng; retry cùng key/cùng nội dung trả lại kết quả cũ, key khác nội dung báo xung đột.",
+        "Không đặt hạn mức nghiệp vụ số phần/lần; chỉ áp dụng bảo vệ kỹ thuật đã được giải thích, không biến thành chính sách buffet."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "invoices",
+        "menu_groups",
+        "menu_dishes",
+        "orders",
+        "order_items",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH06",
+      "group": "Khách / Đơn",
+      "method": "GET",
+      "path": "/api/v1/guest/current/orders/{orderId}",
+      "summary": "Xem đơn và tiến độ từng phần",
+      "auth": "guest_device",
+      "request": {
+        "path": {
+          "orderId": "UUID đơn trong lượt hiện tại"
+        }
+      },
+      "response": {
+        "order": "object trạng thái/thời điểm/ghi chú/canCancel",
+        "items": "array snapshot tên/quy cách/phần đặt/duyệt/giao/loại/còn phải phục vụ và lý do",
+        "guestIdentity": "guestName (senderName for chat), no phone number"
+      },
+      "rules": [
+        "Kiểm tra order.visit_id trùng lượt từ phiên trước khi trả dữ liệu.",
+        "Đã duyệt, đã giao và bị loại là các lượng/trạng thái riêng; phần bị loại không tính đã giao.",
+        "Mọi máy cùng lượt được xem, chỉ máy tạo đơn có thể hủy khi pending."
+      ],
+      "tables": [
+        "device_sessions",
+        "orders",
+        "order_items",
+        "deliveries",
+        "serving_corrections",
+        "quantity_exclusions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH07",
+      "group": "Khách / Đơn",
+      "method": "POST",
+      "path": "/api/v1/guest/current/orders/{orderId}/cancel",
+      "summary": "Hủy toàn bộ đơn chưa duyệt do chính máy này tạo",
+      "auth": "guest_device",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "orderId": "UUID"
+        },
+        "body": {
+          "reason": "string|null lý do khách hủy"
+        }
+      },
+      "response": {
+        "order": "object trạng thái canceled và thời điểm hủy"
+      },
+      "rules": [
+        "Khóa đơn và kiểm tra pending, cùng lượt, creator_session_id đúng phiên hiện tại; máy khác không được hủy.",
+        "Không sửa trực tiếp đơn đã gửi và không hủy riêng món đã chế biến/giao qua API khách.",
+        "Hủy không mở lại quyền gọi; gửi giỏ thay thế phải còn thời hạn và chưa checkout/paid.",
+        "Duyệt và hủy đồng thời phải chỉ có một kết quả hợp lệ."
+      ],
+      "tables": [
+        "device_sessions",
+        "orders",
+        "order_items",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH08",
+      "group": "Khách / Bill",
+      "method": "GET",
+      "path": "/api/v1/guest/current/bill",
+      "summary": "Xem bill tạm tính hoặc đã chốt và trạng thái tiền",
+      "auth": "guest_device",
+      "request": {},
+      "response": {
+        "bill": "object mã bill/revision/lines {description,quantity,amountVnd}/totalDueVnd/receivedAppliedVnd/remainingVnd/status",
+        "notice": "string tạm tính có thể thay đổi trước checkout",
+        "guestInfo": "{name, phoneNumber} or {count}"
+      },
+      "rules": [
+        "Một bill chung của lượt; tiền dòng amountVnd là tổng dòng, không nhân quantity thêm.",
+        "Không trả QR chuyển khoản, số tài khoản, nút sao chép, bank snapshot hoặc đường dẫn chứng từ.",
+        "Bill gồm vé/nâng/gia hạn/ưu đãi, không giá món riêng; giữ snapshot đúng lần chốt.",
+        "Sau paid chỉ xem, không khôi phục gọi; sau close không đọc dữ liệu lượt mới."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "tickets",
+        "ticket_time_charges",
+        "ticket_charge_corrections",
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_corrections",
+        "refunds"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH09",
+      "group": "Khách / Thanh toán",
+      "method": "GET",
+      "path": "/api/v1/guest/current/payment-request",
+      "summary": "Xem trạng thái yêu cầu thanh toán của lượt",
+      "auth": "guest_device",
+      "request": {},
+      "response": {
+        "request": "object|null id/trạng thái/createdAt/handledAt phù hợp quyền khách"
+      },
+      "rules": [
+        "Chỉ xem yêu cầu thuộc lượt đang có quyền.",
+        "Tiếp nhận yêu cầu không tự chốt hoặc thu tiền; ảnh chứng từ không được trả qua endpoint này."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "payment_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH10",
+      "group": "Khách / Thanh toán",
+      "method": "POST",
+      "path": "/api/v1/guest/current/payment-requests",
+      "summary": "Gửi yêu cầu nhân viên thanh toán cho bàn",
+      "auth": "guest_device",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {}
+      },
+      "response": {
+        "request": "object id/trạng thái/createdAt, existing=true nếu yêu cầu còn mở"
+      },
+      "rules": [
+        "Tạo hoặc trả lại yêu cầu đang mở của lượt, không tạo trùng do nhiều máy cùng bấm.",
+        "Yêu cầu chỉ thông báo; không tự khóa giỏ/chốt bill/thu tiền hoặc tạo QR trên web khách.",
+        "Nhân viên phải xử lý hết đơn/món trước checkout; paid không tạo yêu cầu thu mới."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "payment_requests",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần xác định unique/khóa giao dịch bảo đảm một yêu cầu thanh toán đang mở; pgERD không đủ để khẳng định ràng buộc partial index đã có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH11",
+      "group": "Khách / Gọi nhân viên",
+      "method": "GET",
+      "path": "/api/v1/guest/current/assistance-request",
+      "summary": "Xem yêu cầu hỗ trợ đang chờ hoặc được tiếp nhận",
+      "auth": "guest_device",
+      "request": {},
+      "response": {
+        "request": "object|null trạng thái pending/accepted/completed (enum DTO đề xuất), thời điểm phù hợp"
+      },
+      "rules": [
+        "Tách khỏi yêu cầu thanh toán, đơn và giao món.",
+        "Hết giờ/checkout/paid vẫn được xem khi lượt mở, phiên hợp lệ; không truy cập sau đóng/thu hồi."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits"
+      ],
+      "designGaps": [
+        "ERD v3 chưa có bảng/quan hệ lưu yêu cầu hỗ trợ chung; cần thiết kế dữ liệu và thông báo, không dùng payment_requests thay thế."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH12",
+      "group": "Khách / Gọi nhân viên",
+      "method": "POST",
+      "path": "/api/v1/guest/current/assistance-requests",
+      "summary": "Gửi yêu cầu hỗ trợ đến nhân viên",
+      "auth": "guest_device",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {}
+      },
+      "response": {
+        "request": "object id/trạng thái/thời điểm; trả yêu cầu đang mở nếu đã tồn tại"
+      },
+      "rules": [
+        "Gắn đúng lượt và máy từ cookie; không nhận visitId tùy ý.",
+        "Một yêu cầu đang chờ/đã tiếp nhận không được tạo lặp; hoàn tất rồi có thể gọi lại.",
+        "Cho phép khi hết giờ/checkout/paid nếu lượt còn mở và máy còn quyền; không tạo đơn, chốt bill hoặc yêu cầu thanh toán."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Chưa có cấu trúc lưu hỗ trợ trong ERD v3; cần quan hệ lượt/máy/nhân viên, trạng thái/thời điểm và cơ chế một yêu cầu mở cho lượt."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV01",
+      "group": "Bàn và lượt",
+      "method": "GET",
+      "path": "/api/v1/staff/tables",
+      "summary": "Danh sách bàn và tình trạng vận hành",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "state": "string?",
+          "q": "string? mã/nhãn bàn"
+        }
+      },
+      "response": {
+        "items": "bàn/lượt/gói/hạn/khách/đơn chờ/phần chưa giao/thanh toán",
+        "page": "phân trang",
+        "hasNewGuestMessage": "Per-table boolean",
+        "chatLastMessageAt": "Per-table ISO timestamp or null"
+      },
+      "rules": [
+        "Tài khoản nhân viên và chỉ mạng quán. Số máy không phải số khách.",
+        "Trạng thái vận hành suy từ dữ liệu hiện hành, không tự mở lượt khi đọc."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "orders",
+        "order_items",
+        "invoices",
+        "payment_requests"
+      ],
+      "designGaps": [
+        "Chỉ số Gọi nhân viên cần cấu trúc dữ liệu mới."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV02",
+      "group": "Bàn và lượt",
+      "method": "GET",
+      "path": "/api/v1/staff/tables/{tableId}",
+      "summary": "Chi tiết bàn và lượt hiện hành",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "tableId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "table": "thông tin bàn",
+        "activeVisit": "lượt đang mở hoặc null; quyền thao tác và lý do khóa"
+      },
+      "rules": [
+        "QR bàn chỉ xác định bàn. Response không phát token hoặc tự cấp quyền khách."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "orders",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV03",
+      "group": "Bàn và lượt",
+      "method": "POST",
+      "path": "/api/v1/staff/tables/{tableId}/visits",
+      "summary": "Mở lượt buffet",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "tableId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "adultCount": "integer >= 0",
+          "childCount": "integer >= 0",
+          "packageMinutes": "60 | 90"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "visit": "id, openedAt, orderDeadline, gói, khách, policy snapshot",
+        "invoicePreview": "tạm tính từ chính sách server"
+      },
+      "rules": [
+        "Tổng khách > 0; bàn hoạt động, chưa có lượt mở; khóa bàn transaction để chặn mở trùng.",
+        "Server chọn policy theo openedAt và tạo vé từng người, ghi người mở.",
+        "Đồng hồ liên tục từ server mở, không pause."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần đặc tả thực thi một lượt mở/bàn; pgERD không chứng minh index/CHECK đã có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV04",
+      "group": "Bàn và lượt",
+      "method": "GET",
+      "path": "/api/v1/staff/visits/{visitId}",
+      "summary": "Chi tiết lượt, vé, thời gian và điều kiện thao tác",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "visit": "gói, mở/hạn, policy snapshot, trạng thái",
+        "tickets": "id/loại tuổi/vé/giờ vào/rời/phí liên quan",
+        "timeChanges": "lịch sử nâng/gia hạn",
+        "blockers": "lý do khóa nâng/gia hạn/chốt/đóng"
+      },
+      "rules": [
+        "Giữ chính sách lúc mở.",
+        "Paid còn ngồi vẫn là lượt mở; hết giờ không tự thu hồi máy."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "time_changes",
+        "ticket_time_charges",
+        "guest_count_corrections",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV05",
+      "group": "Số khách",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/tickets",
+      "summary": "Thêm khách đến muộn",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "adultCount": "integer >= 0",
+          "childCount": "integer >= 0"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "tickets": "vé mới có giá snapshot",
+        "totals": "tổng đã tham gia/đang dùng/tạm tính/hạn không đổi"
+      },
+      "rules": [
+        "Lượt mở, chưa checkout/paid; tổng thêm > 0.",
+        "Trả đủ giá gói hiện tại theo loại tuổi và snapshot, dùng hạn còn lại.",
+        "Ưu đãi xét tổng thực tham gia, không chỉ số đang ngồi; thiết bị không tăng vé."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV06",
+      "group": "Số khách",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/departures",
+      "summary": "Ghi người lớn/trẻ em rời bàn",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "adultCount": "integer >= 0",
+          "childCount": "integer >= 0",
+          "reason": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "departedTicketIds": "uuid[] vé đã ghi rời",
+        "remaining": "số lớn/trẻ còn dùng và vé tương ứng"
+      },
+      "rules": [
+        "Không vượt số đang dùng theo từng loại. Giữ đủ giá vé và tổng đã tham gia.",
+        "Server trả vé được ghi rời để đối chiếu nâng/gia hạn; khi cùng loại khác lịch sử phí phải xác định đúng vé, không chọn tùy ý theo giá."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "UI chỉ số đếm chưa chốt cách xác định vé rời khi cùng loại nhưng phí/nâng khác nhau; cần làm rõ khi triển khai."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV07",
+      "group": "Số khách",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/guest-count-corrections",
+      "summary": "Sửa ghi nhầm số khách hoặc người rời",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "corrections": "array {ticketId?, fieldName, expectedBefore, correctedValue}",
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "correctionIds": "uuid[]",
+        "beforeAfter": "giá trị cũ/mới",
+        "totals": "vé/khách hiệu lực"
+      },
+      "rules": [
+        "Chỉ trước checkout; không bỏ vé người thực đã ăn.",
+        "Giữ trước/sau, nhân viên/giờ/lý do. Vô hiệu vé nhầm có dấu vết, không xóa vật lý."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "guest_count_corrections",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV08",
+      "group": "Thời gian buffet",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/time-changes/quote",
+      "summary": "Xem trước nâng gói hoặc gia hạn",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "kind": "upgrade | extension",
+          "extensionMinutes": "30 | 60; chỉ extension",
+          "continuingTicketIds": "uuid[] vé còn tiếp tục dùng"
+        },
+        "headers": {
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "quote": "hạn trước/sau, phí từng vé, policy dùng, tổng dự kiến và blockers"
+      },
+      "rules": [
+        "Không ghi thay đổi giờ/phí hoặc mở quyền gọi.",
+        "Áp dụng cùng điều kiện thao tác thật, quote không giữ chỗ và phải tính lại lúc xác nhận.",
+        "Vé miễn tính lại khi lập bill; server không tin giá client."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "time_changes",
+        "ticket_time_charges",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV09",
+      "group": "Thời gian buffet",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/upgrades",
+      "summary": "Nâng gói 60 lên 90 phút",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "continuingTicketIds": "uuid[] vé còn ở bàn và tiếp tục dùng",
+          "reason": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "timeChange": "gói/hạn trước sau, confirmedAt",
+        "charges": "chênh theo vé",
+        "visit": "gói 90/hạn mới"
+      },
+      "rules": [
+        "Chỉ 60→90 trước hết giờ, trước gia hạn đầu, chưa checkout/paid; giữ giờ mở.",
+        "Chênh chỉ cho người tiếp tục dùng; vé miễn không chịu chênh, không nâng vé đã rời.",
+        "Khóa lượt/vé, ghi time change và phí nguyên tử; giữ phiên máy.",
+        "Vé miễn tính lại khi lập bill; đề xuất lưu chênh danh nghĩa cho mọi vé tiếp tục rồi áp giảm đúng một vé tại checkout, bao gồm phần nâng. Không miễn sớm một vé rồi miễn thêm vé khác hoặc giảm chênh hai lần."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "time_changes",
+        "ticket_time_charges",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV10",
+      "group": "Thời gian buffet",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/extensions",
+      "summary": "Gia hạn 30 hoặc 60 phút",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "extensionMinutes": "30 | 60",
+          "continuingTicketIds": "uuid[] vé tiếp tục dùng",
+          "reason": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "timeChange": "confirmedAt, deadlineBefore/After",
+        "charges": "phí từng vé",
+        "visit": "hạn/quyền gọi mới"
+      },
+      "rules": [
+        "Lượt mở, chưa checkout/paid, cho gia hạn sau hết giờ.",
+        "Chưa hết cộng hạn cũ; đã hết tính từ server xác nhận.",
+        "Phí theo tuổi/snapshot/người tiếp tục dùng; vé miễn lễ vẫn trả gia hạn. Giữ phiên, không mở gọi cho bàn paid."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "time_changes",
+        "ticket_time_charges",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV11",
+      "group": "Thời gian buffet",
+      "method": "POST",
+      "path": "/api/v1/staff/ticket-time-charges/{chargeId}/corrections",
+      "summary": "Sửa ghi nhầm khoản nâng/gia hạn",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "chargeId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "correctedAmountVnd": "integer đồng VN theo chính sách, không đổi giá tùy ý",
+          "detailAfter": "object cần đối chiếu",
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "correction": "before/after/người/giờ",
+        "invoicePreview": "tạm tính mới khi chưa chốt"
+      },
+      "rules": [
+        "Giữ khoản gốc và chuỗi correction.",
+        "Trước checkout mới tính lại tạm tính; sau chốt/nhận tiền trả xung đột và dùng quy trình điều chỉnh/hoàn, không viết lại bill đã trả."
+      ],
+      "tables": [
+        "ticket_time_charges",
+        "ticket_charge_corrections",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV12",
+      "group": "Bàn và lượt",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/close",
+      "summary": "Đóng lượt khi khách đã rời",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "guestsHaveLeft": "boolean true",
+          "reason": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "visit": "closedAt/By/status",
+        "revokedSessions": "số phiên/mã vô hiệu"
+      },
+      "rules": [
+        "Khách rời, mọi đơn/món xử lý hết và đã xác nhận thu đủ; kiểm tra trong transaction.",
+        "Giữ lịch sử, vô hiệu phiên và mã chưa dùng; cookie yêu cầu xóa khi liên lạc lại.",
+        "Không tự đóng do hết giờ hoặc thu đủ."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "orders",
+        "order_items",
+        "quantity_exclusions",
+        "deliveries",
+        "invoices",
+        "device_sessions",
+        "device_invitations",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV13",
+      "group": "Quyền từng máy",
+      "method": "GET",
+      "path": "/api/v1/staff/visits/{visitId}/devices",
+      "summary": "List device sessions",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "devices": "id, guestName, phoneNumber, joinedAt, lastSeenAt, revokedAt, revokeReason, orderCount, infoEditedAt, infoEditedBy",
+        "sessions": "Alias of devices"
+      },
+      "rules": [
+        "Active sessions first"
+      ],
+      "tables": [
+        "device_sessions",
+        "orders"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV16",
+      "group": "Quyền từng máy",
+      "method": "POST",
+      "path": "/api/v1/staff/device-sessions/{sessionId}/revocations",
+      "summary": "Thu hồi một máy khách",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "sessionId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "session": "revokedAt/By/reason"
+      },
+      "rules": [
+        "Đúng phiên thuộc lượt; giữ máy khác.",
+        "Mọi API khách kiểm quyền server sau thu hồi; đổi mạng/tải lại không tự phục hồi."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV17",
+      "group": "Đơn và duyệt món",
+      "method": "GET",
+      "path": "/api/v1/staff/orders",
+      "summary": "Hàng chờ và danh sách đơn",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "visitId": "uuid?",
+          "status": "string?",
+          "sort": "receivedAt asc|desc",
+          "cursor": "string tùy chọn, opaque; thứ tự ổn định do server xác định",
+          "limit": "integer tùy chọn, giới hạn trang kỹ thuật; không giới hạn số phần gọi",
+          "deviceSessionId": "Optional UUID"
+        }
+      },
+      "response": {
+        "items": "mã đơn, bàn/lượt, nguồn web/giấy, receivedAt, trạng thái, phần, ghi chú",
+        "page": "{nextCursor:string|null}",
+        "deviceIdentity": "deviceSessionId, guestName (senderName for chat), phoneNumber"
+      },
+      "rules": [
+        "Mỗi lần gửi một đơn riêng.",
+        "Enum trạng thái API cần mapping text DB; không suy CHECK đã có."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "visits",
+        "dining_tables",
+        "quantity_exclusions",
+        "deliveries"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV18",
+      "group": "Đơn và duyệt món",
+      "method": "GET",
+      "path": "/api/v1/staff/orders/{orderId}",
+      "summary": "Chi tiết đơn và lịch sử lượng",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "orderId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "order": "bàn/lượt, máy/người tạo, ghi chú, trạng thái/mốc giờ",
+        "items": "snapshot món/quy cách, requested/approved/excluded/served/remaining",
+        "history": "duyệt/loại/giao/sửa/hủy",
+        "deviceIdentity": "deviceSessionId, guestName (senderName for chat), phoneNumber"
+      },
+      "rules": [
+        "Tính lượng hiệu lực từ deliveries/corrections, phần loại riêng.",
+        "Không dùng menu mới thay snapshot đơn cũ.",
+        "Tách loại lúc duyệt và loại sau duyệt bằng approval_phase: remaining = approved_quantity - exclusions_after_approval - served_effective. Không trừ lần nữa lượng đã loại trước duyệt khỏi approved_quantity."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "quantity_exclusions",
+        "deliveries",
+        "serving_corrections",
+        "visits"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV19",
+      "group": "Đơn và duyệt món",
+      "method": "POST",
+      "path": "/api/v1/staff/orders/{orderId}/decisions",
+      "summary": "Duyệt/từ chối số phần và tạo phiếu bếp",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "orderId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "items": "array {orderItemId, approvedQuantity >= 0, excludedQuantity >= 0, exclusionReason?}",
+          "soldOutDishIds": "uuid[]? bếp xác nhận hết",
+          "note": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "order": "quyết định và số phần duyệt/loại",
+        "printJob": "một job kitchen nếu có phần duyệt; null nếu từ chối hết",
+        "menuChanges": "món đã tắt"
+      },
+      "rules": [
+        "Chỉ đơn chờ; approved + excluded = requested từng dòng, loại phải có lý do.",
+        "Ghi quyết định/quantity_exclusions/tắt món xác nhận hết và đúng một print_job trong cùng transaction. Từ chối toàn bộ không in phiếu bếp.",
+        "Đơn nhận đúng hạn vẫn được duyệt sau hết giờ; duyệt/in không phải đã giao.",
+        "Thông báo trên web sau commit và nhân viên báo trực tiếp."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "quantity_exclusions",
+        "menu_dishes",
+        "print_jobs",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần cơ chế thông báo sau commit; v3 chưa có outbox hoặc timestamp riêng báo khách/bếp."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV20",
+      "group": "Đơn và duyệt món",
+      "method": "POST",
+      "path": "/api/v1/staff/orders/{orderId}/cancellations",
+      "summary": "Nhân viên hủy đơn chưa duyệt",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "orderId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "order": "cancelledAt/ByStaffId/reason và trạng thái"
+      },
+      "rules": [
+        "Chỉ đơn chờ, chưa quyết định/in; transaction với duyệt để chỉ một thao tác thắng.",
+        "Đã duyệt dùng loại phần sau duyệt theo kiểm tra bếp; không hủy phần đã làm/đã giao. Giữ đơn gốc."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV21",
+      "group": "Đơn và duyệt món",
+      "method": "POST",
+      "path": "/api/v1/staff/order-items/{orderItemId}/exclusions",
+      "summary": "Loại phần đã duyệt nhưng chưa giao",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "orderItemId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "quantity": "integer > 0",
+          "reason": "string bắt buộc",
+          "kind": "unavailable | customer_cancel_unprepared; enum API đề xuất",
+          "kitchenChecked": "boolean true",
+          "unpreparedQuantityConfirmed": "integer? bắt buộc khi khách hủy",
+          "markDishUnavailable": "boolean? bếp xác nhận hết"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "exclusion": "lượng/lý do/người/giờ",
+        "remaining": "phần còn phải giao",
+        "order": "trạng thái tính lại"
+      },
+      "rules": [
+        "Không vượt approved còn phải giao; không loại phần đã giao.",
+        "Khách hủy chỉ phần bếp xác nhận chưa chế biến; bếp không thể làm tiếp ghi đúng lý do.",
+        "Đã giao 1/3 chỉ loại 2 còn lại, không biến thành đã giao. Báo khách/bếp trực tiếp, không in phiếu điều chỉnh."
+      ],
+      "tables": [
+        "order_items",
+        "orders",
+        "quantity_exclusions",
+        "deliveries",
+        "serving_corrections",
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "V3 chưa lưu trạng thái bếp/đang chế biến; kitchenChecked là xác nhận nhân viên, không chứng minh server tự biết lượng chưa làm."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV22",
+      "group": "Còn/hết món",
+      "method": "GET",
+      "path": "/api/v1/staff/menu/availability",
+      "summary": "Danh sách món để cập nhật còn/hết",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "q": "string?",
+          "groupId": "uuid?",
+          "available": "boolean?"
+        }
+      },
+      "response": {
+        "items": "id/tên/nhóm/quy cách/ảnh tùy chọn/available/active/contentVersion"
+      },
+      "rules": [
+        "Nhân viên không sửa tên/ảnh/giá/lưu trữ món.",
+        "active=false là quản lý ngừng, khác tạm hết."
+      ],
+      "tables": [
+        "menu_dishes",
+        "menu_groups"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV23",
+      "group": "Còn/hết món",
+      "method": "PATCH",
+      "path": "/api/v1/staff/menu/dishes/{dishId}/availability",
+      "summary": "Bật/tắt đặt món theo xác nhận bếp",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "dishId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "available": "boolean",
+          "reason": "string? xác nhận bếp"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "dish": "id, available, updatedAt; giữ nội dung"
+      },
+      "rules": [
+        "Bật lại sau bếp xác nhận; không khôi phục món quản lý ngừng bằng available.",
+        "Không tự hủy/duyệt các đơn đã nhận. Cập nhật thực đơn khách."
+      ],
+      "tables": [
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần chốt concurrency available/updated_at; không tự coi DB đã có version chung."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV24",
+      "group": "Giao món",
+      "method": "POST",
+      "path": "/api/v1/staff/order-items/{orderItemId}/deliveries",
+      "summary": "Ghi phần thực giao trong một lần",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "orderItemId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "quantity": "integer > 0",
+          "servedAt": "RFC3339? mặc định server; nguồn giấy qua đối chiếu"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "delivery": "id/quantity/servedAt/staffId/recordedAt",
+        "totals": "approved/excluded/served/remaining",
+        "order": "trạng thái tính lại"
+      },
+      "rules": [
+        "Khóa dòng, remaining = approved_quantity - exclusions_after_approval - served_effective; không trừ lượng loại trước duyệt lần nữa. Quantity giao không vượt remaining.",
+        "Giao nhiều lần; mọi dòng hết lượng cần giao mới hoàn tất đơn.",
+        "Mốc chờ món lấy lần giao cuối lượng thực phục vụ; in/loại không tính giao."
+      ],
+      "tables": [
+        "order_items",
+        "orders",
+        "deliveries",
+        "serving_corrections",
+        "quantity_exclusions",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV25",
+      "group": "Giao món",
+      "method": "POST",
+      "path": "/api/v1/staff/deliveries/{deliveryId}/corrections",
+      "summary": "Sửa lượng giao ghi nhầm",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "deliveryId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "expectedQuantityBefore": "integer",
+          "correctedQuantity": "integer >= 0",
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "correction": "số thứ tự, trước/sau/người/giờ",
+        "itemAndOrder": "lượng hiệu lực/trạng thái mới"
+      },
+      "rules": [
+        "Giữ delivery gốc và chuỗi correction.",
+        "Tổng sau sửa hợp lệ với phần loại và hoàn tất đơn; kiểm tra transaction.",
+        "Đã chốt/paid không tự mở quyền gọi hoặc sửa bill."
+      ],
+      "tables": [
+        "deliveries",
+        "serving_corrections",
+        "order_items",
+        "orders",
+        "quantity_exclusions",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần quy tắc sửa giao sau checkout/paid nếu tạo lại lượng chưa giao; không mặc định bỏ qua khóa bill."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV26",
+      "group": "Gọi nhân viên",
+      "method": "GET",
+      "path": "/api/v1/staff/assistance-requests",
+      "summary": "Hàng chờ yêu cầu hỗ trợ",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "visitId": "uuid?",
+          "status": "pending | accepted | completed?; enum đề xuất"
+        }
+      },
+      "response": {
+        "items": "request id, bàn/lượt, máy gửi, requestedAt, status, acceptedBy/At, completedBy/At",
+        "deviceIdentity": "deviceSessionId, guestName (senderName for chat), phoneNumber"
+      },
+      "rules": [
+        "Tách payment_requests; hỗ trợ vẫn dùng khi hết giờ/paid nếu lượt mở/máy có quyền.",
+        "Không đồng nghĩa đơn món hoặc thu tiền."
+      ],
+      "tables": [
+        "visits",
+        "device_sessions"
+      ],
+      "designGaps": [
+        "CHƯA CÓ cấu trúc lưu yêu cầu hỗ trợ chung trong ERD v3."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV27",
+      "group": "Gọi nhân viên",
+      "method": "POST",
+      "path": "/api/v1/staff/assistance-requests/{requestId}/acceptance",
+      "summary": "Tiếp nhận yêu cầu hỗ trợ",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "requestId": "uuid; server kiểm phạm vi"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "request": "accepted, acceptedAt/By"
+      },
+      "rules": [
+        "Chỉ từ pending; transaction tránh nhận trùng.",
+        "Khách thấy tiếp nhận, không đổi trạng thái món/tiền."
+      ],
+      "tables": [
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "CHƯA CÓ bảng/trường yêu cầu hỗ trợ; accepted là đề xuất hợp đồng."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV28",
+      "group": "Gọi nhân viên",
+      "method": "POST",
+      "path": "/api/v1/staff/assistance-requests/{requestId}/completion",
+      "summary": "Ghi hỗ trợ xong",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "requestId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "note": "string?"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "request": "completed, completedAt/By"
+      },
+      "rules": [
+        "Chỉ yêu cầu đã tiếp nhận; giữ người/giờ kết thúc.",
+        "Cho khách gọi mới sau xong; không tự tạo yêu cầu thanh toán."
+      ],
+      "tables": [
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "CHƯA CÓ cấu trúc hỗ trợ; cần quyết định lưu note/người/giờ từng bước.",
+        "Cần quy định kết thúc/hủy yêu cầu hỗ trợ còn chờ khi đóng lượt hoặc thu hồi máy; không để request tiếp tục tự cấp quyền sau đóng."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV29",
+      "group": "Yêu cầu thanh toán",
+      "method": "GET",
+      "path": "/api/v1/staff/payment-requests",
+      "summary": "Danh sách yêu cầu thanh toán",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "status": "string?",
+          "visitId": "uuid?"
+        }
+      },
+      "response": {
+        "items": "id/bàn/lượt/requestedAt/status/handledAt/By/blockers",
+        "deviceIdentity": "deviceSessionId, guestName (senderName for chat), phoneNumber"
+      },
+      "rules": [
+        "Đọc payment_requests hiện có, không gộp hỗ trợ.",
+        "Không tự chốt vì có yêu cầu."
+      ],
+      "tables": [
+        "payment_requests",
+        "visits",
+        "orders",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV30",
+      "group": "Yêu cầu thanh toán",
+      "method": "POST",
+      "path": "/api/v1/staff/payment-requests/{requestId}/handling",
+      "summary": "Tiếp nhận yêu cầu thanh toán",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "requestId": "uuid; server kiểm phạm vi"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "request": "status, handledAt/By",
+        "blockers": "đơn/món còn phải xử lý"
+      },
+      "rules": [
+        "Không tự chốt hoặc thu.",
+        "Xử lý hết các đơn/món trước checkout."
+      ],
+      "tables": [
+        "payment_requests",
+        "visits",
+        "orders",
+        "invoices",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV31",
+      "group": "Bill và checkout",
+      "method": "GET",
+      "path": "/api/v1/staff/visits/{visitId}/invoice",
+      "summary": "Bill/tạm tính, giao dịch và phần còn thiếu",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "invoice": "snapshot revision nếu chốt, tạm tính nếu chưa",
+        "lines": "description/quantity/amountVnd tổng dòng",
+        "paymentsAndRefunds": "nhận/điều chỉnh/hoàn/chứng từ theo quyền",
+        "totals": "phải trả/nhận/applied/change/refunded/due/overage",
+        "blockers": "chốt/finalize/đóng",
+        "guestInfo": "{name, phoneNumber} or {count}"
+      },
+      "rules": [
+        "Server tính giá/ưu đãi; amountVnd là tổng dòng, không nhân quantity lần nữa.",
+        "Một bill chung; giữ giá/snapshot lịch sử. Chứng từ riêng tư nhân viên/quản lý."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "time_changes",
+        "ticket_time_charges",
+        "ticket_charge_corrections",
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "attachments"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV32",
+      "group": "Bill và checkout",
+      "method": "POST",
+      "path": "/api/v1/staff/visits/{visitId}/checkout",
+      "summary": "Chốt bill và khóa thay đổi lượt",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "visitId": "uuid; server kiểm phạm vi"
+        },
+        "body": {},
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "invoice": "id/code/checkoutRevision/lines/pricingSnapshot/totalDueVnd",
+        "locks": "gọi mới/thêm khách/nâng/gia hạn"
+      },
+      "rules": [
+        "Open checkout and snapshot the latest active bank account, if available. Payment method is chosen per NV36."
+      ],
+      "tables": [
+        "visits",
+        "orders",
+        "order_items",
+        "quantity_exclusions",
+        "deliveries",
+        "serving_corrections",
+        "tickets",
+        "ticket_time_charges",
+        "ticket_charge_corrections",
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "bank_accounts",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần schema pricing_snapshot và mapping item_kind/source_id/phân bổ; source_id tổng quát không có FK phí."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV33",
+      "group": "Bill và checkout",
+      "method": "POST",
+      "path": "/api/v1/staff/invoices/{invoiceId}/checkout-cancellations",
+      "summary": "Hủy chốt khi chưa nhận tiền",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "invoiceId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "expectedCheckoutRevision": "integer",
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "invoice": "revision/trạng thái sau hủy",
+        "permissions": "quyền gọi theo hạn hiện tại"
+      },
+      "rules": [
+        "Chưa từng nhận bất kỳ khoản nào; không xóa khoản nhận để gọi lại.",
+        "Giữ snapshot cũ và invoice_events trước/sau/lý do/người/giờ.",
+        "Không tự gia hạn; hết giờ vẫn chặn đơn mới."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "payments",
+        "payment_corrections",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV34",
+      "group": "Bill và checkout",
+      "method": "GET",
+      "path": "/api/v1/staff/invoices/{invoiceId}/paper-preview",
+      "summary": "Xem nội dung phiếu giấy đúng revision",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "invoiceId": "uuid; server kiểm phạm vi"
+        },
+        "query": {
+          "documentType": "provisional | topup | paid_receipt",
+          "checkoutRevision": "integer bắt buộc"
+        }
+      },
+      "response": {
+        "document": "snapshot layout và nhãn chưa thu/đã thu",
+        "qr": "chỉ provisional/topup; đúng số thiếu, tài khoản và mã bill",
+        "amounts": "tổng/đã nhận/còn thiếu",
+        "guestInfo": "{name, phoneNumber} or {count}"
+      },
+      "rules": [
+        "Chỉ staff, guest không có API QR.",
+        "Provisional/topup cần bill đã chốt còn thiếu; receipt paid không có QR thu mới.",
+        "Preview không nhận tiền hoặc đổi trạng thái in.",
+        "documentType=paid_receipt chỉ khi bill đã được xác nhận thu đủ. Bill còn thiếu/chưa xác nhận không được render nhãn Đã thanh toán; preview không thay đổi trạng thái tiền hoặc tạo việc in."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "bank_accounts"
+      ],
+      "designGaps": [
+        "QR Sacombank/model máy in/khổ giấy cần cấu hình xác minh; bank_name không tự là mã QR kỹ thuật."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV35",
+      "group": "Bill và checkout",
+      "method": "POST",
+      "path": "/api/v1/staff/invoices/{invoiceId}/print-jobs",
+      "summary": "Tạo việc in tạm tính/QR phần thiếu",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "invoiceId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "documentType": "provisional | topup",
+          "expectedCheckoutRevision": "integer",
+          "printerId": "uuid? mặc định server"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "printJob": "id/type/revision/queued, snapshot số cần thu"
+      },
+      "rules": [
+        "Bill chốt chưa đủ; server lấy số thiếu cho QR, không tin số QR client.",
+        "Không tạo payment/paid. Receipt đầu tạo khi xác nhận đủ; in lại qua reprints có lý do/nhãn."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "printers",
+        "print_jobs",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 202,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV36",
+      "group": "Thu tiền",
+      "method": "POST",
+      "path": "/api/v1/staff/invoices/{invoiceId}/payments",
+      "summary": "Ghi khoản thực nhận và chứng từ",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "invoiceId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "contentType": "JSON cash; multipart/form-data bank (metadata + ảnh giao dịch nhận tiền)",
+          "expectedCheckoutRevision": "integer",
+          "method": "cash or bank_transfer, selected independently for each payment",
+          "receivedAmountVnd": "integer > 0 thực nhận/khách đưa",
+          "actualReceivedAt": "RFC3339 thực nhận",
+          "bankTransactionReference": "string?",
+          "bankFundsVerified": "boolean true với bank",
+          "proofImages": "file[] bắt buộc bank"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "payment": "gốc/appliedAmountVnd/cashChangeVnd/confirmedAt/By",
+        "attachments": "id/metadata riêng tư",
+        "totals": "còn thiếu/đủ/overage",
+        "visitClosed": "boolean",
+        "visitCloseError": "string, when automatic closing fails"
+      },
+      "rules": [
+        "Apply up to the outstanding amount, return remainingVnd, and finalize only when fully paid."
+      ],
+      "tables": [
+        "invoices",
+        "payments",
+        "attachments",
+        "payment_corrections",
+        "refunds",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần thiết kế lưu/tải file riêng tư và dọn file lỗi; attachments gắn payment/refund nên không mặc định upload mồ côi đã có.",
+        "Cần đặc tả nhận diện/chống trùng giao dịch ngân hàng xuyên Idempotency-Key và xác minh unique/transaction. Nếu không có mã tham chiếu ổn định, phải có bước đối chiếu nghi trùng; không coi ảnh/hash/giờ/số tiền tự đủ chứng minh giao dịch duy nhất."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV37",
+      "group": "Thu tiền",
+      "method": "POST",
+      "path": "/api/v1/staff/invoices/{invoiceId}/payment-confirmations",
+      "summary": "Xác nhận đủ tiền và tạo bill thanh toán",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "invoiceId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "expectedCheckoutRevision": "integer"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "invoice": "paidInFullAt/By/status",
+        "receiptPrintJob": "một việc in receipt",
+        "overageStatus": "phần thừa cần hoàn, không tăng doanh thu",
+        "visitClosed": "boolean",
+        "visitCloseError": "string, when automatic closing fails"
+      },
+      "rules": [
+        "A fully paid bill queues one receipt and closes the visit"
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "print_jobs",
+        "printers",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV38",
+      "group": "Điều chỉnh và hoàn",
+      "method": "POST",
+      "path": "/api/v1/staff/payments/{paymentId}/corrections",
+      "summary": "Sửa giao dịch ghi nhầm có lịch sử",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "paymentId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "expectedCorrectionNo": "integer hiện hành",
+          "receivedAmountAfterVnd": "integer >= 0",
+          "cashChangeAfterVnd": "integer >= 0; chỉ cash",
+          "actualReceivedAtAfter": "RFC3339?",
+          "bankTransactionReferenceAfter": "string?",
+          "reason": "string bắt buộc",
+          "proofImages": "file[]? bổ sung",
+          "contentType": "JSON khi chỉ sửa metadata; multipart/form-data nếu có chứng từ bổ sung; giữ chứng từ gốc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "correction": "before/after, người/giờ",
+        "totals": "hiệu lực mới/chênh lệch/cần đối chiếu"
+      },
+      "rules": [
+        "Giữ payment và chứng từ gốc; server tính applied, không cho sửa che mất tiền thực.",
+        "Correction không tự tạo hoàn; tiền trả thực ghi refunds.",
+        "Không đổi phương thức hoặc mở lại gọi sau paid; kiểm refunds không vượt số nhận hiệu lực."
+      ],
+      "tables": [
+        "payments",
+        "payment_corrections",
+        "invoices",
+        "invoice_events",
+        "refunds",
+        "attachments",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần đặc tả trạng thái đối chiếu nếu correction làm thiếu bill đã paid; không tự mở gọi hoặc sửa lịch sử doanh thu."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV39",
+      "group": "Điều chỉnh và hoàn",
+      "method": "POST",
+      "path": "/api/v1/staff/payments/{paymentId}/refunds",
+      "summary": "Ghi hoàn tiền thực tế",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "paymentId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "contentType": "JSON cash; multipart bank kèm ảnh",
+          "kind": "overpayment | sale_reduction; cần mapping refund_kind",
+          "amountVnd": "integer > 0",
+          "method": "bank_transfer cho hoàn chuyển thừa; loại khác theo giao dịch hợp lệ",
+          "actualRefundedAt": "RFC3339 thực hoàn",
+          "reason": "string bắt buộc",
+          "bankTransactionReference": "string?",
+          "proofImages": "file[] cho hoàn chuyển khoản"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "refund": "gốc/payment/invoice/người/giờ",
+        "totals": "thực thu/hoàn/overage/phần giảm doanh thu"
+      },
+      "rules": [
+        "Hoàn chuyển thừa qua bank, tiền ra riêng không giảm doanh thu bán vé.",
+        "Hoàn giảm vé/nâng/gia hạn giảm doanh thu ngày thực hoàn, giữ bill/ngày thu gốc.",
+        "Khóa payment/invoice; không hoàn vượt khoản còn có thể hoàn theo từng loại, không hoàn hai lần cùng phần.",
+        "Giữ giao dịch/lý do/chứng từ, không mở gọi hoặc xóa dấu.",
+        "Không ghi cùng giao dịch hoàn thực tế hai lần bằng key khác; kiểm tra tham chiếu ngân hàng và khoản hoàn đã liên kết, ghi rõ xử lý khi không có tham chiếu ổn định."
+      ],
+      "tables": [
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "attachments",
+        "invoices",
+        "invoice_events",
+        "bank_accounts",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV40",
+      "group": "Chứng từ",
+      "method": "GET",
+      "path": "/api/v1/staff/attachments/{attachmentId}/content",
+      "summary": "Đọc ảnh giao dịch riêng tư",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "attachmentId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "content": "binary hoặc URL đọc ngắn hạn sau kiểm quyền; không public URL vĩnh viễn"
+      },
+      "rules": [
+        "Staff trong mạng quán; guest không được đọc. Quản lý đọc qua route riêng catalog manager.",
+        "Kiểm attachment thuộc payment/refund có quyền; không lộ private_storage_key/token."
+      ],
+      "tables": [
+        "attachments",
+        "payments",
+        "refunds",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV41",
+      "group": "In ấn",
+      "method": "GET",
+      "path": "/api/v1/staff/print-jobs",
+      "summary": "Hàng đợi in",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "query": {
+          "status": "string?",
+          "documentType": "string?",
+          "visitId": "uuid?",
+          "cursor": "string tùy chọn, opaque; thứ tự ổn định do server xác định",
+          "limit": "integer tùy chọn, giới hạn trang kỹ thuật; không giới hạn số phần gọi"
+        }
+      },
+      "response": {
+        "items": "id/type/order/invoice/revision/printer/status/time/reprint/safeToRetry/error",
+        "page": "{nextCursor:string|null}"
+      },
+      "rules": [
+        "In độc lập đơn/giao/tiền.",
+        "Chưa rõ kết quả cần kiểm tra giấy, không tự gửi lặp."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "printers",
+        "print_agents"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV42",
+      "group": "In ấn",
+      "method": "GET",
+      "path": "/api/v1/staff/print-jobs/{printJobId}",
+      "summary": "Chi tiết việc in và các lần thử",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "job": "snapshot phiếu, liên kết, revision, nhãn in lại",
+        "attempts": "agent, giờ, gửi/kết quả/bytes/lỗi; không token"
+      },
+      "rules": [
+        "Đọc không tạo in mới.",
+        "Không lấy menu/bill mới thay snapshot phiếu cũ."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "printers"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV43",
+      "group": "In ấn",
+      "method": "POST",
+      "path": "/api/v1/staff/print-jobs/{printJobId}/reprints",
+      "summary": "Tạo bản in lại sau kiểm tra",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "reason": "string bắt buộc",
+          "paperChecked": "boolean true khi job chưa rõ",
+          "printerId": "uuid? máy tương thích"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "printJob": "job mới isReprint/originalJobId/người/giờ/lý do/nhãn"
+      },
+      "rules": [
+        "Mọi nhân viên được in lại; kiểm giấy trước khi chưa rõ.",
+        "Không tạo đơn/khoản thu hoặc đổi paid/served.",
+        "Giữ nội dung gốc + nhãn; cần QR phần thiếu hiện tại thì tạo phiếu topup mới theo revision, không sửa QR phiếu cũ."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "printers",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 202,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV44",
+      "group": "In ấn",
+      "method": "POST",
+      "path": "/api/v1/staff/print-jobs/{printJobId}/resolutions",
+      "summary": "Ghi kết quả kiểm tra giấy khi in chưa rõ",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "observedResult": "printed | not_printed",
+          "reason": "string bắt buộc",
+          "paperChecked": "boolean true"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "job": "trạng thái đối chiếu/quyền retry-reprint",
+        "resolution": "người/giờ/lý do cần giữ"
+      },
+      "rules": [
+        "Sau kiểm thực tế, không agent còn lease hợp lệ.",
+        "Không tự in lại trong lệnh này; dùng reprints riêng.",
+        "Hết lease sau sending không chứng minh chưa gửi."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "V3 chưa có trường/sự kiện người-giờ-lý do kiểm giấy riêng; cần thiết kế chỗ lưu, không ghi đè error_detail làm mất gốc."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 202,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV45",
+      "group": "Đối chiếu giấy",
+      "method": "POST",
+      "path": "/api/v1/staff/paper-reconciliations/validate",
+      "summary": "Kiểm tra một nghiệp vụ từ phiếu giấy",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "body": {
+          "offlineReference": "string mã phiếu",
+          "commandType": "open_visit | add_guests | depart_guests | time_change | record_order | record_delivery | checkout | record_payment | record_refund | close_visit",
+          "command": "object typed theo commandType; một nghiệp vụ, không raw table rows",
+          "actualOccurredAt": "RFC3339 thực tế",
+          "reason": "string lý do đối chiếu"
+        },
+        "headers": {
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "preview": "trước/sau/tiền/lượng dự kiến",
+        "issues": "trùng phiếu/thiếu snapshot/chứng từ/thứ tự phụ thuộc",
+        "canCommit": "boolean gợi ý"
+      },
+      "rules": [
+        "Chỉ kiểm tra không ghi/cấp quyền/in.",
+        "Xác định policy/menu/quy cách lúc thực tế; giấy không đủ không đoán version từ menu mới.",
+        "Mỗi command có schema/điều kiện nghiệp vụ, không API import tùy ý vào bảng."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "orders",
+        "order_items",
+        "deliveries",
+        "invoices",
+        "payments",
+        "refunds"
+      ],
+      "designGaps": [
+        "Cần schema từng command và cách lưu version/quy cách chưa biết; record_origin/offline_reference không thay quy trình đối chiếu hoàn chỉnh."
+      ],
+      "priority": "P1",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV46",
+      "group": "Đối chiếu giấy",
+      "method": "POST",
+      "path": "/api/v1/staff/paper-reconciliations",
+      "summary": "Ghi một nghiệp vụ đã đối chiếu giấy",
+      "auth": "staff",
+      "request": {
+        "path": {},
+        "body": {
+          "offlineReference": "string bắt buộc",
+          "commandType": "enum như validate",
+          "command": "object typed, không dữ liệu bảng tùy ý",
+          "actualOccurredAt": "RFC3339",
+          "reason": "string bắt buộc"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        }
+      },
+      "response": {
+        "resource": "nghiệp vụ, recordOrigin paper, liên kết nguồn",
+        "warnings": "phần chưa xác minh/không khôi phục chính xác"
+      },
+      "rules": [
+        "Kiểm lại điều kiện trong transaction, không tin preview cũ.",
+        "Idempotency + kiểm trùng offlineReference theo nghiệp vụ; giữ người nhập/giờ nhập/mốc thực tế riêng.",
+        "Không tự in lại hoặc gửi món lần nữa; thu/hoàn cần đúng thời điểm và chứng từ.",
+        "Lượt giấy cũ không tự cấp quyền hoặc kéo dài buffet; thiếu policy/snapshot xử lý minh bạch."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "orders",
+        "order_items",
+        "deliveries",
+        "time_changes",
+        "ticket_time_charges",
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "payments",
+        "refunds",
+        "attachments",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Chưa có bảng paper_reconciliations; cần quy định uniqueness offline reference, typed command và dấu vết bảng không có record_origin."
+      ],
+      "priority": "P1",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL01",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/overview",
+      "summary": "Tổng quan doanh thu/khách/lượt bàn/phục vụ",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh"
+        }
+      },
+      "response": {
+        "metrics": "object doanh thu/tiền vào-ra/khách/lượt/chỉ số phục vụ",
+        "period": "object ngày kinh doanh đã chuẩn hóa"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "invoices",
+        "payments",
+        "refunds",
+        "orders",
+        "order_items",
+        "deliveries",
+        "quantity_exclusions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL02",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/revenue",
+      "summary": "Báo cáo doanh thu ngày/tháng/năm",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh"
+        }
+      },
+      "response": {
+        "totals": "object bill thu đủ, hoàn giảm doanh thu, doanh thu thuần",
+        "series": "array theo groupBy",
+        "invoiceReferences": "array/cursor tham chiếu bill liên quan"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Doanh thu lấy bill đã xác nhận đủ, trừ sale_reduction thực hoàn vào ngày hoàn; không sửa số ngày thu gốc.",
+        "Tiền nhận thừa/hoàn chênh không làm tăng/giảm doanh thu bán vé."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_corrections",
+        "refunds"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL03",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/cash-flow",
+      "summary": "Báo cáo tiền vào và hoàn tiền ra",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh",
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi"
+        }
+      },
+      "response": {
+        "totals": "object tiền nhận/tiền thừa trả lại/hoàn chênh/hoàn giảm doanh thu theo phương thức",
+        "movements": "array hoặc cursor chi tiết có nguồn payment/refund/correction"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Tiền ra hiện chỉ hoàn khách; không thêm chi phí vận hành.",
+        "Không đếm lại toàn giá trị thanh toán sau một correction; thể hiện khoản gốc và delta đúng dấu, không cộng trùng.",
+        "Tiền mặt khách đưa và tiền thừa được phân biệt với tiền áp dụng bill."
+      ],
+      "tables": [
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL04",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/guests",
+      "summary": "Thống kê khách và lượt buffet",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh"
+        }
+      },
+      "response": {
+        "totals": "object tổng người đã tham gia, phân loại tuổi, lượt",
+        "series": "array theo ngày/khoảng lọc"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Đếm người thực tham gia từ vé và sửa sai hợp lệ, không đếm bằng số điện thoại hoặc xóa người đã dùng rời sớm."
+      ],
+      "tables": [
+        "visits",
+        "tickets",
+        "guest_count_corrections"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL05",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/table-times",
+      "summary": "Thống kê thời gian khách dùng bàn",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh",
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi"
+        }
+      },
+      "response": {
+        "totals": "object tổng/trung bình có định nghĩa rõ",
+        "visits": "array/cursor mở/đóng/durationSeconds hoặc null nếu chưa đóng"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Dùng thời điểm mở đến đóng thực tế; không lấy hạn gọi hoặc thời điểm thanh toán thay đóng lượt."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL06",
+      "group": "Quản lý / Báo cáo",
+      "method": "GET",
+      "path": "/api/v1/manager/reports/dish-wait-times",
+      "summary": "Thống kê thời gian chờ từng món theo lượng thực phục vụ",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "fromBusinessDate": "date YYYY-MM-DD bao gồm ngày bắt đầu",
+          "toBusinessDate": "date YYYY-MM-DD bao gồm ngày kết thúc",
+          "groupBy": "day|month|year khi phù hợp; Asia/Ho_Chi_Minh",
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi"
+        }
+      },
+      "response": {
+        "items": "array/cursor phần thực giao/phần loại/thời điểm nhận và giao cuối/waitSeconds|null",
+        "totals": "object chỉ tổng hợp mẫu có giao thực tế"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Đặt 3 giao 1 sau 10 phút rồi loại 2: wait=10 phút cho lượng thực giao, loại riêng 2.",
+        "Không giao phần nào thì waitSeconds=null, không ghi 0 phút; lượng đang chờ chưa hoàn tất phải được đánh dấu chưa đủ dữ liệu."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "deliveries",
+        "serving_corrections",
+        "quantity_exclusions",
+        "menu_dishes"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL07",
+      "group": "Quản lý / Đối chiếu",
+      "method": "GET",
+      "path": "/api/v1/manager/invoices",
+      "summary": "Tra cứu bill và trạng thái tiền",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "fromBusinessDate": "date tùy chọn",
+          "toBusinessDate": "date tùy chọn",
+          "status": "string tùy chọn",
+          "invoiceCode": "string tùy chọn"
+        }
+      },
+      "response": {
+        "invoices": "array mã/revision/trạng thái/tổng tiền/mốc thu/hoàn",
+        "page": "object cursor"
+      },
+      "rules": [
+        "Ngày kinh doanh từ 09:00 đến trước 09:00 hôm sau theo giờ Việt Nam; định nghĩa khoảng ngày bao gồm hai đầu business date.",
+        "Quản lý chỉ đọc; không tự có quyền phục vụ, thu hoặc hoàn tiền.",
+        "Số liệu phải đối chiếu được tới lượt/bill/giao dịch gốc; giá trị chưa có dữ liệu trả rỗng hoặc null đúng ý nghĩa, không bịa số mẫu.",
+        "Chỉ đọc; không có thao tác chốt/thu/sửa/hoàn cho quản lý."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_corrections",
+        "refunds"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL08",
+      "group": "Quản lý / Đối chiếu",
+      "method": "GET",
+      "path": "/api/v1/manager/invoices/{invoiceId}",
+      "summary": "Xem bill, giao dịch gốc, điều chỉnh và hoàn",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "invoiceId": "UUID"
+        }
+      },
+      "response": {
+        "invoice": "object snapshot và revision",
+        "lines": "array tổng tiền dòng",
+        "payments": "array các khoản nhận và corrections",
+        "refunds": "array loại hoàn/thời điểm/lý do",
+        "attachments": "array metadata được phép xem, không private_storage_key"
+      },
+      "rules": [
+        "Giữ nguyên giao dịch gốc và lịch sử, cộng tổng dòng amount_vnd không nhân quantity thêm.",
+        "Thu thiếu/bù/thừa/hoàn phải đối chiếu được; xem chứng từ không đồng nghĩa được thu tiền.",
+        "Không đưa password, token, digest hoặc đường dẫn storage riêng vào DTO."
+      ],
+      "tables": [
+        "invoices",
+        "invoice_items",
+        "invoice_events",
+        "payments",
+        "payment_corrections",
+        "refunds",
+        "attachments"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL09",
+      "group": "Quản lý / Đối chiếu",
+      "method": "GET",
+      "path": "/api/v1/manager/visits/{visitId}",
+      "summary": "Xem chi tiết lịch sử một lượt từ báo cáo",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "visitId": "UUID"
+        }
+      },
+      "response": {
+        "visit": "object mở/đóng/gói/hạn/số khách",
+        "orders": "array/cursor snapshot đơn và tiến độ",
+        "timing": "object thời gian bàn/chờ món theo dữ liệu thực",
+        "invoiceReference": "object|null mã/id bill"
+      },
+      "rules": [
+        "Chỉ đọc; không có quyền mở/đóng, cấp máy, duyệt/giao hoặc thay đổi số khách từ endpoint này.",
+        "Không trả token/mã kích hoạt máy; số máy không được dùng thay số khách."
+      ],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "guest_count_corrections",
+        "orders",
+        "order_items",
+        "deliveries",
+        "serving_corrections",
+        "quantity_exclusions",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL10",
+      "group": "Quản lý / Chứng từ",
+      "method": "GET",
+      "path": "/api/v1/manager/attachments/{attachmentId}/content",
+      "summary": "Đọc ảnh chứng từ giao dịch để đối chiếu",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "attachmentId": "UUID metadata được truy qua bill/giao dịch hợp lệ"
+        }
+      },
+      "response": {
+        "content": "binary media type hợp lệ; hoặc URL ngắn hạn có kiểm soát theo triển khai"
+      },
+      "rules": [
+        "Kiểm tra tài khoản manager đang active và quan hệ attachment tới giao dịch trước khi đọc storage.",
+        "Khách không được truy cập; không trả private_storage_key hoặc URL công khai lâu dài.",
+        "Chỉ đọc, không sửa/xóa chứng từ gốc; tải file không tự xác minh tiền."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions",
+        "attachments",
+        "payments",
+        "refunds",
+        "invoices"
+      ],
+      "designGaps": [
+        "Storage riêng/tải có quyền chưa triển khai; cần chính sách dung lượng/media type và URL có hạn hoặc streaming."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL11",
+      "group": "Quản lý / Nhóm món",
+      "method": "GET",
+      "path": "/api/v1/manager/menu/groups",
+      "summary": "Xem nhóm món đang dùng và lưu trữ",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "active": "boolean tùy chọn",
+          "search": "string tùy chọn"
+        }
+      },
+      "response": {
+        "groups": "array id/tên/thứ tự/active",
+        "itemEtags": "ETag riêng từng nhóm/tài khoản để cập nhật If-Match; không dùng ETag toàn danh sách làm ETag từng tài nguyên"
+      },
+      "rules": [
+        "Quản lý xem được nhóm ngừng; danh mục khách chỉ lấy nhóm đang dùng."
+      ],
+      "tables": [
+        "menu_groups"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL12",
+      "group": "Quản lý / Nhóm món",
+      "method": "POST",
+      "path": "/api/v1/manager/menu/groups",
+      "summary": "Tạo nhóm thực đơn",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "name": "string không trống",
+          "sortOrder": "integer"
+        }
+      },
+      "response": {
+        "group": "object nhóm vừa tạo"
+      },
+      "rules": [
+        "Không tạo trùng do retry; kiểm tra tên/trường hợp trùng theo quy ước dữ liệu.",
+        "Tạo nội dung không trao quyền Còn/Hết theo bếp."
+      ],
+      "tables": [
+        "menu_groups",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL13",
+      "group": "Quản lý / Nhóm món",
+      "method": "PATCH",
+      "path": "/api/v1/manager/menu/groups/{groupId}",
+      "summary": "Sửa, lưu trữ hoặc khôi phục nhóm món",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag phiên bản đọc gần nhất (đề xuất)",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "groupId": "UUID"
+        },
+        "body": {
+          "name": "string tùy chọn",
+          "sortOrder": "integer tùy chọn",
+          "active": "boolean tùy chọn; false=lưu trữ, true=khôi phục"
+        }
+      },
+      "response": {
+        "group": "object sau thay đổi + ETag"
+      },
+      "rules": [
+        "Không hard delete nhóm có món/đơn lịch sử; ngừng nhóm không xóa dữ liệu món/đơn.",
+        "Nhóm inactive không nhận gọi mới dù món con active; khôi phục nhóm không tự bật món đang tạm hết."
+      ],
+      "tables": [
+        "menu_groups",
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cơ chế ETag/đối chiếu updated_at ở API cần triển khai; không suy có cột version trong bảng nhóm."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL14",
+      "group": "Quản lý / Món",
+      "method": "GET",
+      "path": "/api/v1/manager/menu/dishes",
+      "summary": "Tìm/lọc toàn bộ món quản trị",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "search": "string tùy chọn",
+          "groupId": "UUID tùy chọn",
+          "active": "boolean tùy chọn"
+        }
+      },
+      "response": {
+        "dishes": "array nội dung/ảnh tùy chọn/quy cách/contentVersion/active/available chỉ xem",
+        "page": "object cursor"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món."
+      ],
+      "tables": [
+        "menu_groups",
+        "menu_dishes"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL15",
+      "group": "Quản lý / Món",
+      "method": "POST",
+      "path": "/api/v1/manager/menu/dishes",
+      "summary": "Thêm món với phần cố định, không bắt ảnh",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "name": "string không trống",
+          "groupId": "UUID nhóm hợp lệ",
+          "description": "string ngắn|null",
+          "portionUnit": "string, hiện là phần",
+          "portionSpec": "string quy cách cố định cần khách biết",
+          "sortOrder": "integer tùy chọn"
+        }
+      },
+      "response": {
+        "dish": "object món/contentVersion/imageUrl|null/active; available chỉ xem"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món.",
+        "Không nhận đơn giá món hoặc khoản thu ngoài vé/gia hạn.",
+        "Giá trị khởi tạo available dùng quy tắc server đã thống nhất; không cho quản lý tự xác nhận bếp còn món qua payload tạo."
+      ],
+      "tables": [
+        "menu_groups",
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần thống nhất trạng thái còn/hết khởi tạo khi thêm mới, theo thiết kế bếp; default cột không tự chứng minh bếp phục vụ được."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL16",
+      "group": "Quản lý / Món",
+      "method": "GET",
+      "path": "/api/v1/manager/menu/dishes/{dishId}",
+      "summary": "Đọc form nội dung món và trạng thái chỉ xem",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "dishId": "UUID"
+        }
+      },
+      "response": {
+        "dish": "object tên/nhóm/mô tả/quy cách/ảnh/contentVersion/active/available",
+        "ETag": "string cơ sở chống ghi đè"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món."
+      ],
+      "tables": [
+        "menu_groups",
+        "menu_dishes"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL17",
+      "group": "Quản lý / Món",
+      "method": "PATCH",
+      "path": "/api/v1/manager/menu/dishes/{dishId}",
+      "summary": "Sửa nội dung, lưu trữ hoặc khôi phục món",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag bắt buộc để tránh ghi đè bản khác",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "dishId": "UUID"
+        },
+        "body": {
+          "name": "string tùy chọn",
+          "groupId": "UUID tùy chọn",
+          "description": "string|null tùy chọn",
+          "portionUnit": "string tùy chọn",
+          "portionSpec": "string quy cách tùy chọn",
+          "sortOrder": "integer tùy chọn",
+          "active": "boolean tùy chọn false=lưu trữ, true=khôi phục"
+        }
+      },
+      "response": {
+        "dish": "object sau thay đổi + contentVersion/ETag"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món.",
+        "Không hard delete món đã có lịch sử; active=false ngừng nhận đơn mới nhưng giữ snapshot đơn cũ.",
+        "Tăng content_version khi đổi nội dung ảnh hưởng lựa chọn gọi; không tự tăng theo mọi lần đổi sort_order hoặc availability.",
+        "Khôi phục nội dung không tự bật lại available khi bếp chưa xác nhận."
+      ],
+      "tables": [
+        "menu_groups",
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Quy ước ETag/tập trường làm tăng content_version là hợp đồng ứng dụng, không phải trigger đã có trong pgERD."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL18",
+      "group": "Quản lý / Ảnh món",
+      "method": "PUT",
+      "path": "/api/v1/manager/menu/dishes/{dishId}/image",
+      "summary": "Thêm hoặc thay ảnh món",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag món đã đọc",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "dishId": "UUID"
+        },
+        "multipart": {
+          "file": "binary ảnh; media type/dung lượng hợp lệ"
+        }
+      },
+      "response": {
+        "dish": "object imageUrl mới/contentVersion/ETag"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món.",
+        "File được kiểm tra thật, lưu vào vùng ảnh món; không nhận private_storage_key chứng từ từ client.",
+        "Upload thất bại không xóa ảnh đang dùng hoặc làm mất nội dung món; thay ảnh chỉ hoàn tất khi file mới sẵn sàng."
+      ],
+      "tables": [
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "ERD chỉ giữ image_storage_key; storage, xử lý ảnh và chính sách file/orphan cleanup cần triển khai riêng."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL19",
+      "group": "Quản lý / Ảnh món",
+      "method": "DELETE",
+      "path": "/api/v1/manager/menu/dishes/{dishId}/image",
+      "summary": "Gỡ ảnh món, giữ món và nội dung",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag món đã đọc",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "dishId": "UUID"
+        }
+      },
+      "response": {
+        "dish": "object imageUrl=null/contentVersion/ETag"
+      },
+      "rules": [
+        "Chỉ whitelist trường nội dung được phép; từ chối available trong payload quản lý vì Còn/Hết do nhân viên cập nhật theo bếp.",
+        "Đơn cũ dùng snapshot tên/quy cách/phiên bản; sửa menu không sửa lại lịch sử.",
+        "Ảnh là tùy chọn, không ảnh hoặc ảnh lỗi không đồng nghĩa Hết món.",
+        "Món không ảnh vẫn lưu/đặt được khi đủ điều kiện; không đổi available hoặc active vì gỡ ảnh.",
+        "Không xóa ảnh chứng từ qua API ảnh món; xử lý file cũ phải giữ an toàn đối với tham chiếu còn dùng."
+      ],
+      "tables": [
+        "menu_dishes",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL20",
+      "group": "Quản lý / Chính sách",
+      "method": "GET",
+      "path": "/api/v1/manager/policies",
+      "summary": "Xem các phiên bản chính sách và thời điểm hiệu lực",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "status": "string tùy chọn"
+        }
+      },
+      "response": {
+        "policies": "array id/mã/tên/status/effectiveAt/publishedAt",
+        "page": "object cursor"
+      },
+      "rules": [
+        "Chỉ phiên bản nháp được sửa; bản đã xuất bản bất biến để giữ lịch sử.",
+        "Lượt đang mở giữ snapshot/chính sách lúc mở; thay đổi chỉ áp dụng lượt mới từ thời điểm hiệu lực.",
+        "Giữ bộ gói 60/90 phút, gia hạn 30/60 phút và cùng menu; không tự thêm khoản thu, gói hoặc phương thức thanh toán khác."
+      ],
+      "tables": [
+        "policy_versions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL21",
+      "group": "Quản lý / Chính sách",
+      "method": "GET",
+      "path": "/api/v1/manager/policies/{policyId}",
+      "summary": "Xem giá theo tuổi/gói, mức gia hạn và đợt ưu đãi",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "policyId": "UUID"
+        }
+      },
+      "response": {
+        "policy": "object childUnderAge/childPayPercent/status/effectiveAt",
+        "rates": "array ticket/extension, thời lượng, ageCategory, amountVnd",
+        "promotions": "array khoảng áp dụng, điều kiện >=4 miễn đúng1",
+        "ETag": "ETag mạnh cho tài nguyên hiện tại; null khi cấu hình ngân hàng chưa tồn tại"
+      },
+      "rules": [
+        "Chỉ phiên bản nháp được sửa; bản đã xuất bản bất biến để giữ lịch sử.",
+        "Lượt đang mở giữ snapshot/chính sách lúc mở; thay đổi chỉ áp dụng lượt mới từ thời điểm hiệu lực.",
+        "Giữ bộ gói 60/90 phút, gia hạn 30/60 phút và cùng menu; không tự thêm khoản thu, gói hoặc phương thức thanh toán khác.",
+        "Giá hiện đã chốt 179000/239000, dưới12 trả70%; gia hạn30/60 là60000/120000, trẻ42000/84000."
+      ],
+      "tables": [
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL22",
+      "group": "Quản lý / Chính sách",
+      "method": "POST",
+      "path": "/api/v1/manager/policies",
+      "summary": "Tạo phiên bản nháp giá/chính sách mới",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "name": "string",
+          "basePolicyId": "UUID tùy chọn để sao chép cấu hình",
+          "childUnderAge": "integer, hiện 12",
+          "childPayPercent": "integer, hiện70",
+          "rates": "array các giá theo loại tuổi/gói và gia hạn",
+          "promotions": "array {name,startsAt,endsAt}; các điều kiện miễn cố định theo nghiệp vụ"
+        }
+      },
+      "response": {
+        "policy": "object id/status draft, rates/promotions"
+      },
+      "rules": [
+        "Chỉ phiên bản nháp được sửa; bản đã xuất bản bất biến để giữ lịch sử.",
+        "Lượt đang mở giữ snapshot/chính sách lúc mở; thay đổi chỉ áp dụng lượt mới từ thời điểm hiệu lực.",
+        "Giữ bộ gói 60/90 phút, gia hạn 30/60 phút và cùng menu; không tự thêm khoản thu, gói hoặc phương thức thanh toán khác.",
+        "Chưa publish thì không áp dụng vào lượt mới.",
+        "Không thêm nhóm miễn theo tuổi hoặc phí/món riêng; miễn lễ đúng một vé rẻ nhất sau giảm trẻ em/nâng, phí gia hạn vẫn thu."
+      ],
+      "tables": [
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "draft/published là trạng thái DTO đề xuất dựa cột status, không khẳng định CHECK/enum SQL hiện có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL23",
+      "group": "Quản lý / Chính sách",
+      "method": "PATCH",
+      "path": "/api/v1/manager/policies/{policyId}",
+      "summary": "Sửa trọn cấu hình phiên bản nháp",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag nháp",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "policyId": "UUID"
+        },
+        "body": {
+          "name": "string tùy chọn",
+          "childUnderAge": "integer tùy chọn",
+          "childPayPercent": "integer tùy chọn",
+          "rates": "array đầy đủ nếu thay giá",
+          "promotions": "array đầy đủ nếu thay đợt ưu đãi"
+        }
+      },
+      "response": {
+        "policy": "object nháp sau thay đổi + ETag"
+      },
+      "rules": [
+        "Chỉ phiên bản nháp được sửa; bản đã xuất bản bất biến để giữ lịch sử.",
+        "Lượt đang mở giữ snapshot/chính sách lúc mở; thay đổi chỉ áp dụng lượt mới từ thời điểm hiệu lực.",
+        "Giữ bộ gói 60/90 phút, gia hạn 30/60 phút và cùng menu; không tự thêm khoản thu, gói hoặc phương thức thanh toán khác.",
+        "Kiểm tra đủ/bất trùng giá cho gói60/90 và gia hạn30/60 ở cả hai nhóm tuổi.",
+        "Khoảng ưu đãi có startsAt<endsAt; điều kiện hiện hành >=4 miễn một vé, không tự đổi thành cứ4 miễn1."
+      ],
+      "tables": [
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cơ chế sửa cấu hình nguyên tử/ETag cần được triển khai; không suy có trigger giá hoặc cột lock_version."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL24",
+      "group": "Quản lý / Chính sách",
+      "method": "POST",
+      "path": "/api/v1/manager/policies/{policyId}/publish",
+      "summary": "Xuất bản chính sách cho lượt mới từ thời điểm hiệu lực",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag nháp đã kiểm tra",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "policyId": "UUID"
+        },
+        "body": {
+          "effectiveAt": "RFC3339 thời điểm hiệu lực"
+        }
+      },
+      "response": {
+        "policy": "object status published/effectiveAt/publishedAt"
+      },
+      "rules": [
+        "Chỉ phiên bản nháp được sửa; bản đã xuất bản bất biến để giữ lịch sử.",
+        "Lượt đang mở giữ snapshot/chính sách lúc mở; thay đổi chỉ áp dụng lượt mới từ thời điểm hiệu lực.",
+        "Giữ bộ gói 60/90 phút, gia hạn 30/60 phút và cùng menu; không tự thêm khoản thu, gói hoặc phương thức thanh toán khác.",
+        "Validate đầy đủ trước khi publish; một thời điểm mở lượt phải xác định được duy nhất một chính sách hiệu lực.",
+        "Không hồi tố giá hoặc ưu đãi của lượt đã mở; bill lịch sử giữ nguyên.",
+        "Ngày lễ xét theo thời điểm mở lượt; tổng người thực tham gia tính cả trẻ em/rời sớm; vé miễn tính lại lúc lập bill."
+      ],
+      "tables": [
+        "policy_versions",
+        "policy_rates",
+        "policy_promotions",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần chốt quy tắc chọn phiên bản hiệu lực khi nhiều bản được lên lịch; không coi việc có effective_at là đã giải quyết cạnh tranh publish."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL25",
+      "group": "Quản lý / Ngân hàng",
+      "method": "GET",
+      "path": "/api/v1/manager/bank-account",
+      "summary": "Xem cấu hình tài khoản nhận hiện hành",
+      "auth": "manager",
+      "request": {},
+      "response": {
+        "bankAccount": "Includes bankName, bankBin, accountNumber and accountHolder",
+        "ETag": "ETag mạnh cho tài nguyên hiện tại; null khi cấu hình ngân hàng chưa tồn tại"
+      },
+      "rules": [
+        "Chỉ quản lý xem cấu hình; web khách không được nhận dữ liệu này.",
+        "Không điền số/chủ tài khoản giả và không giả định đã kết nối ngân hàng tự động."
+      ],
+      "tables": [
+        "bank_accounts"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL26",
+      "group": "Quản lý / Ngân hàng",
+      "method": "PUT",
+      "path": "/api/v1/manager/bank-account",
+      "summary": "Cấu hình tài khoản Vietcombank cho phiếu QR giấy",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match / If-None-Match": "Thay cấu hình hiện có: If-Match ETag; tạo cấu hình đầu: If-None-Match:*; chỉ gửi điều kiện phù hợp",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "bankName": "string Vietcombank",
+          "accountNumber": "string số tài khoản thực",
+          "accountHolder": "string tên chủ tài khoản thực",
+          "bankBin": "Required six-digit bank BIN"
+        }
+      },
+      "response": {
+        "bankAccount": "object cấu hình hiện hành/ETag",
+        "qrConfigurationReady": "boolean dựa cấu hình tạo QR đã xác minh"
+      },
+      "rules": [
+        "Supports a configured six-digit VietQR bank BIN."
+      ],
+      "tables": [
+        "bank_accounts",
+        "invoices",
+        "payments",
+        "refunds",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "bank_accounts không còn qr_bank_identifier; cần cấu hình/đối chiếu mã ngân hàng cho bộ tạo QR ở lớp triển khai.",
+        "Tài khoản nhận đầu tiên chưa được cung cấp; cần nhập khi cấu hình thật, không dùng dữ liệu mẫu.",
+        "Quy tắc một cấu hình hiện hành và chống ghi đè đồng thời cần khóa/ETag phía API."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL27",
+      "group": "Quản lý / Tài khoản",
+      "method": "GET",
+      "path": "/api/v1/manager/employees",
+      "summary": "Danh sách tài khoản nhân viên và trạng thái",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "cursor": "string tùy chọn; cursor mờ do server cấp",
+          "limit": "integer dương; giới hạn kỹ thuật cho phân trang, không phải hạn số phần được gọi",
+          "active": "boolean tùy chọn",
+          "search": "string tùy chọn"
+        }
+      },
+      "response": {
+        "employees": "array id/username/displayName/role staff/active/disabledAt",
+        "page": "object cursor",
+        "itemEtags": "ETag riêng từng nhóm/tài khoản để cập nhật If-Match; không dùng ETag toàn danh sách làm ETag từng tài nguyên"
+      },
+      "rules": [
+        "Không trả password_hash, token_hash hoặc mật khẩu.",
+        "Quản lý tài khoản không tạo quyền phục vụ/thu tiền cho chính quản lý."
+      ],
+      "tables": [
+        "accounts"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL28",
+      "group": "Quản lý / Tài khoản",
+      "method": "POST",
+      "path": "/api/v1/manager/employees",
+      "summary": "Tạo tài khoản riêng cho nhân viên",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "body": {
+          "username": "string duy nhất",
+          "displayName": "string",
+          "initialPassword": "string bí mật thiết lập theo quy trình credential"
+        }
+      },
+      "response": {
+        "employee": "object id/username/displayName/active, không echo mật khẩu"
+      },
+      "rules": [
+        "Role đầu vào cố định staff; không cho mass-assignment thành manager hoặc print_agent.",
+        "Hash mật khẩu ở server, không log/echo bí mật và không dùng tài khoản chung.",
+        "Khởi tạo quản lý đầu tiên không thuộc endpoint tạo nhân viên này.",
+        "Không lưu mật khẩu plaintext vào log/request_hash/response_summary. Idempotency chỉ lưu digest request thích hợp và kết quả không chứa bí mật; lặp lại cùng key không đặt lại mật khẩu lần nữa."
+      ],
+      "tables": [
+        "accounts",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Quy trình cấp mật khẩu ban đầu/đổi lần đầu cần đặc tả; ERD chưa có cột must_change_password."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 201,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL29",
+      "group": "Quản lý / Tài khoản",
+      "method": "PATCH",
+      "path": "/api/v1/manager/employees/{accountId}",
+      "summary": "Sửa tên hoặc khóa/mở tài khoản nhân viên",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "If-Match": "ETag tài khoản",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "accountId": "UUID tài khoản staff"
+        },
+        "body": {
+          "displayName": "string tùy chọn",
+          "active": "boolean tùy chọn; false=khóa, true=mở"
+        }
+      },
+      "response": {
+        "employee": "object sau thay đổi + ETag"
+      },
+      "rules": [
+        "Chỉ tài khoản staff trong phạm vi được quản trị; từ chối role/password_hash/session fields do client gửi.",
+        "Khóa phải vô hiệu phiên server theo cơ chế được thực hiện, không chỉ ẩn UI; mở lại không hồi sinh token đã thu hồi.",
+        "Không sửa nhầm hoặc cấp quyền phục vụ cho quản lý qua endpoint này."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL30",
+      "group": "Quản lý / Tài khoản",
+      "method": "POST",
+      "path": "/api/v1/manager/employees/{accountId}/reset-credentials",
+      "summary": "Đặt lại thông tin đăng nhập của nhân viên",
+      "auth": "manager",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict",
+          "X-CSRF-Token": "Token của phiên, đồng thời kiểm tra Origin theo cấu hình"
+        },
+        "path": {
+          "accountId": "UUID tài khoản staff"
+        },
+        "body": {
+          "newPassword": "string bí mật theo quy trình reset nội bộ"
+        }
+      },
+      "response": {
+        "employee": "object id/trạng thái cập nhật",
+        "sessionsRevoked": "boolean"
+      },
+      "rules": [
+        "Hash mật khẩu mới, thu hồi các phiên cũ và không log/echo plaintext.",
+        "Chỉ quản lý đã xác thực thực hiện; không làm thành public forgot-password hoặc gửi email/SMS chưa được yêu cầu.",
+        "Tài khoản staff vẫn chỉ mạng quán sau reset.",
+        "Không lưu mật khẩu plaintext vào log/request_hash/response_summary. Idempotency chỉ lưu digest request thích hợp và kết quả không chứa bí mật; lặp lại cùng key không đặt lại mật khẩu lần nữa."
+      ],
+      "tables": [
+        "accounts",
+        "account_sessions",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Chi tiết UX reset/đổi bắt buộc lần đầu chưa chốt; đây là contract đề xuất, không khẳng định có reset token/email/SMS service."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN01",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/heartbeat",
+      "summary": "Agent báo đang hoạt động",
+      "auth": "print_agent",
+      "request": {
+        "path": {},
+        "body": {
+          "agentVersion": "string",
+          "printerStatus": "array {printerId, reachable, summary}",
+          "reportedAt": "RFC3339 thông tin phụ"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "serverTime": "RFC3339",
+        "agent": "active/revoked,lastSeenAt",
+        "settings": "chỉ cấu hình cần thiết, không token"
+      },
+      "rules": [
+        "Token riêng print agent, không tài khoản staff/manager.",
+        "Xác minh active/revoked, ghi last_seen_at; không xác nhận đã in."
+      ],
+      "tables": [
+        "print_agents",
+        "printers",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Telemetry printer/version chưa có cột riêng; lưu tạm hoặc thiết kế nơi lưu nếu cần lịch sử."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN02",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/job-claims",
+      "summary": "Claim độc quyền một việc in an toàn",
+      "auth": "print_agent",
+      "request": {
+        "path": {},
+        "body": {
+          "printerIds": "uuid[] máy agent phục vụ",
+          "waitSeconds": "integer? long-poll giới hạn kỹ thuật"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "job": "id/leaseExpiresAt/claimId đề xuất/type/revision, hoặc null"
+      },
+      "rules": [
+        "Claim nguyên tử, chỉ queued/retry được chứng minh an toàn, không tự claim unknown/sending.",
+        "Agent active, đúng printer được cấu hình; nhiều agent không nhận cùng job.",
+        "Không lộ bí mật khách ngoài dữ liệu cần in."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_agents",
+        "printers",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Quan hệ agent-printer và fencing claim cần đặc tả; v3 không có agent-printer hoặc claim nonce riêng."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN03",
+      "group": "Print agent Windows",
+      "method": "GET",
+      "path": "/api/v1/print-agent/jobs/{printJobId}/document",
+      "summary": "Lấy snapshot phiếu của job đang giữ",
+      "auth": "print_agent",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        }
+      },
+      "response": {
+        "document": "snapshot/bytes/render model, khổ giấy, type/revision/reprint label, QR giấy đúng loại"
+      },
+      "rules": [
+        "Chỉ agent chủ lease hợp lệ; không public document.",
+        "Dùng document_snapshot, không tính lại bằng menu/bill mới.",
+        "Chưa chốt model máy in, không mặc định ESC/POS/khổ giấy/QR đã xác minh."
+      ],
+      "tables": [
+        "print_jobs",
+        "printers",
+        "print_agents"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN04",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/jobs/{printJobId}/lease-renewals",
+      "summary": "Gia hạn lease đang chuẩn bị in",
+      "auth": "print_agent",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "claimId": "string/uuid chứng minh claim hiện hành đề xuất"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "leaseExpiresAt": "RFC3339 server cấp"
+      },
+      "rules": [
+        "Chỉ chủ lease chưa vượt giới hạn thực thi; lease cũ không ghi kết quả sau đổi chủ.",
+        "Hết lease sau sending vẫn unknown, không tự in lặp."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_agents",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "ClaimId/fencing token chưa có cột riêng, cần thiết kế trước triển khai."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN05",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/jobs/{printJobId}/attempts",
+      "summary": "Ghi bắt đầu một lần thử",
+      "auth": "print_agent",
+      "request": {
+        "path": {
+          "printJobId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "claimId": "string/uuid đề xuất",
+          "attemptNo": "integer tiếp theo server kiểm"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "attempt": "id/no/startedAt/status",
+        "job": "chuẩn bị in"
+      },
+      "rules": [
+        "Đúng agent/lease, attempt number không trùng.",
+        "Bắt đầu attempt chưa có nghĩa đã gửi bytes."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "print_agents",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần mapping enum/ràng buộc lần thử; CHECK/index v1 không chứng minh v3."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN06",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/attempts/{attemptId}/sending",
+      "summary": "Ghi bền mốc trước gửi lệnh máy in",
+      "auth": "print_agent",
+      "request": {
+        "path": {
+          "attemptId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "claimId": "string/uuid đề xuất"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "attempt": "sendingConfirmedAt",
+        "job": "sending, safeToRetry=false"
+      },
+      "rules": [
+        "Ghi bền sending trước gửi bytes; mất phản hồi không được đoán chưa gửi rồi in lại.",
+        "Đúng agent/lease/attempt, transition một chiều và idempotent.",
+        "Mất kết nối sau điểm này phải unknown và kiểm giấy."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "print_agents",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "IN07",
+      "group": "Print agent Windows",
+      "method": "POST",
+      "path": "/api/v1/print-agent/attempts/{attemptId}/results",
+      "summary": "Báo kết quả lần in",
+      "auth": "print_agent",
+      "request": {
+        "path": {
+          "attemptId": "uuid; server kiểm phạm vi"
+        },
+        "body": {
+          "claimId": "string/uuid đề xuất",
+          "outcome": "sent_confirmed | failed_before_send | unknown; enum API đề xuất",
+          "bytesSent": "integer >= 0",
+          "errorDetail": "object?",
+          "deviceAcknowledgement": "object? chỉ protocol đã kiểm chứng"
+        },
+        "headers": {
+          "Idempotency-Key": "UUID bắt buộc; actor+operation+key; cùng key/cùng nội dung trả kết quả cũ, khác nội dung trả conflict"
+        }
+      },
+      "response": {
+        "attempt": "finishedAt/kết quả",
+        "job": "status/safeToRetry server suy"
+      },
+      "rules": [
+        "Không tin safeToRetry do agent khai. Chỉ failed_before_send được chứng minh chưa gửi mới retry an toàn.",
+        "Sau sending hoặc mất phản hồi là unknown cần kiểm giấy; sent_confirmed chưa chắc giấy ra hoặc khách nhận món.",
+        "Lặp kết quả không tạo in mới; không đổi paid/served."
+      ],
+      "tables": [
+        "print_jobs",
+        "print_attempts",
+        "print_agents",
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Cần mapping enum API với text DB và mức đảm bảo sent/printed theo phần cứng thật; chưa kiểm LAN/máy in."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "HT01",
+      "group": "Cập nhật giao diện",
+      "method": "GET",
+      "path": "/api/v1/guest/events",
+      "summary": "Luồng sự kiện cho đúng lượt của máy khách",
+      "auth": "guest_device",
+      "request": {
+        "Last-Event-ID": "header tùy chọn; chỉ dùng khi server đã hỗ trợ tiếp tục luồng"
+      },
+      "response": {
+        "contentType": "text/event-stream",
+        "events": "menu.updated, order.updated, invoice.updated, assistance.updated, device.revoked, visit.closed"
+      },
+      "rules": [
+        "Chỉ thông báo sự thay đổi thuộc lượt hợp lệ; không gửi thông tin tài khoản, ảnh chứng từ hoặc QR thanh toán.",
+        "Sự kiện là gợi ý tải lại dữ liệu qua GET, không phải nguồn để client tự quyết định quyền/tiền.",
+        "Mất luồng phải đọc lại session/visit/menu/orders/bill, không suy từ đồng hồ cục bộ.",
+        "Đề xuất kỹ thuật P1: bản đầu có thể dùng polling các GET hiện có để đạt cùng cập nhật nghiệp vụ."
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "menu_dishes",
+        "orders",
+        "invoices",
+        "payment_requests"
+      ],
+      "designGaps": [
+        "Chưa có outbox/event log bền vững trong mô hình v3; không cam kết replay xuyên restart hoặc exactly-once.",
+        "Sự kiện assistance cần thiết kế cấu trúc hỗ trợ chung còn thiếu."
+      ],
+      "priority": "P1",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "HT02",
+      "group": "Cập nhật giao diện",
+      "method": "GET",
+      "path": "/api/v1/staff/events",
+      "summary": "Luồng sự kiện công việc cho nhân viên",
+      "auth": "staff",
+      "request": {
+        "Last-Event-ID": "header tùy chọn nếu có hỗ trợ resume"
+      },
+      "response": {
+        "contentType": "text/event-stream",
+        "events": "order.created, order.cancelled, assistance.created, payment-request.created, visit.updated, print-job.updated"
+      },
+      "rules": [
+        "Xác minh tài khoản và mạng quán khi mở/khi duy trì luồng.",
+        "Chỉ báo thay đổi; các thao tác duyệt/thu/in vẫn qua API có xác thực và điều kiện riêng.",
+        "Có thể thay bằng polling ở bản đầu; không mở luồng staff cho manager/khách."
+      ],
+      "tables": [
+        "account_sessions",
+        "orders",
+        "payment_requests",
+        "visits",
+        "print_jobs"
+      ],
+      "designGaps": [
+        "Cơ chế event log/replay chưa có; hỗ trợ chung chưa có bảng."
+      ],
+      "priority": "P1",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "HT03",
+      "group": "Tra cứu yêu cầu đã gửi",
+      "method": "GET",
+      "path": "/api/v1/guest/requests/{requestKey}",
+      "summary": "Kiểm tra kết quả lệnh của chính chủ thể khi mất phản hồi",
+      "auth": "guest_device",
+      "request": {
+        "path": {
+          "requestKey": "UUID Idempotency-Key đã gửi"
+        },
+        "query": {
+          "operation": "ID API thay đổi dữ liệu đã gửi, ví dụ KH05; server kiểm tra operation thuộc actor và scope"
+        }
+      },
+      "response": {
+        "request": "{state:processing|completed, operation, responseStatus, resourceType, resourceId, completedAt}; chỉ tóm tắt an toàn"
+      },
+      "rules": [
+        "Chỉ tra yêu cầu của đúng account/device session; không truy cập key của chủ thể khác.",
+        "Không trả password, activationCode, Set-Cookie, token, token_hash hoặc private_storage_key từ kết quả cũ.",
+        "Khi không thấy thì 404; đang xử lý không tạo key mới. Nếu cần gửi lại dùng cùng key và cùng nội dung.",
+        "Vẫn kiểm tra quyền hiện hành: không đọc dữ liệu khách đã đóng lượt/thu hồi; nhân viên chỉ mạng quán. Hết thời gian gọi riêng lẻ không chặn việc tra đơn đã nhận."
+      ],
+      "tables": [
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Schema response_summary, state và thời gian giữ key cần hiện thực nhất quán; đây không phải endpoint đã có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "HT04",
+      "group": "Tra cứu yêu cầu đã gửi",
+      "method": "GET",
+      "path": "/api/v1/staff/requests/{requestKey}",
+      "summary": "Kiểm tra kết quả lệnh của chính chủ thể khi mất phản hồi",
+      "auth": "staff",
+      "request": {
+        "path": {
+          "requestKey": "UUID Idempotency-Key đã gửi"
+        },
+        "query": {
+          "operation": "ID API thay đổi dữ liệu đã gửi, ví dụ KH05; server kiểm tra operation thuộc actor và scope"
+        }
+      },
+      "response": {
+        "request": "{state:processing|completed, operation, responseStatus, resourceType, resourceId, completedAt}; chỉ tóm tắt an toàn"
+      },
+      "rules": [
+        "Chỉ tra yêu cầu của đúng account/device session; không truy cập key của chủ thể khác.",
+        "Không trả password, activationCode, Set-Cookie, token, token_hash hoặc private_storage_key từ kết quả cũ.",
+        "Khi không thấy thì 404; đang xử lý không tạo key mới. Nếu cần gửi lại dùng cùng key và cùng nội dung.",
+        "Vẫn kiểm tra quyền hiện hành: không đọc dữ liệu khách đã đóng lượt/thu hồi; nhân viên chỉ mạng quán. Hết thời gian gọi riêng lẻ không chặn việc tra đơn đã nhận."
+      ],
+      "tables": [
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Schema response_summary, state và thời gian giữ key cần hiện thực nhất quán; đây không phải endpoint đã có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "HT05",
+      "group": "Tra cứu yêu cầu đã gửi",
+      "method": "GET",
+      "path": "/api/v1/manager/requests/{requestKey}",
+      "summary": "Kiểm tra kết quả lệnh của chính chủ thể khi mất phản hồi",
+      "auth": "manager",
+      "request": {
+        "path": {
+          "requestKey": "UUID Idempotency-Key đã gửi"
+        },
+        "query": {
+          "operation": "ID API thay đổi dữ liệu đã gửi, ví dụ KH05; server kiểm tra operation thuộc actor và scope"
+        }
+      },
+      "response": {
+        "request": "{state:processing|completed, operation, responseStatus, resourceType, resourceId, completedAt}; chỉ tóm tắt an toàn"
+      },
+      "rules": [
+        "Chỉ tra yêu cầu của đúng account/device session; không truy cập key của chủ thể khác.",
+        "Không trả password, activationCode, Set-Cookie, token, token_hash hoặc private_storage_key từ kết quả cũ.",
+        "Khi không thấy thì 404; đang xử lý không tạo key mới. Nếu cần gửi lại dùng cùng key và cùng nội dung.",
+        "Vẫn kiểm tra quyền hiện hành: không đọc dữ liệu khách đã đóng lượt/thu hồi; nhân viên chỉ mạng quán. Hết thời gian gọi riêng lẻ không chặn việc tra đơn đã nhận."
+      ],
+      "tables": [
+        "idempotency_requests"
+      ],
+      "designGaps": [
+        "Schema response_summary, state và thời gian giữ key cần hiện thực nhất quán; đây không phải endpoint đã có."
+      ],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "KH13",
+      "group": "Khách / Đơn món",
+      "method": "PATCH",
+      "path": "/api/v1/guest/current/orders/{orderId}",
+      "summary": "Máy được cấp quyền sửa lượng và ghi chú đơn chờ cùng lượt",
+      "auth": "guest_device",
+      "request": {
+        "headers": {
+          "If-Match": "ETag từ GET chi tiết",
+          "Idempotency-Key": "UUID",
+          "X-CSRF-Token": "CSRF"
+        },
+        "body": {
+          "items": "array {orderItemId,quantity,note}; chỉ các dòng gốc, bỏ dòng bằng cách không gửi",
+          "note": "string"
+        }
+      },
+      "response": {
+        "order": "đơn sau sửa",
+        "items": "dòng sau sửa"
+      },
+      "rules": [
+        "Cùng lượt, pending, còn hạn, chưa checkout; khóa lượt, kiểm tra ETag; giữ lịch sử trước/sau và máy sửa."
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "hieu_chinh_don_cho"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "implemented",
+      "moneyEncoding": "VND as decimal integer string",
+      "successStatus": 200,
+      "notesOnContract": "Shared pending editing authorized by user."
+    },
+    {
+      "id": "QL31",
+      "group": "Quản lý / Tài khoản",
+      "method": "GET",
+      "path": "/api/v1/manager/tables/{tableId}/qr",
+      "summary": "Get fixed table QR URL",
+      "auth": "manager",
+      "request": {},
+      "response": {
+        "tableCode": "Table code",
+        "url": "QR URL"
+      },
+      "rules": [],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "orders",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "NV49",
+      "group": "Quyền từng máy",
+      "method": "PATCH",
+      "path": "/api/v1/staff/device-sessions/{sessionId}",
+      "summary": "Correct guest device information",
+      "auth": "staff",
+      "request": {
+        "headers": {
+          "Idempotency-Key": "UUID"
+        },
+        "body": {
+          "guestName": "Optional name",
+          "phoneNumber": "Optional phone number"
+        }
+      },
+      "response": {
+        "id": "UUID",
+        "guestName": "string",
+        "phoneNumber": "string",
+        "infoEditedAt": "timestamp",
+        "infoEditedBy": "staff UUID"
+      },
+      "rules": [
+        "Visit must be open"
+      ],
+      "tables": [
+        "device_sessions",
+        "visits",
+        "idempotency_requests"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    },
+    {
+      "id": "QL32",
+      "group": "Quản lý / Tài khoản",
+      "method": "GET",
+      "path": "/api/v1/manager/tables",
+      "summary": "List dining tables",
+      "auth": "manager",
+      "request": {
+        "query": {
+          "limit": "Page size",
+          "cursor": "Next page cursor"
+        }
+      },
+      "response": {
+        "items": "id, code, name, active, hasOpenVisit",
+        "nextCursor": "Cursor or null"
+      },
+      "rules": [
+        "Includes inactive tables; ordered by code"
+      ],
+      "tables": [
+        "dining_tables",
+        "visits",
+        "tickets",
+        "orders",
+        "invoices"
+      ],
+      "designGaps": [],
+      "priority": "P0",
+      "implementationStatus": "design-only",
+      "moneyEncoding": "VND as decimal integer string; amountVnd is line total where applicable",
+      "successStatus": 200,
+      "notesOnContract": "Request/response maps below describe fields and constraints; they are not JSON Schema or a complete OpenAPI contract."
+    }
+  ]
+}

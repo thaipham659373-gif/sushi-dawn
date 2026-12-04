@@ -1,0 +1,21 @@
+node_modules/
+apps/backend/dist/
+.env
+**/.env
+**/storage/
+**/coverage/
+**/.test-data/
+*.log
+.npm-cache/
+
+.run/
+
+# Local credentials, generated account imports and their archive
+**/.env.*
+!**/.env.example
+/apps/database/01_tai_khoan.sql
+/imports/sushi-menu/01_tai_khoan.sql
+/imports/sushi-menu-pgadmin.zip
+/apps/frontend/qa/
+apps/frontend/.next-local-demo/
+

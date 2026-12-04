@@ -1,0 +1,194 @@
+/* S16 · Đơn gọi món: bảng đơn; màn hẹp chuyển mỗi đơn thành thẻ có nhãn. */
+
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.filter select {
+  min-width: 170px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.headRow,
+.row {
+  display: grid;
+  grid-template-columns: 64px 80px minmax(90px, 1fr) minmax(150px, 1.3fr) minmax(120px, 1.4fr) 140px 130px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+}
+.headRow {
+  min-height: 46px;
+  background: #f3f5f1;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.row {
+  min-height: 62px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.row:hover {
+  background: #fafbf8;
+  color: var(--ink);
+}
+.row small {
+  color: var(--action);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.code {
+  color: var(--forest-deep);
+  font-weight: 700;
+}
+.note {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action,
+.actionHot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--forest-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+.actionHot {
+  border-color: var(--action);
+  background: var(--action);
+  color: #fff;
+}
+
+.empty {
+  margin: 0;
+  padding: 36px 22px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  text-align: center;
+}
+
+.more {
+  margin-top: 16px;
+}
+
+@media (max-width: 1000px) {
+  .headRow {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    padding: 16px;
+  }
+  .row > span[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .note {
+    white-space: normal;
+  }
+  .action,
+  .actionHot {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  .filter {
+    width: 100%;
+  }
+  .filter select {
+    flex: 1;
+  }
+}
+
+/* Điện thoại: mỗi đơn là một thẻ gọn (bàn · giờ · trạng thái / người gọi · món / ghi chú / nút). */
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'code time . status'
+      'who size size size'
+      'note note note note'
+      'act act act act';
+    gap: 4px 10px;
+    padding: 14px 16px;
+  }
+  .row > span[data-label]::before {
+    content: none;
+  }
+  .row > :nth-child(1) {
+    grid-area: code;
+    font-size: 16px;
+  }
+  .row > :nth-child(2) {
+    grid-area: time;
+    align-self: center;
+    color: var(--muted);
+  }
+  .row > :nth-child(3) {
+    grid-area: who;
+    font-weight: 600;
+  }
+  .row > :nth-child(4) {
+    grid-area: size;
+  }
+  .row > :nth-child(5) {
+    grid-area: note;
+    font-size: 13px;
+  }
+  .row > :nth-child(5)[data-empty] {
+    display: none;
+  }
+  .row > :nth-child(6) {
+    grid-area: status;
+    justify-self: end;
+  }
+  .action,
+  .actionHot {
+    grid-area: act;
+    min-height: 40px;
+    margin-top: 6px;
+  }
+  .filter select {
+    font-size: 16px;
+  }
+}

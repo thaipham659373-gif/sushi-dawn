@@ -1,0 +1,283 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 20px 104px; /* chừa chỗ cho nút yêu cầu thanh toán */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h1 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  color: var(--forest-deep);
+}
+.badge {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badgeDraft {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.badgeClosed {
+  background: var(--forest-soft);
+  color: var(--green);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.skeleton {
+  min-height: 180px;
+  background: linear-gradient(90deg, #f1f3ee 25%, #f8f9f6 50%, #f1f3ee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lines li,
+.payments li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.count {
+  color: var(--muted);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+.total span {
+  font-weight: 600;
+}
+.total strong {
+  font-size: 26px;
+  letter-spacing: -0.6px;
+  color: var(--forest-deep);
+}
+
+.muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  background: var(--forest-soft);
+  color: var(--forest);
+  font-size: 13px;
+}
+.info div {
+  display: flex;
+  flex-direction: column;
+}
+.info strong {
+  font-size: 14px;
+}
+.info svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ways li {
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.paidRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--green);
+  transition: width 0.6s var(--ease-out);
+}
+.payments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.payments small {
+  color: var(--muted);
+}
+
+.remaining {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  background: var(--coral-soft);
+}
+.remaining div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.remaining div span {
+  font-weight: 600;
+  color: var(--action);
+}
+.remaining strong {
+  font-size: 22px;
+  color: var(--action);
+}
+.remaining p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.privacy {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+  z-index: 28;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+}
+.footer :global(.btn) {
+  max-width: 604px;
+  margin: 0 auto;
+  display: flex;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(24, 36, 30, 0.42);
+  animation: fadeIn 0.18s ease both;
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px calc(18px + var(--safe-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  animation: slideUp 0.24s var(--ease-out) both;
+}
+.sheet:focus {
+  outline: none;
+}
+.sheet h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--forest-deep);
+}
+.sheet p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.error {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--red-bg);
+  color: var(--red) !important;
+  font-size: 13px !important;
+}
+
+/* CSS Modules đổi tên @keyframes theo từng file, nên keyframes dùng ở đây phải khai báo lại trong file. */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

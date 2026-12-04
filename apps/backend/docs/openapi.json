@@ -1,0 +1,6314 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sushi Dawn Backend",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "live_public",
+        "summary": "Kiểm tra tiến trình",
+        "description": "Trả trạng thái sống của API, không kiểm tra database và không lộ cấu hình.",
+        "tags": [
+          "system"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "ready_internal",
+        "summary": "Kiểm tra ba database",
+        "description": "Gửi SELECT 1 riêng đến management, operations và finance; lỗi trả 503.",
+        "tags": [
+          "system"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "login_public",
+        "summary": "Đăng nhập",
+        "description": "Đối chiếu mật khẩu scrypt; nhân viên phải ở mạng được cấu hình. Token trả một lần, hash nằm trong account_sessions.",
+        "tags": [
+          "management"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 80
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "me_account",
+        "summary": "Tài khoản hiện tại",
+        "description": "Lấy danh tính từ Bearer token đã xác minh, không tin x-staff-id.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "logout_account",
+        "summary": "Đăng xuất",
+        "description": "Thu hồi phiên hiện tại; token không dùng được cho lần gọi tiếp theo.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/accounts": {
+      "get": {
+        "operationId": "accounts_manager",
+        "summary": "Danh sách tài khoản",
+        "description": "Không trả password_hash hoặc token_hash; hỗ trợ limit/offset.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAccount_manager",
+        "summary": "Tạo tài khoản",
+        "description": "Tên đăng nhập chuẩn hóa, mật khẩu tối thiểu 12 ký tự, vai trò staff hoặc manager.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_.-]{3,80}$"
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 256
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "staff",
+                      "manager"
+                    ]
+                  }
+                },
+                "required": [
+                  "username",
+                  "displayName",
+                  "password",
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/accounts/{accountId}/status": {
+      "patch": {
+        "operationId": "accountStatus_manager",
+        "summary": "Khóa/mở tài khoản",
+        "description": "Thu hồi phiên cũ; ngăn tự khóa và ngăn khóa quản lý hoạt động cuối cùng.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "active"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/accounts/{accountId}/password": {
+      "put": {
+        "operationId": "password_manager",
+        "summary": "Đặt lại mật khẩu",
+        "description": "Hash bằng scrypt và thu hồi toàn bộ phiên cũ của tài khoản đích.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/menu/groups": {
+      "get": {
+        "operationId": "groups_manager",
+        "summary": "Danh sách nhóm món",
+        "description": "Bao gồm nhóm đã ngừng để quản lý, hỗ trợ phân trang.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGroup_manager",
+        "summary": "Tạo nhóm món",
+        "description": "Lưu tên, thứ tự và trạng thái hoạt động; SQL ngăn trùng tên nhóm đang hoạt động.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/menu/groups/{groupId}": {
+      "put": {
+        "operationId": "updateGroup_manager",
+        "summary": "Cập nhật nhóm món",
+        "description": "Dùng active=false để ngừng nhóm, không xóa lịch sử đơn. PUT gửi toàn bộ trường trong schema.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/menu/dishes": {
+      "get": {
+        "operationId": "dishes_manager",
+        "summary": "Danh sách món quản trị",
+        "description": "Bao gồm món đã ngừng và phiên bản nội dung.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDish_manager",
+        "summary": "Thêm món",
+        "description": "Ảnh tùy chọn; portionSpec bắt buộc, đơn vị luôn là phần; xác minh nhóm tồn tại.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "groupId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "portionSpec": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "imageStorageKey": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "groupId",
+                  "name",
+                  "portionSpec"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/menu/dishes/{dishId}": {
+      "put": {
+        "operationId": "updateDish_manager",
+        "summary": "Sửa/ngừng món",
+        "description": "Tăng content_version; đơn cũ giữ snapshot. imageStorageKey=null để gỡ ảnh metadata; chưa tải ảnh món qua endpoint này.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dishId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "groupId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "portionSpec": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "imageStorageKey": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "groupId",
+                  "name",
+                  "portionSpec"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/menu/dishes/{dishId}/availability": {
+      "patch": {
+        "operationId": "availability_staff",
+        "summary": "Bật/tắt còn món",
+        "description": "available=false vẫn hiện món trên menu nhưng cấm gọi; quyền riêng nhân viên.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dishId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "available": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "available"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/policies": {
+      "get": {
+        "operationId": "policies_manager",
+        "summary": "Danh sách chính sách",
+        "description": "Lấy các phiên bản giá; bản đã công bố không sửa trực tiếp qua API.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPolicy_manager",
+        "summary": "Tạo chính sách giá",
+        "description": "Cần đủ 8 mức giá không trùng; giá trẻ em đúng tỷ lệ. Ưu đãi luôn đủ 4 người miễn một vé; lịch có startsAt/endsAt.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "versionCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "effectiveAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "childUnderAge": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17,
+                    "default": 12
+                  },
+                  "childPayPercent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "default": 70
+                  },
+                  "rates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "package",
+                            "extension"
+                          ]
+                        },
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "age": {
+                          "type": "string",
+                          "enum": [
+                            "adult",
+                            "child"
+                          ]
+                        },
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^\\d{1,15}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "minutes",
+                        "age",
+                        "amount"
+                      ]
+                    },
+                    "minItems": 8,
+                    "maxItems": 8
+                  },
+                  "promotions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "startsAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "endsAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "startsAt",
+                        "endsAt"
+                      ]
+                    },
+                    "maxItems": 100,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "versionCode",
+                  "name",
+                  "effectiveAt",
+                  "rates"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/policies/{policyId}/publish": {
+      "post": {
+        "operationId": "publishPolicy_manager",
+        "summary": "Công bố chính sách",
+        "description": "Chỉ bản draft được công bố; lượt mở sau effectiveAt nhận snapshot mới.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/tables": {
+      "get": {
+        "operationId": "tables_staff",
+        "summary": "Danh sách bàn vận hành",
+        "description": "Trả thông tin bàn và lượt đang mở, không cấp quyền cho thiết bị.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/tables": {
+      "post": {
+        "operationId": "createTable_manager",
+        "summary": "Tạo bàn",
+        "description": "Get the fixed signed QR URL via QL31. Table keys are HMAC-signed with TABLE_QR_SECRET.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "code",
+                  "label"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/tables/{tableId}/status": {
+      "patch": {
+        "operationId": "tableStatus_manager",
+        "summary": "Ngừng/mở danh mục bàn",
+        "description": "Không đổi trạng thái khi bàn còn lượt mở; không phải thao tác mở/đóng lượt phục vụ.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "active"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/tables/{tableId}/visits": {
+      "post": {
+        "operationId": "openVisit_staff",
+        "summary": "Mở lượt và tạo vé",
+        "description": "Khóa bàn, chọn chính sách đã công bố, chụp giá/ưu đãi, tạo một tickets cho mỗi người trong cùng transaction operations.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "adultCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "childCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "packageMinutes": {
+                    "anyOf": [
+                      {
+                        "const": 60,
+                        "type": "number"
+                      },
+                      {
+                        "const": 90,
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "adultCount",
+                  "childCount",
+                  "packageMinutes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits": {
+      "get": {
+        "operationId": "visits_staff",
+        "summary": "Danh sách lượt",
+        "description": "Phân trang theo thời điểm mở giảm dần.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}": {
+      "get": {
+        "operationId": "visit_staff",
+        "summary": "Chi tiết lượt",
+        "description": "Hạn gọi và trạng thái mở/đóng độc lập với trạng thái bill.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/tickets": {
+      "get": {
+        "operationId": "tickets_staff",
+        "summary": "Vé trong lượt",
+        "description": "Theo dõi số vé, nhóm tuổi, tiền gốc, giờ đến/rời.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/guests": {
+      "post": {
+        "operationId": "addGuests_staff",
+        "summary": "Thêm khách",
+        "description": "Tạo vé theo gói hiện tại và snapshot giá, giữ hạn chung; không thêm sau chốt bill.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "adultCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "childCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "adultCount",
+                  "childCount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/departures": {
+      "post": {
+        "operationId": "depart_staff",
+        "summary": "Ghi khách rời",
+        "description": "Giữ vé và tiền vé; chỉ đánh dấu departed_at, không giảm phí do rời sớm.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ticketIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000
+                  }
+                },
+                "required": [
+                  "ticketIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/tickets/{ticketId}": {
+      "patch": {
+        "operationId": "correctTicket_staff",
+        "summary": "Sửa nhóm tuổi nhập nhầm",
+        "description": "Trước chốt bill; audit tuổi trước/sau và tính lại phí nâng/gia hạn bằng correction, giữ khoản phí gốc.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ageCategory": {
+                    "type": "string",
+                    "enum": [
+                      "adult",
+                      "child"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "ageCategory",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/extensions": {
+      "post": {
+        "operationId": "extend_staff",
+        "summary": "Gia hạn 30/60 phút",
+        "description": "Tính phí người còn dùng; chưa hết cộng hạn cũ, đã hết tính từ hiện tại; không cho sau chốt bill.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "minutes": {
+                    "anyOf": [
+                      {
+                        "const": 30,
+                        "type": "number"
+                      },
+                      {
+                        "const": 60,
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "minutes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/upgrade": {
+      "post": {
+        "operationId": "upgrade_staff",
+        "summary": "Nâng 60 lên 90 phút",
+        "description": "Trước hết giờ và trước gia hạn; cộng đúng 30 phút theo xác nhận người dùng, giữ giờ mở và thu chênh theo vé còn dùng.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/devices": {
+      "get": {
+        "operationId": "devices_staff",
+        "summary": "Danh sách máy được cấp",
+        "description": "Không trả token/hash; xem trạng thái để thu hồi từng máy.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/devices/{deviceId}/revoke": {
+      "post": {
+        "operationId": "revokeDevice_staff",
+        "summary": "Thu hồi máy",
+        "description": "Khóa lượt trước khi thu hồi để tuần tự với gửi món; bắt buộc lý do.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/visits/{visitId}": {
+      "get": {
+        "operationId": "visit_device",
+        "summary": "Khách xem lượt",
+        "description": "Thiết bị chỉ xem lượt được cấp; hết thời hạn vẫn xem được đến khi đóng/thu hồi.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/menu": {
+      "get": {
+        "operationId": "menu_device",
+        "summary": "Thực đơn khách",
+        "description": "Chỉ món và nhóm hoạt động; món hết vẫn hiện available=false; trả content_version để gửi món.",
+        "tags": [
+          "management"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/visits/{visitId}/orders": {
+      "get": {
+        "operationId": "orders_device",
+        "summary": "Lịch sử đơn chung của bàn",
+        "description": "Máy hợp lệ cùng lượt xem chung; trả số yêu cầu, duyệt, loại sau duyệt và lượng giao hiệu lực.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrder_device",
+        "summary": "Gửi đơn",
+        "description": "Khóa lượt, kiểm tra hạn và bill, món/nhóm còn hoạt động, available và phiên bản nội dung. Tạo snapshot và chống gửi lặp trong cùng operations transaction.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "default": ""
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "dishId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2147483647
+                        },
+                        "contentVersion": {
+                          "type": "string",
+                          "pattern": "^\\d+$"
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "default": ""
+                        }
+                      },
+                      "required": [
+                        "dishId",
+                        "quantity",
+                        "contentVersion"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/orders": {
+      "get": {
+        "operationId": "orders_staff",
+        "summary": "Đơn của lượt cho nhân viên",
+        "description": "Lấy trạng thái và tiến độ từng dòng để duyệt/giao; phân trang đơn.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/orders/{orderId}/cancel": {
+      "post": {
+        "operationId": "cancelOrder_device",
+        "summary": "Hủy đơn chưa duyệt",
+        "description": "Chỉ máy tạo được hủy pending; muốn đổi món thì gửi đơn mới nếu còn quyền gọi.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/orders/{orderId}/approve": {
+      "post": {
+        "operationId": "approve_staff",
+        "summary": "Duyệt hoặc từ chối đơn",
+        "description": "Quyết định đủ từng dòng một lần; phần loại bắt buộc lý do; có món duyệt thì tạo phiếu bếp cùng transaction.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "itemId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "itemId",
+                        "quantity"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/order-items/{itemId}/deliveries": {
+      "post": {
+        "operationId": "serve_staff",
+        "summary": "Ghi một lần giao",
+        "description": "Không vượt phần được duyệt trừ phần loại sau duyệt; đủ thì hoàn tất đơn.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "quantity"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/order-items/{itemId}/exclusions": {
+      "post": {
+        "operationId": "exclude_staff",
+        "summary": "Loại phần chưa giao",
+        "description": "Giữ lịch sử/lý do; nhân viên phải trao đổi trực tiếp với bếp. Không tự in phiếu điều chỉnh.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "quantity",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/deliveries/{deliveryId}/corrections": {
+      "post": {
+        "operationId": "correctServing_staff",
+        "summary": "Sửa số phần giao nhầm",
+        "description": "Lưu trước/sau, lý do, người và giờ; tính từ correction mới nhất; không sửa sau chốt bill.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "quantity",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/visits/{visitId}/payment-requests": {
+      "post": {
+        "operationId": "requestPayment_device",
+        "summary": "Yêu cầu thanh toán",
+        "description": "Chỉ tạo thông báo, không tự khóa gọi hoặc chốt bill.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/payment-requests": {
+      "get": {
+        "operationId": "paymentRequests_staff",
+        "summary": "Xem yêu cầu thanh toán",
+        "description": "Lấy các yêu cầu theo lượt, mới nhất trước.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/history": {
+      "get": {
+        "operationId": "history_staff",
+        "summary": "Xem lịch sử lượt",
+        "description": "Trả các correction số khách và lần nâng/gia hạn, có phân trang.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/guest/visits/{visitId}/bill": {
+      "get": {
+        "operationId": "bill_device",
+        "summary": "Khách xem bill",
+        "description": "Không trả ngân hàng, QR hoặc ảnh chứng từ; draft là dự tính tính từ vé/phí.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/bill": {
+      "get": {
+        "operationId": "bill_staff",
+        "summary": "Nhân viên xem bill",
+        "description": "Xem tổng, dòng giá, khoản thu và số còn cần thu; chưa chốt trả dự tính.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/bank-accounts": {
+      "get": {
+        "operationId": "banks_manager",
+        "summary": "Tài khoản nhận tiền",
+        "description": "Dữ liệu thật do người dùng cấu hình, không seed số tài khoản giả.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBank_manager",
+        "summary": "Thêm tài khoản nhận",
+        "description": "Lưu ngân hàng, số tài khoản, chủ tài khoản trong finance.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "bankName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "accountNumber": {
+                    "type": "string",
+                    "pattern": "^\\d{6,30}$"
+                  },
+                  "accountHolder": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "bankName",
+                  "accountNumber",
+                  "accountHolder"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/checkout": {
+      "post": {
+        "operationId": "checkout_staff",
+        "summary": "Chốt bill",
+        "description": "Khóa lượt, hết đơn chờ/giao; tính vé, nâng/gia hạn và miễn một vé rẻ nhất; giữ snapshot tài khoản cho chuyển khoản.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "bank_transfer"
+                    ]
+                  },
+                  "bankAccountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/invoices/{invoiceId}/cancel-checkout": {
+      "post": {
+        "operationId": "cancelCheckout_staff",
+        "summary": "Hủy chốt chưa thu",
+        "description": "Chỉ khi chưa có khoản thu nào; giữ revision/items lịch sử; được gọi lại chỉ khi còn hạn.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/invoices/{invoiceId}/payments": {
+      "post": {
+        "operationId": "recordPayment_staff",
+        "summary": "Xác nhận tiền đã nhận",
+        "description": "Tiền mặt thu đủ, tính tiền thừa; chuyển khoản cho thu bù cùng phương thức, bắt buộc verified, mã giao dịch và ảnh. Không tự kiểm tra ngân hàng.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "receivedAmount": {
+                    "type": "string",
+                    "pattern": "^\\d{1,15}$"
+                  },
+                  "verified": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "bankReference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 7000000
+                      },
+                      "mediaType": {
+                        "type": "string",
+                        "enum": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/webp"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "base64",
+                      "mediaType"
+                    ]
+                  }
+                },
+                "required": [
+                  "receivedAmount",
+                  "verified"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/payments/{paymentId}/refunds": {
+      "post": {
+        "operationId": "refund_staff",
+        "summary": "Ghi nhận tiền thực hoàn",
+        "description": "Hoàn cùng phương thức, không vượt lượng có thể hoàn; sale_reduction giảm doanh thu, excess_change chỉ dòng tiền; giữ trạng thái bill paid.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "sale_reduction",
+                      "excess_change"
+                    ]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d{1,15}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "bankReference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 7000000
+                      },
+                      "mediaType": {
+                        "type": "string",
+                        "enum": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/webp"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "base64",
+                      "mediaType"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/payments/{paymentId}/corrections": {
+      "post": {
+        "operationId": "correctPayment_staff",
+        "summary": "Sửa số tiền đã ghi nhận nhầm",
+        "description": "Không chuyển tiền; giữ payment gốc, ghi trước/sau. Phiên bản này chỉ sửa số thực nhận và tiền thừa, giữ nguyên số áp dụng bill; muốn giảm giá bán phải ghi refund sale_reduction.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "receivedAmount": {
+                    "type": "string",
+                    "pattern": "^\\d{1,15}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "receivedAmount",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/tickets/{ticketId}/invalidate": {
+      "post": {
+        "operationId": "invalidateTicket_staff",
+        "summary": "Vô hiệu vé nhập dư",
+        "description": "Chỉ sửa vé cho người thực tế chưa dùng buffet trước chốt; bắt buộc lý do, không dùng cho khách đã ăn rồi rời sớm. Giữ audit và không cho vô hiệu vé cuối.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/payment-requests/{requestId}/handle": {
+      "post": {
+        "operationId": "handlePaymentRequest_staff",
+        "summary": "Tiếp nhận yêu cầu thanh toán",
+        "description": "Đánh dấu handled cùng người và giờ; không tự chốt bill hoặc thu tiền.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/invoices/{invoiceId}/provisional-print": {
+      "post": {
+        "operationId": "provisional_staff",
+        "summary": "Đặt in tạm tính",
+        "description": "Chỉ bill checkout; snapshot số còn cần thu và dữ liệu ngân hàng nếu chuyển khoản; ghi finance outbox, không tạo payment.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "printerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "printerId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/invoices/{invoiceId}/paid-print": {
+      "post": {
+        "operationId": "paidBill_staff",
+        "summary": "Đặt in bill đã thanh toán",
+        "description": "Chỉ bill paid; ghi outbox với chi tiết tiền, không đưa danh sách món buffet vào bill.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "printerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "printerId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/visits/{visitId}/close": {
+      "post": {
+        "operationId": "closeVisit_staff",
+        "summary": "Đóng lượt",
+        "description": "Yêu cầu guestsLeft=true, không còn đơn chờ/giao, bill paid; thu hồi máy và ghi khách đã rời trong transaction operations.",
+        "tags": [
+          "operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "guestsLeft": {
+                    "const": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "guestsLeft"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/invoices": {
+      "get": {
+        "operationId": "invoices_manager",
+        "summary": "Danh sách bill để đối chiếu",
+        "description": "Quản lý có quyền đọc, không kế thừa quyền thu/hoàn.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/internal/invoices/{invoiceId}/attachments": {
+      "get": {
+        "operationId": "attachments_internal",
+        "summary": "Danh sách chứng từ",
+        "description": "Nhân viên/quản lý được xem metadata, không trả khóa storage; khách không có quyền.",
+        "tags": [
+          "finance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/internal/attachments/{attachmentId}/content": {
+      "get": {
+        "operationId": "attachment_internal",
+        "summary": "Đọc ảnh chứng từ",
+        "description": "Xác thực trước khi đọc tệp riêng; Content-Type khớp metadata và Cache-Control no-store.",
+        "tags": [
+          "system"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/printers": {
+      "get": {
+        "operationId": "printers_staff",
+        "summary": "Danh sách máy in",
+        "description": "Ban đầu cấu hình máy giả lập; không giả định model hoặc IP máy thật.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/printers": {
+      "post": {
+        "operationId": "createPrinter_manager",
+        "summary": "Tạo máy in giả lập",
+        "description": "connection_mode=simulation; chưa triển khai cấu hình giao thức máy LAN thật.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/print-agents": {
+      "post": {
+        "operationId": "createAgent_manager",
+        "summary": "Cấp credential agent",
+        "description": "Token agent khác token người dùng, không cấp thông tin kết nối database.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/print-agents/{agentId}/revoke": {
+      "post": {
+        "operationId": "revokeAgent_manager",
+        "summary": "Thu hồi agent",
+        "description": "active=false và revoked_at; agent không xác thực được ở yêu cầu tiếp theo.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/print-jobs": {
+      "get": {
+        "operationId": "jobs_staff",
+        "summary": "Theo dõi phiếu in",
+        "description": "Xem queued/claimed/sending/printed/failed/unknown; không suy trạng thái món/tiền từ kết quả in.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/print-outbox/dispatch": {
+      "post": {
+        "operationId": "dispatch_staff",
+        "summary": "Chuyển outbox sang hàng đợi",
+        "description": "Chuyển snapshot finance sang operations với ID cố định; gửi lại không tạo trùng. Có worker nền tự gọi cùng logic.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/staff/print-jobs/{jobId}/reprint": {
+      "post": {
+        "operationId": "reprint_staff",
+        "summary": "Yêu cầu in lại",
+        "description": "Chỉ phiếu đã kết thúc, bắt buộc lý do; tạo job mới liên kết gốc, không thay giao dịch.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/print-agent/jobs/claim": {
+      "post": {
+        "operationId": "claim_agent",
+        "summary": "Agent nhận việc",
+        "description": "SKIP LOCKED, lease 2 phút, tạo attempt; lease hết thành unknown, không tự in lại.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/print-agent/jobs/{jobId}/sending": {
+      "post": {
+        "operationId": "sending_agent",
+        "summary": "Agent báo sắp gửi",
+        "description": "Bắt buộc đúng agent sở hữu lease; gọi trước khi gửi byte đến máy in.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/print-agent/jobs/{jobId}/result": {
+      "post": {
+        "operationId": "printResult_agent",
+        "summary": "Agent báo kết quả",
+        "description": "printed phải đi qua sending; failed_safe chỉ khi bytesSent=0; unknown cần người kiểm tra.",
+        "tags": [
+          "printing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "printed",
+                      "failed_safe",
+                      "unknown"
+                    ]
+                  },
+                  "bytesSent": {
+                    "type": "string",
+                    "pattern": "^\\d{1,15}$"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "status",
+                  "bytesSent"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/reports/revenue": {
+      "get": {
+        "operationId": "revenue_manager",
+        "summary": "Doanh thu và dòng tiền",
+        "description": "from/to là ngày kinh doanh, khoảng [from 09:00,to 09:00) giờ Việt Nam; doanh thu từ bill paid trừ sale_reduction.",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/reports/visits": {
+      "get": {
+        "operationId": "visitReport_manager",
+        "summary": "Khách và thời gian bàn",
+        "description": "Đếm vé hợp lệ, thời gian mở→đóng thực tế; lượt chưa đóng có table_seconds=null.",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    },
+    "/manager/reports/wait-times": {
+      "get": {
+        "operationId": "waitReport_manager",
+        "summary": "Thời gian chờ phần thực giao",
+        "description": "Chỉ dòng có giao hiệu lực trong đơn completed; từ nhận đơn đến lần giao hiệu lực cuối; phần bị loại không giả làm đã giao.",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: {data, requestId}"
+          },
+          "201": {
+            "description": "Đã tạo tài nguyên: {data, requestId}"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần xác thực"
+          },
+          "403": {
+            "description": "Sai quyền hoặc mạng"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "409": {
+            "description": "Trạng thái xung đột hoặc key khác nội dung"
+          },
+          "429": {
+            "description": "Quá nhiều yêu cầu"
+          },
+          "500": {
+            "description": "Lỗi nội bộ; dùng requestId để đối chiếu"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

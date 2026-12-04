@@ -1,0 +1,1 @@
+CREATE TABLE buffet.api_receipts (scope text PRIMARY KEY,request_hash bytea NOT NULL CHECK(octet_length(request_hash)=32),response jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now());

@@ -1,0 +1,243 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 20px 32px;
+}
+
+.head h1 {
+  margin: 4px 0 2px;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  color: var(--forest-deep);
+}
+.head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  gap: 7px;
+  margin: 14px 0 4px;
+}
+.chip {
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+.chip[aria-pressed='true'] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.inactive {
+  background: #fbfbf9;
+}
+.inactive .items,
+.inactive .who {
+  opacity: 0.6;
+}
+.skeleton {
+  min-height: 110px;
+  background: linear-gradient(90deg, #f1f3ee 25%, #f8f9f6 50%, #f1f3ee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.who strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.who > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.me {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--coral-soft);
+  color: var(--action);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.green {
+  background: var(--forest-soft);
+  color: var(--green);
+}
+.forest {
+  background: var(--forest);
+  color: #fff;
+}
+.red {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.gray {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.itemName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.itemName span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.itemName small,
+.qty small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.itemName .warn {
+  color: var(--amber);
+  font-weight: 600;
+}
+.qty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+.qty span {
+  font-weight: 700;
+}
+.qty .served {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+  font-size: 13px;
+}
+.hint {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ghostSmall,
+.dangerSmall {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ghostSmall {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+.dangerSmall {
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.ghostSmall:disabled,
+.dangerSmall:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* CSS Modules đổi tên @keyframes theo từng file, nên keyframes dùng ở đây phải khai báo lại trong file. */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

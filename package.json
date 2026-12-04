@@ -1,0 +1,26 @@
+{
+  "name": "sushi-dawn-system",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @sushi/backend",
+    "build": "npm run build -w @sushi/backend",
+    "test": "npm run test -w @sushi/backend",
+    "typecheck": "npm run typecheck -w @sushi/backend",
+    "db:migrate": "npm run db:migrate -w @sushi/backend",
+    "bootstrap": "npm run bootstrap -w @sushi/backend",
+    "db:adopt-legacy": "npm run db:adopt-legacy -w @sushi/backend",
+    "db:check": "npm run db:check -w @sushi/backend",
+    "db:smoke": "npm run db:smoke -w @sushi/backend",
+    "docs:ui": "npm run docs:ui -w @sushi/backend",
+    "dev:frontend": "npm run dev -w @sushi/frontend",
+    "build:frontend": "npm run build -w @sushi/frontend",
+    "xoa-sach:giu-mon-ban": "node scripts/xoa-sach.mjs giu-mon-ban",
+    "xoa-sach": "node scripts/xoa-sach.mjs co-ban",
+    "xoa-sach:trong-tron": "node scripts/xoa-sach.mjs trong-tron"
+  }
+}

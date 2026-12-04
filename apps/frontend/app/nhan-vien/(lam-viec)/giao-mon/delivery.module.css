@@ -1,0 +1,125 @@
+.empty {
+  margin: 0;
+  padding: 40px 24px;
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  padding: 18px 20px 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 46px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  font-size: 19px;
+  font-weight: 700;
+}
+.meta {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.note {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #eef1ec;
+  font-size: 13px;
+}
+
+.card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.card li + li {
+  border-top: 1px solid var(--rule);
+}
+.dish {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dish strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.dish small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.rest {
+  color: var(--action);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+.buttons :global(.btn) {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 14px 14px 6px;
+  }
+  .card li {
+    grid-template-columns: 1fr auto;
+  }
+  .buttons {
+    grid-column: 1 / -1;
+  }
+  .buttons :global(.btn) {
+    flex: 1;
+  }
+}

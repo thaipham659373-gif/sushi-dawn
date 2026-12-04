@@ -1,0 +1,178 @@
+.list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) 120px 80px 130px 90px minmax(210px, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+.head {
+  min-height: 46px;
+  background: #f3f5f1;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.item {
+  border-top: 1px solid var(--rule);
+}
+.name {
+  font-weight: 600;
+}
+.name small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.actions :global(.btn),
+.buttons :global(.btn) {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.danger {
+  border-color: #f1c7b9 !important;
+  color: var(--red) !important;
+}
+.danger:hover {
+  background: var(--red-bg) !important;
+}
+.dangerSolid {
+  border-color: var(--red) !important;
+  background: var(--red) !important;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+  margin: 0 22px 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fafbf8;
+}
+.revokeForm {
+  border-color: #f1c7b9;
+  background: #fffaf8;
+}
+.formTitle {
+  margin: 0;
+  color: var(--forest-deep);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fields input {
+  width: 240px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.fields input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.fields input:focus {
+  border-color: var(--forest);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--forest-soft);
+}
+.error {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.empty {
+  margin: 0;
+  padding: 36px 22px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  text-align: center;
+}
+
+.revoked {
+  margin-top: 18px;
+}
+.revoked ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.revoked li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 120px 120px minmax(120px, 1.5fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.reason {
+  color: var(--ink);
+}
+
+@media (max-width: 1000px) {
+  .head {
+    display: none;
+  }
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+    padding: 14px 16px;
+  }
+  .name {
+    grid-column: 1 / -1;
+  }
+  .row > span[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .form {
+    margin: 0 16px 14px;
+  }
+  .fields input {
+    width: 100%;
+  }
+  .fields label {
+    flex: 1 1 200px;
+  }
+  .revoked li {
+    grid-template-columns: 1fr 1fr;
+  }
+}

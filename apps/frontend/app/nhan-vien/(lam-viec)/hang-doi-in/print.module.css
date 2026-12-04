@@ -1,0 +1,142 @@
+.list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.item + .item {
+  border-top: 1px solid var(--rule);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.4fr) 70px minmax(110px, 1fr) 160px auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+.row a {
+  color: var(--forest);
+  font-weight: 600;
+}
+.row :global(.btn) {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.reprint {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--coral-soft);
+  color: var(--action);
+  font-size: 11.5px;
+}
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+  gap: 18px;
+  margin: 0 22px 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fafbf8;
+}
+.snapshot ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.snapshot li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.meta {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  word-break: break-all;
+}
+.form {
+  display: grid;
+  gap: 10px;
+}
+.radio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.radio legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.radio label,
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.radio input,
+.check input {
+  accent-color: var(--forest);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.buttons :global(.btn) {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.error {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+}
+.empty {
+  margin: 0;
+  padding: 36px 22px;
+  color: var(--muted);
+  text-align: center;
+}
+.more {
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding: 12px 16px;
+  }
+  .detail {
+    grid-template-columns: 1fr;
+    margin: 0 16px 14px;
+  }
+}
