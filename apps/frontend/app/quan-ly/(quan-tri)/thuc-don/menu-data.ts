@@ -1,25 +1,9 @@
-import { api } from '@/lib/api';
-import type { Dish, MenuGroup, Page } from '@/lib/manager-types';
+import { fetchAll } from '@/lib/fetch-all';
+import type { Dish, MenuGroup } from '@/lib/manager-types';
 
 // Đọc toàn bộ nhóm món / món cho màn quản lý (API giới hạn 100 mỗi trang → đọc nối trang).
-
-async function all<T>(path: string): Promise<T[]> {
-  const items: T[] = [];
-  let cursor: string | null = null;
-  do {
-    const sep: string = path.includes('?') ? '&' : '?';
-    const page: Page<T> = await api<Page<T>>(
-      'GET',
-      `${path}${sep}limit=100${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`,
-    );
-    items.push(...page.items);
-    cursor = page.nextCursor && page.items.length ? page.nextCursor : null;
-  } while (cursor);
-  return items;
-}
-
-export const loadGroups = () => all<MenuGroup>('/manager/menu/groups');
-export const loadDishes = () => all<Dish>('/manager/menu/dishes');
+export const loadGroups = async () => (await fetchAll<MenuGroup>('/manager/menu/groups')).items;
+export const loadDishes = async () => (await fetchAll<Dish>('/manager/menu/dishes')).items;
 
 /** So khớp tìm kiếm không phân biệt hoa thường / dấu. */
 export const fold = (s: string) =>

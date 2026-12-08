@@ -4,10 +4,11 @@ import { ExternalLink, Info, Printer, QrCode, TriangleAlert, X } from 'lucide-re
 import { useCallback, useEffect, useState } from 'react';
 import { LogoMark } from '@/components/Brand';
 import { api, errorText } from '@/lib/api';
-import type { DiningTable, Page, TableQr } from '@/lib/manager-types';
+import { fetchAll } from '@/lib/fetch-all';
+import type { DiningTable, TableQr } from '@/lib/manager-types';
 import { CopyButton } from '../CopyButton';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { isLocalUrl, qrImage } from './qr';
 import styles from './tables.module.css';
 
@@ -29,15 +30,8 @@ export function TablesScreen() {
 
   const load = useCallback(async () => {
     try {
-      const all: DiningTable[] = [];
-      let cursor: string | null = null;
-      do {
-        const q: string = cursor ? '&cursor=' + encodeURIComponent(cursor) : '';
-        const page: Page<DiningTable> = await api<Page<DiningTable>>('GET', '/manager/tables?limit=100' + q);
-        all.push(...page.items);
-        cursor = page.nextCursor;
-      } while (cursor);
-      setTables(all);
+      const { items } = await fetchAll<DiningTable>('/manager/tables');
+      setTables(items);
       setError('');
     } catch (e) {
       if (!handleAuthError(e)) setError(errorText(e));

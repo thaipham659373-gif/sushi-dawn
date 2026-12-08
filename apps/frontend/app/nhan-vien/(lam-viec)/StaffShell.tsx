@@ -17,7 +17,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogoMark } from '@/components/Brand';
 import { useStaff } from './StaffProvider';
-import styles from './shell.module.css';
+import styles from '@/components/noi-bo/shell.module.css';
 
 // Khung web nhân viên: sidebar trái, thanh trên có trạng thái kết nối, vùng làm việc ở giữa.
 // Trên điện thoại (≤ 900px): sidebar ẩn, thay bằng thanh điều hướng cố định ở đáy màn hình
@@ -121,7 +121,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className={styles.app}>
+    <div className={styles.app} data-role="staff">
       <aside className={styles.side}>
         <Link href="/nhan-vien" className={styles.brand}>
           <LogoMark size={38} />

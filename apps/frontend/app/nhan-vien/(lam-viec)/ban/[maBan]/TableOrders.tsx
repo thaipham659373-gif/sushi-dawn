@@ -9,7 +9,7 @@ import type { Page, StaffOrder } from '@/lib/staff-types';
 import { remainingOf } from '@/lib/staff-types';
 import { ORDER_STATUS, orderHref, orderSize } from '../../don/order-utils';
 import { useStaff } from '../../StaffProvider';
-import ui from '../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './table.module.css';
 
 // Các đơn của lượt đang mở (NV17 lọc theo visitId), mới nhất trước. Bấm để duyệt hoặc giao món.

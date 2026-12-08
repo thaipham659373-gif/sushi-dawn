@@ -4,7 +4,7 @@ import { Printer } from 'lucide-react';
 import { useState } from 'react';
 import type { StaffOrderDetail } from '@/lib/staff-types';
 import { ReasonInput, Stepper } from '../../ReasonInput';
-import ui from '../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../../use-command';
 import { EXCLUSION_REASONS } from '../order-utils';
 import styles from './order.module.css';

@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { vnd } from '@/lib/format';
 import type { PaperPreview } from '@/lib/staff-types';
-import { groupLines } from '../../../bill-utils';
+import { groupLines } from '@/lib/bill';
 import { useStaff } from '../../../StaffProvider';
-import ui from '../../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../../../use-command';
 import styles from './bill.module.css';
 

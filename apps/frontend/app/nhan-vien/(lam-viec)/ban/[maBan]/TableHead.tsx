@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import type { StaffTable } from '@/lib/staff-types';
 import { useStaff } from '../../StaffProvider';
 import { stateChip } from '../../table-status';
-import ui from '../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // Đầu trang dùng chung cho các trang của một bàn: nút về Bàn ăn, tiêu đề, nhãn trạng thái và
 // thanh chuyển giữa Tổng quan / Khách & thời gian / Thiết bị / Bill & thu tiền.

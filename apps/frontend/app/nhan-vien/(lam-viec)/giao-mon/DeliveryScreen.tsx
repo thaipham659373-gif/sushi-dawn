@@ -9,7 +9,7 @@ import type { Page, StaffOrder, StaffOrderItem } from '@/lib/staff-types';
 import { remainingOf } from '@/lib/staff-types';
 import { orderHref, tableOf } from '../don/order-utils';
 import { useStaff } from '../StaffProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../use-command';
 import styles from './delivery.module.css';
 

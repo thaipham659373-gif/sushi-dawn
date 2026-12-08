@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, isApiError } from '@/lib/api';
 import type { Page, StaffAccount, StaffSessionInfo, StaffTable } from '@/lib/staff-types';
 import { NetworkDenied } from '../NetworkDenied';
-import styles from './shell.module.css';
+import { SessionWait, Toasts, useSession, useToasts, type Toast } from '@/components/noi-bo/session';
 
 // Giữ phiên nhân viên cho mọi trang trong /nhan-vien (trừ trang đăng nhập):
 // - XT03 (GET /auth/staff/session): biết ai đang đăng nhập và lấy csrfToken cho lệnh ghi.
@@ -14,8 +14,6 @@ import styles from './shell.module.css';
 //   SSE HT02 (/staff/events) gửi `state` mỗi khi danh sách bàn đổi (server kiểm tra 2 giây/lần).
 //   Rớt SSE thì tự nối lại; trong lúc đó vẫn tải lại mỗi 15 giây cho chắc.
 // Trang con dùng useStaff() để đọc dữ liệu, gọi API ghi (cần csrf) và hiện thông báo.
-
-type Toast = { id: number; text: string; tone: 'ok' | 'error' };
 
 type StaffContextValue = {
   account: StaffAccount;
@@ -47,14 +45,13 @@ export const loginPath = (next?: string) =>
 export function StaffProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [info, setInfo] = useState<StaffSessionInfo | null>(null);
   const [denied, setDenied] = useState(false);
   const [tables, setTables] = useState<StaffTable[]>([]);
   const [tablesLoaded, setTablesLoaded] = useState(false);
   const [live, setLive] = useState(false);
   const [version, setVersion] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const { toasts, notify } = useToasts();
   const lastTables = useRef('');
   const leaving = useRef(false);
 
@@ -98,24 +95,8 @@ export function StaffProvider({ children }: { children: React.ReactNode }) {
     }
   }, [applyTables, handleAuthError]);
 
-  // 1. Kiểm tra phiên
-  const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    setFailed(false);
-    api<StaffSessionInfo>('GET', '/auth/staff/session')
-      .then((data) => {
-        if (!cancelled) setInfo(data);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        if (!handleAuthError(error)) setFailed(true); // mất mạng / máy chủ chưa chạy
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [handleAuthError, attempt]);
+  // 1. Kiểm tra phiên (XT03)
+  const { info, failed, retry } = useSession<StaffSessionInfo>('/auth/staff/session', handleAuthError);
 
   // 2. Danh sách bàn + SSE
   const signedIn = !!info;
@@ -170,12 +151,6 @@ export function StaffProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  const notify = useCallback<StaffContextValue['notify']>((text, tone = 'ok') => {
-    const id = Date.now() + Math.random();
-    setToasts((list) => [...list.slice(-2), { id, text, tone }]);
-    window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4500);
-  }, []);
-
   const logout = useCallback(async () => {
     leaving.current = true;
     try {
@@ -206,35 +181,12 @@ export function StaffProvider({ children }: { children: React.ReactNode }) {
   );
 
   if (denied) return <NetworkDenied />;
-  if (!value)
-    return (
-      <div className={styles.loading} role="status">
-        {failed ? (
-          <>
-            <p>Không kết nối được máy chủ. Kiểm tra backend (cổng 4000) đang chạy rồi thử lại.</p>
-            <button type="button" className="btn btn-ghost" onClick={() => setAttempt((n) => n + 1)}>
-              Thử lại
-            </button>
-          </>
-        ) : (
-          'Đang kiểm tra phiên đăng nhập…'
-        )}
-      </div>
-    );
+  if (!value) return <SessionWait failed={failed} onRetry={retry} />;
 
   return (
     <StaffContext.Provider value={value}>
       {children}
-      <div className={styles.toasts} aria-live="polite">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`${styles.toast} ${toast.tone === 'error' ? styles.toastError : ''}`}
-          >
-            {toast.text}
-          </div>
-        ))}
-      </div>
+      <Toasts role="staff" toasts={toasts} />
     </StaffContext.Provider>
   );
 }

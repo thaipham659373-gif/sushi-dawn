@@ -14,8 +14,9 @@ import type {
   VisitHistory,
 } from '@/lib/manager-types';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
-import { dateTime, groupLines, METHOD_LABEL, REFUND_LABEL, STATUS_LABEL } from './bill-data';
+import ui from '@/components/noi-bo/ui.module.css';
+import { groupLines, METHOD_LABEL } from '@/lib/bill';
+import { dateTime, REFUND_LABEL, STATUS_LABEL } from './bill-data';
 import styles from './detail.module.css';
 
 // M08 · Chi tiết bill (chỉ xem): dòng tính tiền, khoản thu kèm lịch sử sửa, khoản hoàn, ảnh chứng từ (QL08,

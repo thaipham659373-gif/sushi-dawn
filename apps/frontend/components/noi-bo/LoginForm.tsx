@@ -2,22 +2,78 @@
 
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogoMark } from '@/components/Brand';
 import { ApiError, api, errorText } from '@/lib/api';
-import type { StaffSessionInfo } from '@/lib/staff-types';
-import { NetworkDenied } from '../NetworkDenied';
 import styles from './login.module.css';
 
-// S01 · Đăng nhập nhân viên (XT01). Phiên lưu ở cookie HttpOnly `sd_staff` do backend đặt;
-// trang không giữ mật khẩu hay token. Đã đăng nhập sẵn (XT03 thành công) thì chuyển thẳng vào trong.
+// Màn đăng nhập dùng chung cho nhân viên (S01 · XT01) và quản lý (M01/M02 · XT02).
+// Hai bên chỉ dùng chung giao diện; mọi thứ quyết định quyền vẫn tách riêng theo `role`:
+// - API riêng: nhân viên gọi /auth/staff/…, quản lý gọi /auth/manager/…;
+// - cookie HttpOnly riêng do backend đặt: `sd_staff` và `sd_manager` (trang không giữ mật khẩu hay token);
+// - backend kiểm tra vai trò tài khoản khớp với cổng đăng nhập, nên tài khoản nhân viên không vào được
+//   cổng quản lý và ngược lại.
+// Đã đăng nhập sẵn (XT03 / XT04 thành công) thì chuyển thẳng vào trong.
 
+type Role = 'staff' | 'manager';
+
+const ROLES: Record<
+  Role,
+  {
+    sessionPath: string;
+    loginPath: string;
+    idPrefix: string;
+    headline: [string, string];
+    lead: string;
+    chip: string;
+    title: string;
+    sub: string;
+    hint: string;
+    help?: string;
+  }
+> = {
+  staff: {
+    sessionPath: '/auth/staff/session',
+    loginPath: '/auth/staff/sessions',
+    idPrefix: 'sd-',
+    headline: ['Mỗi bàn ăn,', 'một trải nghiệm tốt.'],
+    lead: 'Mỗi nhân viên dùng tài khoản riêng · Chỉ làm việc qua mạng quán',
+    chip: 'Dùng trong mạng quán',
+    title: 'Đăng nhập nhân viên',
+    sub: 'Sushi Dawn · Nhân viên',
+    hint: 'Tài khoản do quản lý cấp',
+  },
+  manager: {
+    sessionPath: '/auth/manager/session',
+    loginPath: '/auth/manager/sessions',
+    idPrefix: 'sd-m',
+    headline: ['Nắm tình hình quán,', 'ở bất cứ đâu.'],
+    lead: 'Quản lý Sushi Dawn từ điện thoại hoặc máy tính · Báo cáo, thực đơn, chính sách, tài khoản',
+    chip: 'Truy cập từ xa',
+    title: 'Đăng nhập quản lý',
+    sub: 'Sushi Dawn · Quản lý',
+    hint: 'Tài khoản do quán quản trị · không dùng tài khoản nhân viên',
+    help: 'Tài khoản bị khóa? Liên hệ người quản trị tài khoản của quán. Tài khoản nhân viên không đăng nhập được ở đây.',
+  },
+};
+
+// Backend chỉ cho tài khoản nhân viên dùng trong mạng quán (403 NETWORK_DENIED).
 const isNetworkDenied = (error: unknown) =>
   error instanceof ApiError &&
   error.status === 403 &&
   (error.code === 'NETWORK_DENIED' || /mạng quán|mạng đã cấu hình/i.test(error.serverMessage ?? ''));
 
-export function LoginScreen({ next }: { next: string }) {
+export function LoginForm({
+  role,
+  next,
+  networkDenied,
+}: {
+  role: Role;
+  next: string;
+  /** Màn hiện thay form khi backend báo máy không ở mạng quán (chỉ trang nhân viên truyền vào). */
+  networkDenied?: ReactNode;
+}) {
+  const r = ROLES[role];
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [denied, setDenied] = useState(false);
@@ -27,22 +83,23 @@ export function LoginScreen({ next }: { next: string }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const userRef = useRef<HTMLInputElement>(null);
+  const watchNetwork = networkDenied !== undefined;
 
   useEffect(() => {
     let cancelled = false;
-    api<StaffSessionInfo>('GET', '/auth/staff/session')
+    api('GET', r.sessionPath)
       .then(() => {
         if (!cancelled) router.replace(next);
       })
       .catch((e) => {
         if (cancelled) return;
-        if (isNetworkDenied(e)) setDenied(true);
+        if (watchNetwork && isNetworkDenied(e)) setDenied(true);
         setChecking(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [router, next]);
+  }, [router, next, r.sessionPath, watchNetwork]);
 
   useEffect(() => {
     if (!checking) userRef.current?.focus();
@@ -57,19 +114,20 @@ export function LoginScreen({ next }: { next: string }) {
     setSending(true);
     setError('');
     try {
-      await api<StaffSessionInfo>('POST', '/auth/staff/sessions', {
-        body: { username: name, password },
-      });
+      await api('POST', r.loginPath, { body: { username: name, password } });
       router.replace(next);
     } catch (e) {
-      if (isNetworkDenied(e)) setDenied(true);
+      if (watchNetwork && isNetworkDenied(e)) setDenied(true);
       else setError(errorText(e));
       setPassword('');
       setSending(false);
     }
   };
 
-  if (denied) return <NetworkDenied />;
+  if (denied) return networkDenied;
+
+  const userId = `${r.idPrefix}user`;
+  const passId = `${r.idPrefix}pass`;
 
   return (
     <div className={styles.screen}>
@@ -83,27 +141,27 @@ export function LoginScreen({ next }: { next: string }) {
             </span>
           </div>
           <h1>
-            Mỗi bàn ăn,
+            {r.headline[0]}
             <br />
-            một trải nghiệm tốt.
+            {r.headline[1]}
           </h1>
-          <p>Mỗi nhân viên dùng tài khoản riêng · Chỉ làm việc qua mạng quán</p>
+          <p>{r.lead}</p>
           <span className={styles.chip}>
             <i aria-hidden="true" />
-            Dùng trong mạng quán
+            {r.chip}
           </span>
         </section>
 
         <form className={styles.card} onSubmit={submit} noValidate aria-busy={checking || sending}>
-          <h2>Đăng nhập nhân viên</h2>
-          <p className={styles.sub}>Sushi Dawn · Nhân viên</p>
+          <h2>{r.title}</h2>
+          <p className={styles.sub}>{r.sub}</p>
 
-          <label className={styles.label} htmlFor="sd-user">
+          <label className={styles.label} htmlFor={userId}>
             Tên đăng nhập
           </label>
           <input
             ref={userRef}
-            id="sd-user"
+            id={userId}
             className={styles.input}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -112,18 +170,18 @@ export function LoginScreen({ next }: { next: string }) {
             spellCheck={false}
             maxLength={80}
             disabled={checking}
-            aria-describedby="sd-user-hint"
+            aria-describedby={`${userId}-hint`}
           />
-          <p id="sd-user-hint" className={styles.hint}>
-            Tài khoản do quản lý cấp
+          <p id={`${userId}-hint`} className={styles.hint}>
+            {r.hint}
           </p>
 
-          <label className={styles.label} htmlFor="sd-pass">
+          <label className={styles.label} htmlFor={passId}>
             Mật khẩu
           </label>
           <div className={styles.passWrap}>
             <input
-              id="sd-pass"
+              id={passId}
               className={styles.input}
               type={show ? 'text' : 'password'}
               value={password}
@@ -144,9 +202,12 @@ export function LoginScreen({ next }: { next: string }) {
           </div>
 
           {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
+            <>
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+              {r.help ? <p className={styles.help}>{r.help}</p> : null}
+            </>
           ) : null}
 
           <div className={styles.rule} />

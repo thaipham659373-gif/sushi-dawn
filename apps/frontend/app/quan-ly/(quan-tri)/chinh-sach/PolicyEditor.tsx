@@ -10,7 +10,7 @@ import { uuid } from '@/lib/uuid';
 import type { Page, Policy, PolicyDetail } from '@/lib/manager-types';
 import { useManager } from '../ManagerProvider';
 import { useManagerCommand } from '../use-manager-command';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './editor.module.css';
 import {
   childAmount,

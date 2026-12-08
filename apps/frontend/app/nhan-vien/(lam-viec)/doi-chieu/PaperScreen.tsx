@@ -8,7 +8,7 @@ import type { StaffInvoice, VisitDetail } from '@/lib/staff-types';
 import { digits } from '../bill-utils';
 import { ReasonInput, Stepper } from '../ReasonInput';
 import { useStaff } from '../StaffProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../use-command';
 import styles from './paper.module.css';
 

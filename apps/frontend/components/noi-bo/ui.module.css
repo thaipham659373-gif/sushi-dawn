@@ -1,7 +1,27 @@
-/* Thành phần dùng chung của các màn nhân viên: đầu trang, thẻ chỉ số, nhãn trạng thái,
-   bộ lọc dạng nút, khung nội dung. Màu và cỡ chữ theo 02-nhan-vien/DESIGN.md. */
+/* Thành phần dùng chung của các màn nhân viên và quản lý: đầu trang, thẻ chỉ số, nhãn trạng thái,
+   bộ lọc dạng nút, khung nội dung. Màu và cỡ chữ theo 02-nhan-vien/DESIGN.md và 03-quan-ly/DESIGN.md.
+   Chỗ hai bên khác nhau viết riêng theo thuộc tính `data-role` mà StaffShell / ManagerShell gắn lên khung:
+   [data-role='staff'] … chỉ áp cho web nhân viên. */
 
-/* Mở trang: tiêu đề, số liệu, danh sách hiện lần lượt từ trên xuống. */
+/* Mở trang: tiêu đề, số liệu, danh sách hiện lần lượt từ trên xuống; dòng trong bảng cũng vậy. */
+.page tbody > tr {
+  animation: enter 0.3s var(--ease-out) backwards;
+}
+.page tbody > tr:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.page tbody > tr:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.page tbody > tr:nth-child(4) {
+  animation-delay: 0.09s;
+}
+.page tbody > tr:nth-child(5) {
+  animation-delay: 0.12s;
+}
+.page tbody > tr:nth-child(n + 6) {
+  animation-delay: 0.15s;
+}
 .page > * {
   animation: enter 0.36s var(--ease-out) backwards;
 }
@@ -239,6 +259,24 @@ a.tabOn {
   font-size: 14px;
 }
 
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--forest-deep);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.copy:hover {
+  border-color: var(--forest);
+}
+
 @keyframes enter {
   from {
     opacity: 0;
@@ -268,9 +306,6 @@ a.tabOn {
   .head h1 {
     font-size: 25px;
   }
-  .head {
-    margin-bottom: 20px;
-  }
   .tabs.tabsFill {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -291,19 +326,10 @@ a.tabOn {
     gap: 10px;
   }
   .stat {
-    padding: 12px 14px;
-    border-radius: 14px;
-  }
-  .statLead {
-    padding-top: 10px;
+    padding: 16px;
   }
   .stat strong {
-    margin: 4px 0 2px;
-    font-size: 22px;
-  }
-  .stat small {
-    font-size: 11.5px;
-    line-height: 1.35;
+    font-size: 26px;
   }
   .tabs {
     display: flex;
@@ -315,5 +341,25 @@ a.tabOn {
   }
   .box {
     padding: 18px 16px;
+  }
+
+  /* Nhân viên dùng điện thoại cả ca: đầu trang và thẻ chỉ số gọn hơn bên quản lý. */
+  [data-role='staff'] .head {
+    margin-bottom: 20px;
+  }
+  [data-role='staff'] .stat {
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
+  [data-role='staff'] .statLead {
+    padding-top: 10px;
+  }
+  [data-role='staff'] .stat strong {
+    margin: 4px 0 2px;
+    font-size: 22px;
+  }
+  [data-role='staff'] .stat small {
+    font-size: 11.5px;
+    line-height: 1.35;
   }
 }

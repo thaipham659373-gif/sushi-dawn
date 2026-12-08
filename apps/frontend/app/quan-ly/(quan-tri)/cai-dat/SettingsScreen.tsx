@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { installState, isStandalone, onInstallChange, promptInstall } from '@/lib/install-prompt';
 import { dateTime } from '../bill/bill-data';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './settings.module.css';
 
 // M26 · Cài app quản lý (PWA) + tài khoản đang đăng nhập + giới hạn quyền của vai trò quản lý.

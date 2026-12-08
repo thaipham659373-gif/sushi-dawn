@@ -1,7 +1,7 @@
 'use client';
 
 import { vnd } from '@/lib/format';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { type Detail, dateTime, rateOf } from './policy-data';
 import styles from './policies.module.css';
 

@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorText, isApiError } from '@/lib/api';
+import { fetchAll } from '@/lib/fetch-all';
 import { clock } from '@/lib/format';
-import type { Order, OrderItem, OrderStatus, Page } from '@/lib/guest-types';
+import type { Order, OrderItem, OrderStatus } from '@/lib/guest-types';
 import { uuid } from '@/lib/uuid';
 import { useGuest } from '../GuestProvider';
 import styles from './orders.module.css';
@@ -33,17 +34,8 @@ export function OrdersScreen() {
 
   const load = useCallback(async () => {
     try {
-      const all: Order[] = [];
-      let cursor: string | null = null;
-      do {
-        const page: Page<Order> = await api<Page<Order>>(
-          'GET',
-          '/guest/current/orders?limit=50' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
-        );
-        all.push(...page.items);
-        cursor = page.nextCursor;
-      } while (cursor);
-      setOrders(all);
+      const { items } = await fetchAll<Order>('/guest/current/orders', { limit: 50 });
+      setOrders(items);
       setLoadError('');
     } catch (error) {
       if (isApiError(error, 401)) return void refresh();

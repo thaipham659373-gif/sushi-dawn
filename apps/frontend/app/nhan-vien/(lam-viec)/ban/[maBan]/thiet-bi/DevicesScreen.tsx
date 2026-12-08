@@ -7,7 +7,7 @@ import { clock } from '@/lib/format';
 import type { DeviceSession } from '@/lib/staff-types';
 import { ReasonInput } from '../../../ReasonInput';
 import { useStaff } from '../../../StaffProvider';
-import ui from '../../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../../../use-command';
 import { NoVisit, TableHead, TableMissing } from '../TableHead';
 import styles from './devices.module.css';

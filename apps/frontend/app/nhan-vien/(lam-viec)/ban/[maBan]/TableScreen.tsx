@@ -12,7 +12,7 @@ import { TableHead } from './TableHead';
 import { TableOrders } from './TableOrders';
 import { useStaff } from '../../StaffProvider';
 import { quietLine, stateChip, tableTasks } from '../../table-status';
-import ui from '../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './table.module.css';
 
 // S05 · Chi tiết bàn (tổng quan lượt). Dữ liệu: dòng bàn trong NV01 (từ StaffProvider),

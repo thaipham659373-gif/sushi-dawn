@@ -9,7 +9,7 @@ import { vnd } from '@/lib/format';
 import type { PolicyRate, PublicRestaurant } from '@/lib/staff-types';
 import { uuid } from '@/lib/uuid';
 import { useStaff } from '../../../StaffProvider';
-import ui from '../../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './open.module.css';
 
 // S04 · Mở lượt (NV03). Bắt buộc ghi riêng người lớn / trẻ em và chọn gói 60 hoặc 90 phút.

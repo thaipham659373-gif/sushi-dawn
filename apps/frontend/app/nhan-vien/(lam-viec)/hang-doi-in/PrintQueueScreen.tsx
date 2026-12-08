@@ -10,7 +10,7 @@ import { DOC_LABEL } from '../bill-utils';
 import { ReasonInput } from '../ReasonInput';
 import { useStaff } from '../StaffProvider';
 import type { Tone } from '../table-status';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../use-command';
 import styles from './print.module.css';
 

@@ -14,7 +14,7 @@ import report from './_report/report.module.css';
 import { usePeriod } from './_report/use-period';
 import { useManager } from './ManagerProvider';
 import styles from './overview.module.css';
-import ui from './ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // M03 · Tổng quan kinh doanh: doanh thu thuần, tiền vào, tiền trả khách, dòng tiền ròng, khách và lượt
 // trong kỳ đã chọn (QL01); biểu đồ doanh thu 7 ngày gần nhất (QL02). Dưới cùng là lối tắt quản trị.

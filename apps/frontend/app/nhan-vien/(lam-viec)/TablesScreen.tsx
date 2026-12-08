@@ -8,7 +8,7 @@ import type { Page, StaffTable } from '@/lib/staff-types';
 import { AssistancePanel } from './AssistancePanel';
 import { useStaff } from './StaffProvider';
 import { guestLine, needsAttention, quietLine, stateChip, tableTasks } from './table-status';
-import ui from './ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './tables.module.css';
 
 // S03 · Bàn ăn. Dữ liệu từ StaffProvider (NV01 + SSE HT02), nên tự cập nhật khi khách gọi món,

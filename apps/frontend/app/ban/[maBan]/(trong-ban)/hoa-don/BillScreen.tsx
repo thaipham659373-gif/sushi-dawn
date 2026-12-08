@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorText, isApiError } from '@/lib/api';
+import { METHOD_LABEL } from '@/lib/bill';
 import { clock, vnd } from '@/lib/format';
 import { uuid } from '@/lib/uuid';
 import { useGuest } from '../GuestProvider';
@@ -61,8 +62,6 @@ function groupLines(lines: BillLine[]) {
   }
   return [...groups.values()];
 }
-
-const METHOD: Record<string, string> = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản' };
 
 export function BillScreen() {
   const { session, csrf, refresh, notify } = useGuest();
@@ -216,7 +215,7 @@ export function BillScreen() {
                 {payments.map((payment) => (
                   <li key={payment.id}>
                     <span>
-                      {METHOD[payment.method] ?? payment.method}
+                      {METHOD_LABEL[payment.method] ?? payment.method}
                       <small className="num"> · {clock(payment.actualReceivedAt)}</small>
                       {Number(payment.cashChangeVnd) > 0 ? (
                         <small className="num"> · thối {vnd(payment.cashChangeVnd)}</small>

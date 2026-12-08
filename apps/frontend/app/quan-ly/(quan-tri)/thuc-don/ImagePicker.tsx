@@ -2,7 +2,7 @@
 
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { DishThumb } from './DishThumb';
 import styles from './dish.module.css';
 import { IMAGE_MAX, IMAGE_TYPES } from './menu-data';

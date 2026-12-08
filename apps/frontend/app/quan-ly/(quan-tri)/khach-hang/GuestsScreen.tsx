@@ -10,7 +10,7 @@ import { PeriodPicker } from '../_report/PeriodPicker';
 import report from '../_report/report.module.css';
 import { usePeriod } from '../_report/use-period';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // M10 · Khách hàng: số khách đã thực sự tham gia (đã xác nhận bàn), chia người lớn / trẻ em, và số lượt buffet.
 // Khách quét QR rồi bỏ đi trước khi bàn được xác nhận không được tính.

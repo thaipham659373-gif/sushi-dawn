@@ -6,13 +6,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { errorText } from '@/lib/api';
 import type { DiningTable, DishWaitRow, TableTimeRow } from '@/lib/manager-types';
 import { dateTime } from '../bill/bill-data';
-import { fetchAll } from '../_report/fetch-all';
+import { fetchAll } from '@/lib/fetch-all';
 import { periodQuery, validPeriod } from '../_report/period';
 import { PeriodPicker } from '../_report/PeriodPicker';
 import report from '../_report/report.module.css';
 import { usePeriod } from '../_report/use-period';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // M11 · Thời gian dùng bàn: từ lúc bàn mở đến lúc đóng thực tế (không phải lúc khách bấm thanh toán).
 // M13 · Thời gian chờ món: từ lúc nhân viên nhận đơn đến lần giao cuối của phần thực phục vụ, gộp theo món.

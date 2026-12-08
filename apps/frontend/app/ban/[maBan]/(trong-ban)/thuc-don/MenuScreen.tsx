@@ -2,8 +2,9 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorText, isApiError } from '@/lib/api';
+import { fetchAll } from '@/lib/fetch-all';
 import { clock, guestDescription, minutesLeft } from '@/lib/format';
-import type { Dish, OrderCreated, Page } from '@/lib/guest-types';
+import type { Dish, OrderCreated } from '@/lib/guest-types';
 import { keys, readLocal, writeLocal } from '@/lib/local';
 import { uuid } from '@/lib/uuid';
 import { useGuest } from '../GuestProvider';
@@ -59,17 +60,8 @@ export function MenuScreen() {
 
   const loadMenu = useCallback(async () => {
     try {
-      const all: Dish[] = [];
-      let cursor: string | null = null;
-      do {
-        const page: Page<Dish> = await api<Page<Dish>>(
-          'GET',
-          '/guest/current/menu?limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
-        );
-        all.push(...page.items);
-        cursor = page.nextCursor;
-      } while (cursor);
-      setDishes(all.filter((dish) => dish.active));
+      const { items } = await fetchAll<Dish>('/guest/current/menu');
+      setDishes(items.filter((dish) => dish.active));
       setLoadError('');
     } catch (error) {
       if (isApiError(error, 401)) return void refresh();

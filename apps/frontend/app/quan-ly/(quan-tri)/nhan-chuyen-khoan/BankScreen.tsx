@@ -8,7 +8,7 @@ import { clock } from '@/lib/format';
 import type { BankAccount, BankConfig } from '@/lib/manager-types';
 import { uuid } from '@/lib/uuid';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './bank.module.css';
 
 // M22 · Cấu hình nhận chuyển khoản.

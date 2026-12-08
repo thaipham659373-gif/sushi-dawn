@@ -6,7 +6,7 @@ import { api, errorText } from '@/lib/api';
 import { clock } from '@/lib/format';
 import type { ChatMessage } from '@/lib/staff-types';
 import { useStaff } from '../../StaffProvider';
-import ui from '../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './chat.module.css';
 
 // Chat với khách của một lượt (NV47 đọc, NV48 gửi). Tin nằm trong bộ nhớ máy chủ và bị xóa khi

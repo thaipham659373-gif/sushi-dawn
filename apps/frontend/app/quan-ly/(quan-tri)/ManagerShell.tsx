@@ -21,7 +21,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogoMark } from '@/components/Brand';
 import { useManager } from './ManagerProvider';
-import styles from './shell.module.css';
+import styles from '@/components/noi-bo/shell.module.css';
 
 // Khung app quản lý (03-quan-ly): sidebar trái "QUẢN TRỊ & BÁO CÁO" (thu thành thanh ngang trên
 // màn hẹp), thanh trên, vùng nội dung. Mất mạng thì hiện dải báo offline (M27).
@@ -95,7 +95,7 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
     );
 
   return (
-    <div className={styles.app}>
+    <div className={styles.app} data-role="manager">
       <aside className={styles.side}>
         <Link href="/quan-ly" className={styles.brand}>
           <LogoMark size={38} />

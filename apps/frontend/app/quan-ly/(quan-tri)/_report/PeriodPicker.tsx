@@ -1,7 +1,7 @@
 'use client';
 
 import { businessDate } from '../bill/bill-data';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import {
   type GroupBy,
   type Period,

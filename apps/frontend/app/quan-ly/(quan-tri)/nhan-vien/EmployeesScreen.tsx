@@ -6,7 +6,7 @@ import { api, errorText } from '@/lib/api';
 import type { Employee, Page } from '@/lib/manager-types';
 import { CopyButton } from '../CopyButton';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { CreatePanel, type Created } from './CreatePanel';
 import styles from './employees.module.css';
 import { ManagePanel } from './ManagePanel';

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import type { Employee } from '@/lib/manager-types';
 import { PASSWORD_MIN } from '@/lib/password';
 import { useManagerCommand } from '../use-manager-command';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { CopyButton } from '../CopyButton';
 import styles from './employees.module.css';
 import { PasswordField } from './PasswordField';

@@ -2,7 +2,7 @@
 
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
-import ui from './ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 /** Nút sao chép nhỏ. Trình duyệt không cho sao chép (trang http không phải localhost) thì báo chọn tay. */
 export function CopyButton({ text, label = 'Sao chép' }: { text: string; label?: string }) {

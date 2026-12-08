@@ -11,7 +11,6 @@ export const STATUS_LABEL: Record<string, string> = {
   draft: 'Chưa chốt',
 };
 
-export const METHOD_LABEL: Record<string, string> = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản' };
 export const REFUND_LABEL: Record<string, string> = {
   overpayment: 'Hoàn tiền nhận thừa',
   sale_reduction: 'Giảm giá bán (trả lại khách)',
@@ -36,29 +35,3 @@ export function dateTime(iso: string) {
 }
 /** "2026-11-25" → "25/11/2026". */
 export const dayLabel = (date: string) => date.split('-').reverse().join('/');
-
-/** Gộp dòng bill: "Vé người lớn × 2". Tiền dòng là tổng dòng, không nhân lại. */
-export function groupLines(
-  items: { itemKind: string; description: string; amountVnd: string; quantity?: number }[],
-) {
-  const label = (item: (typeof items)[number]) => {
-    if (item.itemKind === 'package') {
-      if (/\(child\)/.test(item.description)) return 'Vé trẻ em';
-      if (/\(adult\)/.test(item.description)) return 'Vé người lớn';
-      return 'Vé buffet';
-    }
-    if (item.itemKind === 'upgrade') return 'Nâng gói 60 → 90 phút';
-    if (item.itemKind === 'extension') return 'Gia hạn giờ gọi món';
-    if (item.itemKind === 'holiday_discount') return 'Ưu đãi ngày lễ (miễn 1 vé)';
-    return item.description;
-  };
-  const groups = new Map<string, { label: string; count: number; total: number }>();
-  for (const item of items) {
-    const key = label(item);
-    const g = groups.get(key) ?? { label: key, count: 0, total: 0 };
-    g.count += item.quantity ?? 1;
-    g.total += Number(item.amountVnd);
-    groups.set(key, g);
-  }
-  return [...groups.values()];
-}

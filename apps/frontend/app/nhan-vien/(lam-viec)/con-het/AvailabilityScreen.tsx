@@ -2,10 +2,11 @@
 
 import { Info, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, errorText } from '@/lib/api';
-import type { AvailabilityDish, Page } from '@/lib/staff-types';
+import { errorText } from '@/lib/api';
+import { fetchAll } from '@/lib/fetch-all';
+import type { AvailabilityDish } from '@/lib/staff-types';
 import { useStaff } from '../StaffProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../use-command';
 import styles from './availability.module.css';
 
@@ -31,18 +32,9 @@ export function AvailabilityScreen() {
 
   const load = useCallback(async () => {
     try {
-      // Thực đơn có thể hơn 100 món: đọc hết các trang.
-      const all: AvailabilityDish[] = [];
-      let cursor: string | null = null;
-      do {
-        const page: Page<AvailabilityDish> = await api<Page<AvailabilityDish>>(
-          'GET',
-          '/staff/menu/availability?limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
-        );
-        all.push(...page.items);
-        cursor = page.nextCursor;
-      } while (cursor && all.length < 1000);
-      setDishes(all);
+      // Thực đơn có thể hơn 100 món: đọc hết các trang (tối đa 1.000 món).
+      const { items } = await fetchAll<AvailabilityDish>('/staff/menu/availability', { maxPages: 10 });
+      setDishes(items);
       setError('');
     } catch (e) {
       setError(errorText(e));

@@ -7,7 +7,7 @@ import { clock, minutesLeft, vnd } from '@/lib/format';
 import type { StaffTable, Ticket, TimeQuote, VisitDetail } from '@/lib/staff-types';
 import { ReasonInput, Stepper } from '../../../ReasonInput';
 import { useStaff } from '../../../StaffProvider';
-import ui from '../../../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { useCommand } from '../../../use-command';
 import { NoVisit, TableHead, TableMissing } from '../TableHead';
 import styles from './guest-time.module.css';

@@ -8,7 +8,7 @@ import { api, errorText } from '@/lib/api';
 import type { Dish, DishDetail, MenuGroup } from '@/lib/manager-types';
 import { useManager } from '../ManagerProvider';
 import { useManagerCommand } from '../use-manager-command';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import styles from './dish.module.css';
 import { ImagePicker } from './ImagePicker';
 import { loadDishes, loadGroups } from './menu-data';

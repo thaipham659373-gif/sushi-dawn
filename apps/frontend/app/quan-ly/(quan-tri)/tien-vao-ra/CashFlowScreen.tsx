@@ -4,16 +4,17 @@ import { Info } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import { METHOD_LABEL } from '@/lib/bill';
 import { vnd } from '@/lib/format';
 import type { CashMovement, RevenueRow } from '@/lib/manager-types';
 import { dateTime } from '../bill/bill-data';
-import { fetchAll } from '../_report/fetch-all';
+import { fetchAll } from '@/lib/fetch-all';
 import { periodQuery, validPeriod } from '../_report/period';
 import { PeriodPicker } from '../_report/PeriodPicker';
 import report from '../_report/report.module.css';
 import { usePeriod } from '../_report/use-period';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // M06 · Tiền vào và tiền trả khách. Tiền vào = khách đưa − tiền thừa trả ngay; tiền ra hiện chỉ có hoàn tiền
 // cho khách (hoàn tiền thừa, hoàn giảm giá), không có chi phí vận hành. Tổng lấy từ QL02 (chính xác cả kỳ),
@@ -24,7 +25,6 @@ const KIND: Record<CashMovement['kind'], string> = {
   overpayment: 'Hoàn tiền thừa',
   sale_reduction: 'Hoàn giảm giá',
 };
-const METHOD: Record<string, string> = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản' };
 const PAGE = 50;
 
 export function CashFlowScreen() {
@@ -153,7 +153,7 @@ export function CashFlowScreen() {
                   <tr key={m.kind + m.id}>
                     <td className="num">{dateTime(m.occurredAt)}</td>
                     <td>{KIND[m.kind] ?? m.kind}</td>
-                    <td>{METHOD[m.method] ?? m.method}</td>
+                    <td>{METHOD_LABEL[m.method] ?? m.method}</td>
                     <td className={`${report.r} num`}>{m.kind === 'payment' ? vnd(m.receivedVnd) : '—'}</td>
                     <td className={`${report.r} num`}>
                       {m.kind === 'payment' && Number(m.cashChangeVnd) ? vnd(m.cashChangeVnd) : '—'}

@@ -62,13 +62,12 @@ app/
       hoa-don/                   ✅ Hóa đơn (24/11)
       chat/                      ✅ Chat với quầy (24/11)
   nhan-vien/
-    dang-nhap/                   ✅ S01 đăng nhập (XT01); đã đăng nhập thì tự vào trong
+    dang-nhap/                   ✅ S01 đăng nhập (XT01, giao diện ở components/noi-bo); đã đăng nhập thì tự vào trong
     NetworkDenied.tsx            S02 báo cần mạng quán (lỗi NETWORK_DENIED)
     (lam-viec)/                  các trang cần phiên nhân viên, dùng chung khung sidebar
       layout.tsx
       StaffProvider.tsx          phiên nhân viên: XT03 + danh sách bàn NV01 + SSE HT02, hook useStaff()
       StaffShell.tsx             sidebar (số việc trên menu), thanh trên, đăng xuất
-      ui.module.css              đầu trang, thẻ chỉ số, nhãn trạng thái, bộ lọc dùng chung
       table-status.ts            đọc trạng thái bàn (nhãn, việc cần làm)
       AssistancePanel.tsx        Khách gọi nhân viên: Tiếp nhận (NV27) → Đã hỗ trợ xong (NV28)
       page.tsx, TablesScreen.tsx ✅ S03 Bàn ăn
@@ -88,7 +87,7 @@ app/
                                     ✅ S20–S23 ghi giao, loại phần chưa giao, sửa lượng giao (NV24, NV21, NV25)
       giao-mon/                  ✅ các phần chưa giao của mọi bàn, ghi giao nhanh
       con-het/                   ✅ S24 còn / hết món (NV22, NV23)
-      bill-utils.ts              gộp dòng bill, tên loại phiếu in, phương thức thu
+      bill-utils.ts              tên loại phiếu in, đọc số tiền từ ô nhập
       thanh-toan/                ✅ yêu cầu thanh toán (NV29/30), bàn chờ thu, bàn đã thu chờ đóng lượt
       hang-doi-in/               ✅ S36–S38 hàng đợi in (NV41/42), kiểm tra giấy (NV44), in lại (NV43)
       doi-chieu/                 ✅ S40 đối chiếu phiếu giấy (NV45 kiểm tra, NV46 ghi nhận)
@@ -103,7 +102,7 @@ app/
       page.tsx, OverviewScreen   ✅ M03 tổng quan kinh doanh (QL01) + doanh thu 7 ngày (QL02) + lối tắt quản trị;
                                     mất mạng thì hiện số đã tải lần trước kèm giờ tải
       _report/                   dùng chung cho báo cáo (thư mục có `_` không thành đường dẫn): chọn kỳ ngày kinh
-                                    doanh (period.ts, PeriodPicker), biểu đồ cột (BarChart), đọc nối trang (fetch-all)
+                                    doanh (period.ts, PeriodPicker), biểu đồ cột (BarChart)
       doanh-thu/                 ✅ M04/M05 doanh thu thuần theo ngày / tháng / năm (QL02), hoàn giảm giá (QL03)
       tien-vao-ra/               ✅ M06 tiền vào, tiền trả khách, chia tiền mặt / chuyển khoản, từng giao dịch (QL03)
       khach-hang/                ✅ M10 khách đã tham gia, người lớn / trẻ em, lượt buffet (QL04)
@@ -126,7 +125,13 @@ app/
                                     in một bàn hoặc tất cả (4 thẻ / A4)
       nhan-chuyen-khoan/         ✅ M22 tài khoản nhận tiền (QL25 xem, QL26 lưu với If-None-Match / If-Match),
                                     chọn ngân hàng theo mã BIN, xác nhận đối chiếu, QR quét thử
-components/                      Brand (logo, mã bàn), Turnstile, Placeholder
+components/                      Brand (logo, mã bàn), Turnstile
+  noi-bo/                        dùng chung cho web nhân viên và app quản lý (chỉ giao diện, quyền vẫn tách riêng):
+    LoginForm.tsx, login.module.css   màn đăng nhập; role="staff" gọi XT01, role="manager" gọi XT02
+    shell.module.css             khung sidebar, thanh trên, thông báo; phần điện thoại / khi in viết riêng theo
+                                    data-role="staff" | "manager" mà StaffShell / ManagerShell gắn lên khung
+    ui.module.css                đầu trang, thẻ chỉ số, nhãn trạng thái, bộ lọc, khung nội dung
+    session.tsx                  kiểm tra phiên (XT03 / XT04), màn chờ, thông báo nhỏ — StaffProvider / ManagerProvider dùng
 public/
   quan-ly-sw.js                  service worker app quản lý (đặt ở gốc để phạm vi là /quan-ly)
   quan-ly/                       manifest.webmanifest, biểu tượng 192 / 512 / maskable / apple-touch, offline.html
@@ -140,6 +145,8 @@ lib/
   banks.ts                       danh sách ngân hàng + mã BIN (VietQR), chuẩn hóa tên chủ tài khoản
   password.ts                    tạo mật khẩu ngẫu nhiên dễ đọc cho nhân viên (≥ 12 ký tự)
   format.ts                      giờ VN, số phút còn lại, tiền VND
+  fetch-all.ts                   đọc nối các trang của API danh sách (nextCursor)
+  bill.ts                        gộp dòng bill, tên phương thức thanh toán (nhân viên + quản lý)
   local.ts                       localStorage (giỏ, link QR gần nhất, tên/SĐT lần trước)
 next.config.ts                   chuyển /api/* sang backend
 ```

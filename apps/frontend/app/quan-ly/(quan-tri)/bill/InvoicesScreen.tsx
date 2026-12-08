@@ -7,7 +7,7 @@ import { api, errorText } from '@/lib/api';
 import { vnd } from '@/lib/format';
 import type { InvoiceSummary, Page } from '@/lib/manager-types';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { businessDate, dateTime, dayLabel, shortInvoice, STATUS_LABEL } from './bill-data';
 import styles from './invoices.module.css';
 

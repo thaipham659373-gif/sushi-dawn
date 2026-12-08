@@ -8,7 +8,7 @@ import { api, errorText } from '@/lib/api';
 import { clock } from '@/lib/format';
 import type { Page, StaffOrder, StaffOrderStatus } from '@/lib/staff-types';
 import { useStaff } from '../StaffProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 import { ORDER_STATUS, orderHref, orderSize, tableOf } from './order-utils';
 import styles from './orders.module.css';
 

@@ -7,13 +7,13 @@ import { api, errorText } from '@/lib/api';
 import { vnd } from '@/lib/format';
 import type { CashMovement, RevenueRow } from '@/lib/manager-types';
 import { BarChart } from '../_report/BarChart';
-import { fetchAll } from '../_report/fetch-all';
+import { fetchAll } from '@/lib/fetch-all';
 import { fitGroup, periodKeys, periodQuery, pointLabel, validPeriod } from '../_report/period';
 import { PeriodPicker } from '../_report/PeriodPicker';
 import report from '../_report/report.module.css';
 import { usePeriod } from '../_report/use-period';
 import { useManager } from '../ManagerProvider';
-import ui from '../ui.module.css';
+import ui from '@/components/noi-bo/ui.module.css';
 
 // M05 · Doanh thu: doanh thu thuần = bill thu đủ (theo ngày thu đủ) − hoàn giảm giá bán (theo ngày hoàn).
 // Tiền nhận thừa / hoàn tiền thừa không làm tăng giảm doanh thu. Số "Hoàn giảm giá" cộng từ QL03.

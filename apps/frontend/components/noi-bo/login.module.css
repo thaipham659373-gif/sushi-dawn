@@ -1,4 +1,5 @@
-/* S01 · Đăng nhập nhân viên: lời chào bên trái, thẻ đăng nhập bên phải; màn hẹp xếp dọc. */
+/* Đăng nhập dùng chung cho nhân viên (S01) và quản lý (M01): lời chào bên trái, thẻ đăng nhập bên phải;
+   màn hẹp xếp dọc. `.help` chỉ màn quản lý dùng. */
 
 .screen {
   min-height: 100dvh;
@@ -157,6 +158,13 @@
   color: var(--red);
   font-size: 14px;
   animation: shake 0.35s;
+}
+
+.help {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .rule {
