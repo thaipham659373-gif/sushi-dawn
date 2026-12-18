@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PolicyEditor } from '../PolicyEditor';
+import { PolicyEditor } from '@/views/manager/policies/PolicyEditor';
 
 export const metadata: Metadata = { title: 'Phiên bản chính sách' };
 

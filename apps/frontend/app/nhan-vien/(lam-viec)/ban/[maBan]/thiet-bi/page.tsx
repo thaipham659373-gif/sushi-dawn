@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DevicesScreen } from './DevicesScreen';
+import { DevicesScreen } from '@/views/staff/devices/DevicesScreen';
 
 export const metadata: Metadata = { title: 'Thiết bị của bàn' };
 

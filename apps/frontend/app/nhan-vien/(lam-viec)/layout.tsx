@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { StaffProvider } from './StaffProvider';
-import { StaffShell } from './StaffShell';
+import { StaffProvider } from '@/controllers/staff/StaffProvider';
+import { StaffShell } from '@/views/staff/shell/StaffShell';
 
 // Thư mục (lam-viec) là "route group": không thêm gì vào URL. Mọi trang /nhan-vien/...
 // trừ /nhan-vien/dang-nhap đều cần phiên nhân viên và dùng chung khung có sidebar.

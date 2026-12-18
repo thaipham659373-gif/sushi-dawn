@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PrintQueueScreen } from './PrintQueueScreen';
+import { PrintQueueScreen } from '@/views/staff/print-queue/PrintQueueScreen';
 
 export const metadata: Metadata = { title: 'Hàng đợi in' };
 

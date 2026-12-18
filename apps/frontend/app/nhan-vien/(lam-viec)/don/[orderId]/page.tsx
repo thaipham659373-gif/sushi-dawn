@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { OrderScreen } from './OrderScreen';
+import { OrderScreen } from '@/views/staff/order/OrderScreen';
 
 export const metadata: Metadata = { title: 'Chi tiết đơn' };
 

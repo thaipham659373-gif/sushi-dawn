@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { RevenueScreen } from './RevenueScreen';
+import { RevenueScreen } from '@/views/manager/revenue/RevenueScreen';
 
 export const metadata: Metadata = { title: 'Doanh thu' };
 

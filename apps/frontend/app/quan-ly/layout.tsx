@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PwaRegister } from './PwaRegister';
+import { PwaRegister } from '@/controllers/manager/PwaRegister';
 
 // Toàn bộ /quan-ly (cả trang đăng nhập) là một app cài được lên điện thoại / máy tính (PWA, M26).
 export const metadata: Metadata = {

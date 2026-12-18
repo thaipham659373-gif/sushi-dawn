@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BillScreen } from './BillScreen';
+import { BillScreen } from '@/views/staff/bill/BillScreen';
 
 export const metadata: Metadata = { title: 'Bill & thu tiền' };
 

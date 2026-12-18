@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ChatScreen } from './ChatScreen';
+import { ChatScreen } from '@/views/guest/chat/ChatScreen';
 
 export const metadata: Metadata = { title: 'Chat với quầy' };
 

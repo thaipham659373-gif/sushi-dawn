@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { MenuScreen } from './MenuScreen';
+import { MenuScreen } from '@/views/manager/menu/MenuScreen';
 
 export const metadata: Metadata = { title: 'Thực đơn' };
 

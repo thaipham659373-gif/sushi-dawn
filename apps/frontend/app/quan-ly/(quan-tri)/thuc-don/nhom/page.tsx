@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GroupsScreen } from './GroupsScreen';
+import { GroupsScreen } from '@/views/manager/menu-groups/GroupsScreen';
 
 export const metadata: Metadata = { title: 'Nhóm món' };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GuestsScreen } from './GuestsScreen';
+import { GuestsScreen } from '@/views/manager/guests/GuestsScreen';
 
 export const metadata: Metadata = { title: 'Khách hàng' };
 

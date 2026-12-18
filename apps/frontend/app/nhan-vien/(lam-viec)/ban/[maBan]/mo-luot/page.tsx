@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { OpenVisitScreen } from './OpenVisitScreen';
+import { OpenVisitScreen } from '@/views/staff/open-visit/OpenVisitScreen';
 
 export const metadata: Metadata = { title: 'Mở lượt' };
 

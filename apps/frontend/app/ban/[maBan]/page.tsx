@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EntryScreen } from './EntryScreen';
+import { EntryScreen } from '@/views/guest/entry/EntryScreen';
 
 export const metadata: Metadata = { title: 'Vào bàn' };
 

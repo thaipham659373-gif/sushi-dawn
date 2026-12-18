@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AvailabilityScreen } from './AvailabilityScreen';
+import { AvailabilityScreen } from '@/views/staff/availability/AvailabilityScreen';
 
 export const metadata: Metadata = { title: 'Còn / hết món' };
 

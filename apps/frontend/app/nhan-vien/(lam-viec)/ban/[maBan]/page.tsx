@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { TableScreen } from './TableScreen';
+import { TableScreen } from '@/views/staff/table/TableScreen';
 
 export const metadata: Metadata = { title: 'Chi tiết bàn' };
 

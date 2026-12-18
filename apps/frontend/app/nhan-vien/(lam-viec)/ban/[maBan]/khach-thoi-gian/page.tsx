@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GuestTimeScreen } from './GuestTimeScreen';
+import { GuestTimeScreen } from '@/views/staff/guest-time/GuestTimeScreen';
 
 export const metadata: Metadata = { title: 'Khách & thời gian' };
 

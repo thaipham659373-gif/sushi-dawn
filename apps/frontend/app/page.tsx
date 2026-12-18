@@ -1,5 +1,5 @@
-import { TopBar } from '@/components/Brand';
-import styles from './home.module.css';
+import { TopBar } from '@/views/shared/Brand';
+import styles from '@/app/home.module.css';
 
 // Trang gốc: khách mở tên miền mà không qua QR. Khách gọi món luôn đi từ QR trên bàn
 // (/ban/<mã>?k=...). Trang giới thiệu đầy đủ (CC01) làm sau nếu cần.

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LoginForm } from '@/components/noi-bo/LoginForm';
+import { LoginForm } from '@/views/shared/login/LoginForm';
 
 export const metadata: Metadata = { title: 'Đăng nhập quản lý' };
 

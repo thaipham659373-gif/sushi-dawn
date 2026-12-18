@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { TimesScreen } from './TimesScreen';
+import { TimesScreen } from '@/views/manager/times/TimesScreen';
 
 export const metadata: Metadata = { title: 'Thời gian phục vụ' };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DeliveryScreen } from './DeliveryScreen';
+import { DeliveryScreen } from '@/views/staff/delivery/DeliveryScreen';
 
 export const metadata: Metadata = { title: 'Giao món' };
 

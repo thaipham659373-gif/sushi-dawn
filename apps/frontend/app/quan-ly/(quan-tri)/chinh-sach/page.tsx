@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PoliciesScreen } from './PoliciesScreen';
+import { PoliciesScreen } from '@/views/manager/policies/PoliciesScreen';
 
 export const metadata: Metadata = { title: 'Gói & chính sách' };
 

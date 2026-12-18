@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EndedScreen } from './EndedScreen';
+import { EndedScreen } from '@/views/guest/ended/EndedScreen';
 
 export const metadata: Metadata = { title: 'Đã kết thúc' };
 

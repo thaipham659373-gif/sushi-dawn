@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SettingsScreen } from './SettingsScreen';
+import { SettingsScreen } from '@/views/manager/settings/SettingsScreen';
 
 export const metadata: Metadata = { title: 'Cài app & tài khoản' };
 

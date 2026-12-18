@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { InvoiceDetailScreen } from '../InvoiceDetailScreen';
+import { InvoiceDetailScreen } from '@/views/manager/invoices/InvoiceDetailScreen';
 
 export const metadata: Metadata = { title: 'Chi tiết bill' };
 

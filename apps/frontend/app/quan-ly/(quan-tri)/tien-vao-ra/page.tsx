@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CashFlowScreen } from './CashFlowScreen';
+import { CashFlowScreen } from '@/views/manager/cash-flow/CashFlowScreen';
 
 export const metadata: Metadata = { title: 'Tiền vào / ra' };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DishEditor } from '../DishEditor';
+import { DishEditor } from '@/views/manager/menu/DishEditor';
 
 export const metadata: Metadata = { title: 'Thêm món' };
 

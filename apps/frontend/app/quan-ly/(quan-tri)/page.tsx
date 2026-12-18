@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { OverviewScreen } from './OverviewScreen';
+import { OverviewScreen } from '@/views/manager/overview/OverviewScreen';
 
 export const metadata: Metadata = { title: 'Tổng quan' };
 

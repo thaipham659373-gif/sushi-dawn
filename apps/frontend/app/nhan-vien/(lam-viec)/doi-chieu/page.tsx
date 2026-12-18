@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PaperScreen } from './PaperScreen';
+import { PaperScreen } from '@/views/staff/paper/PaperScreen';
 
 export const metadata: Metadata = { title: 'Đối chiếu giấy' };
 

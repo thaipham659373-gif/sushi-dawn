@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { LoginForm } from '@/components/noi-bo/LoginForm';
-import { NetworkDenied } from '../NetworkDenied';
+import { LoginForm } from '@/views/shared/login/LoginForm';
+import { NetworkDenied } from '@/views/staff/network/NetworkDenied';
 
 export const metadata: Metadata = { title: 'Đăng nhập nhân viên' };
 

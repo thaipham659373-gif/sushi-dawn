@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EmployeesScreen } from './EmployeesScreen';
+import { EmployeesScreen } from '@/views/manager/employees/EmployeesScreen';
 
 export const metadata: Metadata = { title: 'Tài khoản nhân viên' };
 
