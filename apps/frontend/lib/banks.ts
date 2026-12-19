@@ -1,6 +1,16 @@
+// ============================================================================
+// lib/banks.ts — DANH SÁCH NGÂN HÀNG VÀ TIỆN ÍCH CHO QR CHUYỂN KHOẢN
+// ----------------------------------------------------------------------------
+// Chỉ dùng ở màn quản lý "Nhận chuyển khoản" (BankScreen.tsx):
+//   BANKS       : danh sách ngân hàng trong ô chọn
+//   holderName(): chuẩn hóa tên chủ tài khoản ("Phạm Hồng Thái" → "PHAM HONG THAI")
+//   sampleQr()  : tạo ảnh QR để quét thử bằng app ngân hàng
+// ============================================================================
+
 // Mã BIN 6 số của ngân hàng (theo danh sách BIN của Ngân hàng Nhà nước). QR VietQR trên phiếu
 // tạm tính cần đúng mã BIN + số tài khoản. Ngân hàng không có trong danh sách (ví dụ ngân hàng số)
 // thì chọn "Ngân hàng khác" và tự nhập mã BIN.
+// Mỗi ngân hàng: bin = mã 6 số (dùng tạo QR), name = tên hiện trong ô chọn
 export const BANKS: { bin: string; name: string }[] = [
   { bin: '970436', name: 'Vietcombank' },
   { bin: '970415', name: 'VietinBank' },
@@ -45,6 +55,15 @@ export const BANKS: { bin: string; name: string }[] = [
 ];
 
 /** Tên chủ tài khoản theo kiểu ngân hàng in: bỏ dấu, viết hoa, gộp khoảng trắng. */
+// Ví dụ: "  Phạm   Hồng Thái " → "PHAM HONG THAI"
+// Các bước bên dưới, theo thứ tự:
+//   .normalize('NFD')            tách chữ có dấu thành chữ + dấu riêng ("ạ" → "a" + dấu)
+//   .replace(/[̀-ͯ]/g, '')        bỏ các dấu vừa tách
+//   .replace(/đ/g, 'd') ...      đ / Đ không tách được dấu → đổi tay
+//   .toUpperCase()               viết hoa hết
+//   .replace(/[^A-Z0-9 ]+/g,' ') ký tự lạ (dấu chấm, gạch...) → khoảng trắng
+//   .replace(/\s+/g, ' ')        nhiều khoảng trắng liền nhau → 1 khoảng trắng
+//   .trim()                      bỏ khoảng trắng đầu/cuối
 export function holderName(value: string): string {
   return value
     .normalize('NFD')
@@ -59,7 +78,9 @@ export function holderName(value: string): string {
 
 /** Ảnh QR VietQR (không kèm số tiền) để quét thử bằng app ngân hàng: app hiện tên chủ tài khoản thật. */
 export function sampleQr(bin: string, accountNumber: string, holder: string): string {
+  // địa chỉ ảnh QR của dịch vụ VietQR: mã BIN + số tài khoản
   const url = new URL(`https://img.vietqr.io/image/${bin}-${accountNumber}-compact.png`);
+  // thêm tên chủ tài khoản và nội dung "KIEM TRA QR" vào địa chỉ
   url.search = new URLSearchParams({ accountName: holder, addInfo: 'KIEM TRA QR' }).toString();
   return url.toString();
 }
