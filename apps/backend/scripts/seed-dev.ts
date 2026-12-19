@@ -14,8 +14,8 @@
 // Trong VS Code: Terminal > Run Task... > "3. Tạo dữ liệu mẫu + link QR".
 import { randomUUID } from 'node:crypto';
 import { env } from '../src/config/env.js';
-import { connectDatabases } from '../src/repositories/database.js';
-import { tableKey } from '../src/services/customer.js';
+import { connectDatabases } from '../src/models/db.js';
+import { tableKey } from '../src/models/table.model.js';
 import { hashPassword } from '../src/utils/security.js';
 
 if (env.production) throw new Error('seed-dev chỉ dùng khi phát triển');

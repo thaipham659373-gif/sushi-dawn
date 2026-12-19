@@ -1,9 +1,9 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/utils/money.ts
- * Vai trò: Tính tiền bằng BigInt và xác định ngày kinh doanh.
- * Luồng: Đọc tiền dạng chuỗi → tính phần thu/tiền thừa hoặc tổng vé/phí/ưu đãi → trả số tiền hoặc ngày nghiệp vụ.
- * Điểm đọc: money, businessDate, paymentSplit, priceBill.
- */
+// =============================================================================
+// TIỆN ÍCH · Tính tiền bằng BigInt và ngày kinh doanh (09:00 -> 09:00)
+// -----------------------------------------------------------------------------
+// Luồng: đọc tiền dạng chuỗi -> tính phần thu / tiền thừa hoặc tổng vé / phí / ưu đãi
+// -> trả số tiền hoặc ngày kinh doanh.
+// =============================================================================
 import { check } from './errors.js';
 export const money = (value: unknown) => BigInt(String(value));
 export function businessDate(date: Date): string {

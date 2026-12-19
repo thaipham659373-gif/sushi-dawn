@@ -5,7 +5,7 @@
  */
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 import { createApp } from '../src/app.js';
 const db = connectDatabases();
 const server = createApp(db).listen(0, '127.0.0.1');

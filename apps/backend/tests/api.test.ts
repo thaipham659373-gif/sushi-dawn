@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
 import { hashPassword } from '../src/utils/security.js';
 import { env } from '../src/config/env.js';
-import { tableKey } from '../src/services/customer.js';
+import { tableKey } from '../src/models/table.model.js';
 import { testDatabases, mockTurnstile, testHttp } from './helpers.js';
 test('HTTP + ba PostgreSQL WASM: quyền, lượt, món, bill, thu/hoàn, outbox và in', async (t) => {
   process.env.RECEIPT_ENCRYPTION_KEY = '34'.repeat(32);

@@ -4,7 +4,7 @@
  * Luồng: Đọc số tài khoản/chủ tài khoản từ môi trường → kiểm tra → thêm hoặc cập nhật tài khoản nhận tiền trong transaction → đóng kết nối.
  * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
  */
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 const accountNumber = process.env.VIETQR_ACCOUNT_NUMBER?.trim();
 const accountHolder = process.env.VIETQR_ACCOUNT_HOLDER?.trim();
 if (!accountNumber || !/^\d{6,30}$/.test(accountNumber) || !accountHolder) {

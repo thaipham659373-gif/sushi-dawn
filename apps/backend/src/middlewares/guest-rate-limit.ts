@@ -1,12 +1,12 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/middlewares/guest-rate-limit.ts
- * Vai trò: Giới hạn thao tác ghi của thiết bị khách.
- * Luồng: Nhận request và actor → tính khóa/bộ đếm → kiểm tra hạn mức → cho tiếp tục hoặc báo gửi quá nhanh.
- * Điểm đọc: GuestWriteLimit, guestWriteLimit.
- */
+// =============================================================================
+// MIDDLEWARE · Giới hạn tốc độ ghi của máy khách
+// -----------------------------------------------------------------------------
+// Luồng: nhận request và người gọi (máy khách) -> tính bộ đếm theo máy / lượt -> quá hạn mức thì
+// báo "gửi quá nhanh" (429), chưa quá thì cho đi tiếp.
+// =============================================================================
 import type { Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import type { Actor } from '../models/context.js';
+import type { Actor } from '../models/shared/context.js';
 import { ApiError } from '../utils/errors.js';
 
 export type GuestWriteLimit = (req: Request, res: Response, actor: Actor) => Promise<void>;

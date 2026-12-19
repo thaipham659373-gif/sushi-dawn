@@ -1,9 +1,9 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/utils/security.ts
- * Vai trò: Các hàm token, băm mật khẩu, hash và mã hóa biên nhận.
- * Luồng: Sinh token hoặc nhận dữ liệu → băm/so sánh bằng scrypt, chuẩn hóa/hash nội dung, mã hóa/giải mã AES-GCM → trả kết quả.
- * Điểm đọc: token, digest, hashPassword, verifyPassword, canonical (và các hàm bên dưới).
- */
+// =============================================================================
+// TIỆN ÍCH · Token, băm mật khẩu, hash và mã hóa biên nhận
+// -----------------------------------------------------------------------------
+// Sinh token ngẫu nhiên; băm / so mật khẩu bằng scrypt; chuẩn hóa + hash nội dung;
+// mã hóa / giải mã biên nhận chống ghi trùng bằng AES-256-GCM.
+// =============================================================================
 import {
   randomBytes,
   createHash,

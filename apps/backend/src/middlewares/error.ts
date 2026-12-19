@@ -1,12 +1,13 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/middlewares/error.ts
- * Vai trò: Đổi lỗi nội bộ thành phản hồi HTTP an toàn.
- * Luồng: Nhận lỗi từ handler → phân loại lỗi validation/nghiệp vụ/database → ghi thông tin cần thiết → trả lỗi theo hợp đồng UI hoặc legacy.
- * Điểm đọc: errorHandler.
- */
+// =============================================================================
+// MIDDLEWARE · Bắt lỗi cho toàn bộ ứng dụng
+// -----------------------------------------------------------------------------
+// Đổi mọi loại lỗi (kiểm tra dữ liệu, nghiệp vụ, CSDL, tải tệp) thành mã + câu tiếng Việt, rồi
+// giao cho View lỗi (views/error.view.ts) trình bày. Lỗi nội bộ không lộ chi tiết ra ngoài.
+// =============================================================================
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { ApiError } from '../utils/errors.js';
+import { renderError } from '../views/error.view.js';
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   let status = 500,
     code = 'INTERNAL_ERROR',
@@ -52,24 +53,5 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     code = 'INVALID_MULTIPART';
     message = 'Số tệp hoặc trường multipart không hợp lệ';
   }
-  if (res.locals.uiContract) {
-    res
-      .status(status)
-      .type('application/problem+json')
-      .json({
-        type: 'about:blank',
-        title: message,
-        status,
-        detail: message,
-        code,
-        requestId: res.locals.requestId,
-        ...(details ? { errors: details } : {}),
-        error: { code, message },
-      });
-    return;
-  }
-  res.status(status).json({
-    error: { code, message, ...(details ? { details } : {}) },
-    requestId: res.locals.requestId,
-  });
+  renderError(res, status, code, message, details);
 };

@@ -2,7 +2,7 @@
 
 > **Ghi chú đọc file:** Hướng dẫn chung và các ghi chú lịch sử của backend. Đọc hướng dẫn kiến trúc mới → cấu hình môi trường → chọn lệnh chạy/kiểm tra phù hợp; các đoạn lịch sử có thể mô tả phiên bản cũ.
 
-> Cấu trúc backend đã được tổ chức lại theo MVC mở rộng (controller → service → repository). Xem [kiến trúc và hướng dẫn bảo trì](docs/ARCHITECTURE.md) và [bản đồ mã nguồn hiện tại](docs/FILES.md). API, cấu hình và database giữ nguyên. Các mô tả kiến trúc trong phần lịch sử bên dưới có thể dùng đường dẫn cũ.
+> Cấu trúc backend đã được tổ chức lại theo MVC (models / views / controllers, cùng khung với frontend). Xem [kiến trúc và hướng dẫn bảo trì](docs/ARCHITECTURE.md) và [bản đồ mã nguồn hiện tại](docs/FILES.md). API, cấu hình và database giữ nguyên. Các mô tả kiến trúc trong phần lịch sử bên dưới có thể dùng đường dẫn cũ.
 
 Cập nhật schema 31/10/2026: tên bảng/cột vật lý đã chuyển sang tiếng Việt không dấu. Đọc [hướng dẫn chuyển đổi](docs/DATABASE-VI.md) và [bảng đối chiếu](docs/DATABASE-NAMES.md). Các tên tiếng Anh trong phần mô tả lịch sử/API bên dưới là tên cũ hoặc trường JSON, không phải tên bảng hiện hành.
 

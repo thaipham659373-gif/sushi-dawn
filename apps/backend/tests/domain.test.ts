@@ -5,7 +5,7 @@
  */
 import { env, validateRuntimeConfig } from '../src/config/env.js';
 import test from 'node:test';
-import { normalizeQueryResult } from '../src/repositories/database.js';
+import { normalizeQueryResult } from '../src/models/db.js';
 import assert from 'node:assert/strict';
 test('pg hỗ trợ migration nhiều câu SQL và chuẩn hóa đúng kết quả', () => {
   assert.deepEqual(

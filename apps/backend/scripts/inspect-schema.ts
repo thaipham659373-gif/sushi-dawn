@@ -3,7 +3,7 @@
  * Vai trò: Xem bảng và lịch sử migration của database hiện tại.
  * Luồng: Kết nối từng database → đọc information_schema và api_migrations → in danh sách bảng/checksum → đóng kết nối.
  */
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 const db = connectDatabases();
 try {
   for (const [name, c] of Object.entries(db)) {

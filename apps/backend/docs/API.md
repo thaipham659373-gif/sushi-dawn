@@ -1,4 +1,4 @@
-> **Ghi chú đọc file:** Tài liệu API legacy được sinh từ catalog và schema. Tra endpoint → xem quyền, đầu vào/đầu ra → mở service tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts.
+> **Ghi chú đọc file:** Tài liệu API legacy được sinh từ config/legacy-catalog.ts và schema. Tra endpoint → xem quyền, đầu vào/đầu ra → mở hàm Model tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts.
 
 # Tài liệu từng API Sushi Dawn
 
@@ -97,7 +97,7 @@ HTTP 400 sai dữ liệu; 401 thiếu/hỏng/hết phiên; 403 sai vai trò, sai
 
 **Kiểm tra tiến trình.** Trả trạng thái sống của API, không kiểm tra database và không lộ cấu hình.
 
-Quyền: `public`. Xử lý tại [src/app.ts](../src/app.ts), action `live`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `public`. Xử lý tại [src/controllers/legacy.controller.ts](../src/controllers/legacy.controller.ts), action `live`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -110,7 +110,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Kiểm tra ba database.** Gửi SELECT 1 riêng đến management, operations và finance; lỗi trả 503.
 
-Quyền: `internal`. Xử lý tại [src/app.ts](../src/app.ts), action `ready`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `internal`. Xử lý tại [src/controllers/legacy.controller.ts](../src/controllers/legacy.controller.ts), action `ready`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -123,7 +123,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đăng nhập.** Đối chiếu mật khẩu scrypt; nhân viên phải ở mạng được cấu hình. Token trả một lần, hash nằm trong account_sessions.
 
-Quyền: `public`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `login`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `login`.
+Quyền: `public`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.login` (action `login`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `login`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -165,7 +165,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tài khoản hiện tại.** Lấy danh tính từ Bearer token đã xác minh, không tin x-staff-id.
 
-Quyền: `account`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `me`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `account`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.me` (action `me`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -178,7 +178,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đăng xuất.** Thu hồi phiên hiện tại; token không dùng được cho lần gọi tiếp theo.
 
-Quyền: `account`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `logout`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `account`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.logout` (action `logout`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -201,7 +201,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách tài khoản.** Không trả password_hash hoặc token_hash; hỗ trợ limit/offset.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `accounts`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.list` (action `accounts`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -214,7 +214,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tạo tài khoản.** Tên đăng nhập chuẩn hóa, mật khẩu tối thiểu 12 ký tự, vai trò staff hoặc manager.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `createAccount`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `account`.
+Quyền: `manager`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.create` (action `createAccount`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `account`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -271,7 +271,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Khóa/mở tài khoản.** Thu hồi phiên cũ; ngăn tự khóa và ngăn khóa quản lý hoạt động cuối cùng.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `accountStatus`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `accountStatus`.
+Quyền: `manager`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.setActive` (action `accountStatus`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `accountStatus`.
 
 Tham số đường dẫn: `accountId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -304,7 +304,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đặt lại mật khẩu.** Hash bằng scrypt và thu hồi toàn bộ phiên cũ của tài khoản đích.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `password`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `password`.
+Quyền: `manager`. Xử lý tại [src/models/account.model.ts](../src/models/account.model.ts), hàm `AccountModel.resetPassword` (action `password`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `password`.
 
 Tham số đường dẫn: `accountId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -339,7 +339,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách nhóm món.** Bao gồm nhóm đã ngừng để quản lý, hỗ trợ phân trang.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `groups`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.listGroups` (action `groups`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -352,7 +352,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tạo nhóm món.** Lưu tên, thứ tự và trạng thái hoạt động; SQL ngăn trùng tên nhóm đang hoạt động.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `createGroup`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `group`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.createGroup` (action `createGroup`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `group`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -398,7 +398,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Cập nhật nhóm món.** Dùng active=false để ngừng nhóm, không xóa lịch sử đơn. PUT gửi toàn bộ trường trong schema.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `updateGroup`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `group`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.updateGroup` (action `updateGroup`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `group`.
 
 Tham số đường dẫn: `groupId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -444,7 +444,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách món quản trị.** Bao gồm món đã ngừng và phiên bản nội dung.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `dishes`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.listDishes` (action `dishes`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -457,7 +457,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thêm món.** Ảnh tùy chọn; portionSpec bắt buộc, đơn vị luôn là phần; xác minh nhóm tồn tại.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `createDish`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `dish`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.createDish` (action `createDish`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `dish`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -543,7 +543,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Sửa/ngừng món.** Tăng content_version; đơn cũ giữ snapshot. imageStorageKey=null để gỡ ảnh metadata; chưa tải ảnh món qua endpoint này.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `updateDish`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `dish`.
+Quyền: `manager`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.updateDish` (action `updateDish`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `dish`.
 
 Tham số đường dẫn: `dishId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -629,7 +629,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Bật/tắt còn món.** available=false vẫn hiện món trên menu nhưng cấm gọi; quyền riêng nhân viên.
 
-Quyền: `staff`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `availability`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `availability`.
+Quyền: `staff`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.setAvailability` (action `availability`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `availability`.
 
 Tham số đường dẫn: `dishId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -662,7 +662,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách chính sách.** Lấy các phiên bản giá; bản đã công bố không sửa trực tiếp qua API.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `policies`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/policy.model.ts](../src/models/policy.model.ts), hàm `PolicyModel.list` (action `policies`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -675,7 +675,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tạo chính sách giá.** Cần đủ 8 mức giá không trùng; giá trẻ em đúng tỷ lệ. Ưu đãi luôn đủ 4 người miễn một vé; lịch có startsAt/endsAt.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `createPolicy`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `policy`.
+Quyền: `manager`. Xử lý tại [src/models/policy.model.ts](../src/models/policy.model.ts), hàm `PolicyModel.create` (action `createPolicy`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `policy`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -814,7 +814,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Công bố chính sách.** Chỉ bản draft được công bố; lượt mở sau effectiveAt nhận snapshot mới.
 
-Quyền: `manager`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `publishPolicy`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/policy.model.ts](../src/models/policy.model.ts), hàm `PolicyModel.publish` (action `publishPolicy`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `policyId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -837,7 +837,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách bàn vận hành.** Trả thông tin bàn và lượt đang mở, không cấp quyền cho thiết bị.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `tables`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/table.model.ts](../src/models/table.model.ts), hàm `TableModel.listWithOpenVisit` (action `tables`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -850,7 +850,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tạo bàn.** Get the fixed signed QR URL via QL31. Table keys are HMAC-signed with TABLE_QR_SECRET.
 
-Quyền: `manager`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `createTable`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `table`.
+Quyền: `manager`. Xử lý tại [src/models/table.model.ts](../src/models/table.model.ts), hàm `TableModel.create` (action `createTable`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `table`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -892,7 +892,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Ngừng/mở danh mục bàn.** Không đổi trạng thái khi bàn còn lượt mở; không phải thao tác mở/đóng lượt phục vụ.
 
-Quyền: `manager`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `tableStatus`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `tableStatus`.
+Quyền: `manager`. Xử lý tại [src/models/table.model.ts](../src/models/table.model.ts), hàm `TableModel.setActive` (action `tableStatus`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `tableStatus`.
 
 Tham số đường dẫn: `tableId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -925,7 +925,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Mở lượt và tạo vé.** Khóa bàn, chọn chính sách đã công bố, chụp giá/ưu đãi, tạo một tickets cho mỗi người trong cùng transaction operations.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `openVisit`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `open`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.open` (action `openVisit`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `open`.
 
 Tham số đường dẫn: `tableId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -981,7 +981,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách lượt.** Phân trang theo thời điểm mở giảm dần.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `visits`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.list` (action `visits`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -994,7 +994,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Chi tiết lượt.** Hạn gọi và trạng thái mở/đóng độc lập với trạng thái bill.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `visit`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.find` (action `visit`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1007,7 +1007,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Vé trong lượt.** Theo dõi số vé, nhóm tuổi, tiền gốc, giờ đến/rời.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `tickets`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/ticket.model.ts](../src/models/ticket.model.ts), hàm `TicketModel.list` (action `tickets`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1020,7 +1020,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thêm khách.** Tạo vé theo gói hiện tại và snapshot giá, giữ hạn chung; không thêm sau chốt bill.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `addGuests`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `guests`.
+Quyền: `staff`. Xử lý tại [src/models/ticket.model.ts](../src/models/ticket.model.ts), hàm `TicketModel.addGuests` (action `addGuests`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `guests`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1062,7 +1062,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Ghi khách rời.** Giữ vé và tiền vé; chỉ đánh dấu departed_at, không giảm phí do rời sớm.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `depart`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `depart`.
+Quyền: `staff`. Xử lý tại [src/models/ticket.model.ts](../src/models/ticket.model.ts), hàm `TicketModel.depart` (action `depart`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `depart`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1101,7 +1101,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Sửa nhóm tuổi nhập nhầm.** Trước chốt bill; audit tuổi trước/sau và tính lại phí nâng/gia hạn bằng correction, giữ khoản phí gốc.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `correctTicket`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `correction`.
+Quyền: `staff`. Xử lý tại [src/models/ticket.model.ts](../src/models/ticket.model.ts), hàm `TicketModel.correctAge` (action `correctTicket`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `correction`.
 
 Tham số đường dẫn: `visitId` (UUID), `ticketId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1145,7 +1145,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Gia hạn 30/60 phút.** Tính phí người còn dùng; chưa hết cộng hạn cũ, đã hết tính từ hiện tại; không cho sau chốt bill.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `extend`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `time`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.extend` (action `extend`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `time`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1193,7 +1193,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Nâng 60 lên 90 phút.** Trước hết giờ và trước gia hạn; cộng đúng 30 phút theo xác nhận người dùng, giữ giờ mở và thu chênh theo vé còn dùng.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `upgrade`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.upgrade` (action `upgrade`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1216,7 +1216,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách máy được cấp.** Không trả token/hash; xem trạng thái để thu hồi từng máy.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `devices`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/device.model.ts](../src/models/device.model.ts), hàm `DeviceModel.list` (action `devices`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1229,7 +1229,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thu hồi máy.** Khóa lượt trước khi thu hồi để tuần tự với gửi món; bắt buộc lý do.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `revokeDevice`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
+Quyền: `staff`. Xử lý tại [src/models/device.model.ts](../src/models/device.model.ts), hàm `DeviceModel.revoke` (action `revokeDevice`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
 
 Tham số đường dẫn: `deviceId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1264,7 +1264,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Khách xem lượt.** Thiết bị chỉ xem lượt được cấp; hết thời hạn vẫn xem được đến khi đóng/thu hồi.
 
-Quyền: `device`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `visit`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `device`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.find` (action `visit`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1277,7 +1277,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thực đơn khách.** Chỉ món và nhóm hoạt động; món hết vẫn hiện available=false; trả content_version để gửi món.
 
-Quyền: `device`. Xử lý tại [src/services/management.ts](../src/services/management.ts), action `menu`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `device`. Xử lý tại [src/models/menu.model.ts](../src/models/menu.model.ts), hàm `MenuModel.menuOfVisit` (action `menu`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -1290,7 +1290,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Lịch sử đơn chung của bàn.** Máy hợp lệ cùng lượt xem chung; trả số yêu cầu, duyệt, loại sau duyệt và lượng giao hiệu lực.
 
-Quyền: `device`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `orders`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `device`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.listByVisit` (action `orders`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1303,7 +1303,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đơn của lượt cho nhân viên.** Lấy trạng thái và tiến độ từng dòng để duyệt/giao; phân trang đơn.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `orders`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.listByVisit` (action `orders`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1316,7 +1316,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Gửi đơn.** Khóa lượt, kiểm tra hạn và bill, món/nhóm còn hoạt động, available và phiên bản nội dung. Tạo snapshot và chống gửi lặp trong cùng operations transaction.
 
-Quyền: `device`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `createOrder`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `order`.
+Quyền: `device`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.create` (action `createOrder`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `order`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1390,7 +1390,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Hủy đơn chưa duyệt.** Chỉ máy tạo được hủy pending; muốn đổi món thì gửi đơn mới nếu còn quyền gọi.
 
-Quyền: `device`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `cancelOrder`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
+Quyền: `device`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.cancelByGuest` (action `cancelOrder`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
 
 Tham số đường dẫn: `orderId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1425,7 +1425,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Duyệt hoặc từ chối đơn.** Quyết định đủ từng dòng một lần; phần loại bắt buộc lý do; có món duyệt thì tạo phiếu bếp cùng transaction.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `approve`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `approve`.
+Quyền: `staff`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.approve` (action `approve`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `approve`.
 
 Tham số đường dẫn: `orderId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1487,7 +1487,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Ghi một lần giao.** Không vượt phần được duyệt trừ phần loại sau duyệt; đủ thì hoàn tất đơn.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `serve`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `quantity`.
+Quyền: `staff`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.serve` (action `serve`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `quantity`.
 
 Tham số đường dẫn: `itemId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1522,7 +1522,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Loại phần chưa giao.** Giữ lịch sử/lý do; nhân viên phải trao đổi trực tiếp với bếp. Không tự in phiếu điều chỉnh.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `exclude`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `exclude`.
+Quyền: `staff`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.exclude` (action `exclude`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `exclude`.
 
 Tham số đường dẫn: `itemId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1564,7 +1564,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Sửa số phần giao nhầm.** Lưu trước/sau, lý do, người và giờ; tính từ correction mới nhất; không sửa sau chốt bill.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `correctServing`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `servingCorrection`.
+Quyền: `staff`. Xử lý tại [src/models/order.model.ts](../src/models/order.model.ts), hàm `OrderModel.correctServing` (action `correctServing`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `servingCorrection`.
 
 Tham số đường dẫn: `deliveryId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1606,7 +1606,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Yêu cầu thanh toán.** Chỉ tạo thông báo, không tự khóa gọi hoặc chốt bill.
 
-Quyền: `device`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `requestPayment`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `device`. Xử lý tại [src/models/request.model.ts](../src/models/request.model.ts), hàm `RequestModel.requestPayment` (action `requestPayment`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1629,7 +1629,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Xem yêu cầu thanh toán.** Lấy các yêu cầu theo lượt, mới nhất trước.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `paymentRequests`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/request.model.ts](../src/models/request.model.ts), hàm `RequestModel.paymentRequestsOfVisit` (action `paymentRequests`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1642,7 +1642,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Xem lịch sử lượt.** Trả các correction số khách và lần nâng/gia hạn, có phân trang.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `history`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.history` (action `history`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1655,7 +1655,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Khách xem bill.** Không trả ngân hàng, QR hoặc ảnh chứng từ; draft là dự tính tính từ vé/phí.
 
-Quyền: `device`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `bill`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `device`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.billOfVisit` (action `bill`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1668,7 +1668,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Nhân viên xem bill.** Xem tổng, dòng giá, khoản thu và số còn cần thu; chưa chốt trả dự tính.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `bill`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.billOfVisit` (action `bill`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID). Không có request body.
 
@@ -1681,7 +1681,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tài khoản nhận tiền.** Dữ liệu thật do người dùng cấu hình, không seed số tài khoản giả.
 
-Quyền: `manager`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `banks`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/bank-account.model.ts](../src/models/bank-account.model.ts), hàm `BankAccountModel.list` (action `banks`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -1694,7 +1694,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thêm tài khoản nhận.** Lưu ngân hàng, số tài khoản, chủ tài khoản trong finance.
 
-Quyền: `manager`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `createBank`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `bank`.
+Quyền: `manager`. Xử lý tại [src/models/bank-account.model.ts](../src/models/bank-account.model.ts), hàm `BankAccountModel.create` (action `createBank`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `bank`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1742,7 +1742,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Chốt bill.** Khóa lượt, hết đơn chờ/giao; tính vé, nâng/gia hạn và miễn một vé rẻ nhất; giữ snapshot tài khoản cho chuyển khoản.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `checkout`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `checkout`.
+Quyền: `staff`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.checkout` (action `checkout`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `checkout`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1784,7 +1784,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Hủy chốt chưa thu.** Chỉ khi chưa có khoản thu nào; giữ revision/items lịch sử; được gọi lại chỉ khi còn hạn.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `cancelCheckout`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
+Quyền: `staff`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.cancelCheckout` (action `cancelCheckout`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
 
 Tham số đường dẫn: `invoiceId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1819,7 +1819,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Xác nhận tiền đã nhận.** Tiền mặt thu đủ, tính tiền thừa; chuyển khoản cho thu bù cùng phương thức, bắt buộc verified, mã giao dịch và ảnh. Không tự kiểm tra ngân hàng.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `recordPayment`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `payment`.
+Quyền: `staff`. Xử lý tại [src/models/payment.model.ts](../src/models/payment.model.ts), hàm `PaymentModel.record` (action `recordPayment`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `payment`.
 
 Tham số đường dẫn: `invoiceId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1891,7 +1891,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Ghi nhận tiền thực hoàn.** Hoàn cùng phương thức, không vượt lượng có thể hoàn; sale_reduction giảm doanh thu, excess_change chỉ dòng tiền; giữ trạng thái bill paid.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `refund`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `refund`.
+Quyền: `staff`. Xử lý tại [src/models/payment.model.ts](../src/models/payment.model.ts), hàm `PaymentModel.refund` (action `refund`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `refund`.
 
 Tham số đường dẫn: `paymentId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -1973,7 +1973,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Sửa số tiền đã ghi nhận nhầm.** Không chuyển tiền; giữ payment gốc, ghi trước/sau. Phiên bản này chỉ sửa số thực nhận và tiền thừa, giữ nguyên số áp dụng bill; muốn giảm giá bán phải ghi refund sale_reduction.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `correctPayment`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `paymentCorrection`.
+Quyền: `staff`. Xử lý tại [src/models/payment.model.ts](../src/models/payment.model.ts), hàm `PaymentModel.correct` (action `correctPayment`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `paymentCorrection`.
 
 Tham số đường dẫn: `paymentId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2014,7 +2014,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Vô hiệu vé nhập dư.** Chỉ sửa vé cho người thực tế chưa dùng buffet trước chốt; bắt buộc lý do, không dùng cho khách đã ăn rồi rời sớm. Giữ audit và không cho vô hiệu vé cuối.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `invalidateTicket`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
+Quyền: `staff`. Xử lý tại [src/models/ticket.model.ts](../src/models/ticket.model.ts), hàm `TicketModel.invalidate` (action `invalidateTicket`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reason`.
 
 Tham số đường dẫn: `visitId` (UUID), `ticketId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2049,7 +2049,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tiếp nhận yêu cầu thanh toán.** Đánh dấu handled cùng người và giờ; không tự chốt bill hoặc thu tiền.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `handlePaymentRequest`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/request.model.ts](../src/models/request.model.ts), hàm `RequestModel.handlePaymentRequestOfVisit` (action `handlePaymentRequest`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `visitId` (UUID), `requestId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2072,7 +2072,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đặt in tạm tính.** Chỉ bill checkout; snapshot số còn cần thu và dữ liệu ngân hàng nếu chuyển khoản; ghi finance outbox, không tạo payment.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `provisional`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `print`.
+Quyền: `staff`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.printProvisional` (action `provisional`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `print`.
 
 Tham số đường dẫn: `invoiceId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2106,7 +2106,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đặt in bill đã thanh toán.** Chỉ bill paid; ghi outbox với chi tiết tiền, không đưa danh sách món buffet vào bill.
 
-Quyền: `staff`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `paidBill`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `print`.
+Quyền: `staff`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.printPaidBill` (action `paidBill`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `print`.
 
 Tham số đường dẫn: `invoiceId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2140,7 +2140,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đóng lượt.** Yêu cầu guestsLeft=true, không còn đơn chờ/giao, bill paid; thu hồi máy và ghi khách đã rời trong transaction operations.
 
-Quyền: `staff`. Xử lý tại [src/services/operations.ts](../src/services/operations.ts), action `closeVisit`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `close`.
+Quyền: `staff`. Xử lý tại [src/models/visit.model.ts](../src/models/visit.model.ts), hàm `VisitModel.close` (action `closeVisit`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `close`.
 
 Tham số đường dẫn: `visitId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2174,7 +2174,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách bill để đối chiếu.** Quản lý có quyền đọc, không kế thừa quyền thu/hoàn.
 
-Quyền: `manager`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `invoices`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.list` (action `invoices`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -2187,7 +2187,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách chứng từ.** Nhân viên/quản lý được xem metadata, không trả khóa storage; khách không có quyền.
 
-Quyền: `internal`. Xử lý tại [src/services/finance.ts](../src/services/finance.ts), action `attachments`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `internal`. Xử lý tại [src/models/invoice.model.ts](../src/models/invoice.model.ts), hàm `InvoiceModel.attachments` (action `attachments`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `invoiceId` (UUID). Không có request body.
 
@@ -2200,7 +2200,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Đọc ảnh chứng từ.** Xác thực trước khi đọc tệp riêng; Content-Type khớp metadata và Cache-Control no-store.
 
-Quyền: `internal`. Xử lý tại [src/app.ts](../src/app.ts), action `attachment`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `internal`. Xử lý tại [src/controllers/legacy.controller.ts](../src/controllers/legacy.controller.ts), action `attachment`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `attachmentId` (UUID). Không có request body.
 
@@ -2213,7 +2213,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Danh sách máy in.** Ban đầu cấu hình máy giả lập; không giả định model hoặc IP máy thật.
 
-Quyền: `staff`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `printers`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.listPrinters` (action `printers`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -2226,7 +2226,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Tạo máy in giả lập.** connection_mode=simulation; chưa triển khai cấu hình giao thức máy LAN thật.
 
-Quyền: `manager`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `createPrinter`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `printer`.
+Quyền: `manager`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.createPrinter` (action `createPrinter`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `printer`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2268,7 +2268,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Cấp credential agent.** Token agent khác token người dùng, không cấp thông tin kết nối database.
 
-Quyền: `manager`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `createAgent`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `agent`.
+Quyền: `manager`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.createAgent` (action `createAgent`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `agent`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2303,7 +2303,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thu hồi agent.** active=false và revoked_at; agent không xác thực được ở yêu cầu tiếp theo.
 
-Quyền: `manager`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `revokeAgent`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.revokeAgent` (action `revokeAgent`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `agentId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2326,7 +2326,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Theo dõi phiếu in.** Xem queued/claimed/sending/printed/failed/unknown; không suy trạng thái món/tiền từ kết quả in.
 
-Quyền: `staff`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `jobs`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.listJobs` (action `jobs`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -2339,7 +2339,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Chuyển outbox sang hàng đợi.** Chuyển snapshot finance sang operations với ID cố định; gửi lại không tạo trùng. Có worker nền tự gọi cùng logic.
 
-Quyền: `staff`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `dispatch`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `staff`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.dispatch` (action `dispatch`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2362,7 +2362,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Yêu cầu in lại.** Chỉ phiếu đã kết thúc, bắt buộc lý do; tạo job mới liên kết gốc, không thay giao dịch.
 
-Quyền: `staff`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `reprint`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reprint`.
+Quyền: `staff`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.reprint` (action `reprint`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `reprint`.
 
 Tham số đường dẫn: `jobId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2397,7 +2397,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Agent nhận việc.** SKIP LOCKED, lease 2 phút, tạo attempt; lease hết thành unknown, không tự in lại.
 
-Quyền: `agent`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `claim`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `agent`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.claim` (action `claim`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2420,7 +2420,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Agent báo sắp gửi.** Bắt buộc đúng agent sở hữu lease; gọi trước khi gửi byte đến máy in.
 
-Quyền: `agent`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `sending`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `agent`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.markSending` (action `sending`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Tham số đường dẫn: `jobId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2443,7 +2443,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Agent báo kết quả.** printed phải đi qua sending; failed_safe chỉ khi bytesSent=0; unknown cần người kiểm tra.
 
-Quyền: `agent`. Xử lý tại [src/services/printing.ts](../src/services/printing.ts), action `printResult`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `printResult`.
+Quyền: `agent`. Xử lý tại [src/models/print.model.ts](../src/models/print.model.ts), hàm `PrintModel.recordResult` (action `printResult`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `printResult`.
 
 Tham số đường dẫn: `jobId` (UUID). Request body phải là JSON; với schema empty gửi `{}`.
 
@@ -2492,7 +2492,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Doanh thu và dòng tiền.** from/to là ngày kinh doanh, khoảng [from 09:00,to 09:00) giờ Việt Nam; doanh thu từ bill paid trừ sale_reduction.
 
-Quyền: `manager`. Xử lý tại [src/services/reports.ts](../src/services/reports.ts), action `revenue`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/report.model.ts](../src/models/report.model.ts), hàm `ReportModel.revenue` (action `revenue`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -2505,7 +2505,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Khách và thời gian bàn.** Đếm vé hợp lệ, thời gian mở→đóng thực tế; lượt chưa đóng có table_seconds=null.
 
-Quyền: `manager`. Xử lý tại [src/services/reports.ts](../src/services/reports.ts), action `visitReport`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/report.model.ts](../src/models/report.model.ts), hàm `ReportModel.visits` (action `visitReport`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 
@@ -2518,7 +2518,7 @@ Lỗi và retry: thao tác bị từ chối không được coi là đã thực 
 
 **Thời gian chờ phần thực giao.** Chỉ dòng có giao hiệu lực trong đơn completed; từ nhận đơn đến lần giao hiệu lực cuối; phần bị loại không giả làm đã giao.
 
-Quyền: `manager`. Xử lý tại [src/services/reports.ts](../src/services/reports.ts), action `waitReport`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
+Quyền: `manager`. Xử lý tại [src/models/report.model.ts](../src/models/report.model.ts), hàm `ReportModel.dishWaits` (action `waitReport`); đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema `empty`.
 
 Không có tham số đường dẫn. Không có request body.
 

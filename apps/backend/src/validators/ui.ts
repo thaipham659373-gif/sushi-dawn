@@ -1,9 +1,9 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/validators/ui.ts
- * Vai trò: Schema và quy tắc kiểm tra dùng chung cho API UI.
- * Luồng: Khai báo UUID/tiền/chuỗi/query và object → controller/service parse dữ liệu → trả dữ liệu hợp lệ hoặc lỗi Zod.
- * Điểm đọc: uid, text, amount, count, obj (và các hàm bên dưới).
- */
+// =============================================================================
+// KIỂM TRA DỮ LIỆU · Quy tắc dùng chung cho API giao diện (ui-v1)
+// -----------------------------------------------------------------------------
+// UUID, số tiền, chuỗi, tham số trang... Model và middleware dùng các schema này để parse
+// dữ liệu; sai thì trả lỗi 400 có danh sách trường sai.
+// =============================================================================
 import { z } from 'zod';
 export const uid = z.string().uuid(),
   text = z.string().trim().min(1).max(1000),

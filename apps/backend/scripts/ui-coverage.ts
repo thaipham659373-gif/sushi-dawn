@@ -4,28 +4,24 @@
  * Luồng: Đọc hai catalog → đối chiếu method/path và ánh xạ handler → ghi JSON, OpenAPI và Markdown.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { endpoints } from '../src/routes/catalog.js';
+import { endpoints } from '../src/config/legacy-catalog.js';
 import source from '../src/config/ui-catalog.json' with { type: 'json' };
 import { uiOpenapi } from '../src/utils/ui-openapi.js';
 const normalized = (p: string) => p.replace('/api/v1', '').replace(/\{[^}]+\}|:[^/]+/g, ':id');
-function handler(id: string) {
-  if (['KH14', 'KH15', 'NV47', 'NV48'].includes(id)) return 'services/visit-chat.ts';
-  if (id.startsWith('XT') || ['KH01', 'NV40', 'QL10', 'QL18', 'QL19', 'HT01', 'HT02'].includes(id))
-    return 'routes/ui-v1.ts';
-  if (id.startsWith('HT')) return 'services/ui-common.ts';
-  if (id.startsWith('IN') || /^NV4[1-4]$/.test(id)) return 'services/ui-printing.ts';
-  if (['NV45', 'NV46'].includes(id)) return 'services/ui-paper.ts';
-  if (['KH08', 'NV31', 'NV32', 'NV33', 'NV34', 'NV35', 'NV36', 'NV37', 'NV38', 'NV39'].includes(id))
-    return 'services/ui-finance.ts';
-  if (
-    id === 'CC01' ||
-    id === 'KH03' ||
-    ['NV22', 'NV23'].includes(id) ||
-    (id.startsWith('QL') && !['QL09', 'QL31', 'QL32'].includes(id))
-  )
-    return 'services/ui-management.ts';
-  return 'services/ui-operations.ts';
-}
+// Tệp xử lý của từng mã API: đọc bảng HANDLERS (mã → Controller) trong src/routes/ui.routes.ts.
+const routesText = await readFile(new URL('../src/routes/ui.routes.ts', import.meta.url), 'utf8');
+const controllerFile = new Map(
+  [...routesText.matchAll(/import \* as (\w+) from '\.\.\/(controllers\/[\w/.-]+)\.js'/g)].map(
+    (m) => [m[1], m[2] + '.ts'],
+  ),
+);
+const handlerOf = new Map(
+  [...routesText.matchAll(/^\s+([A-Z]{2}\d{2}): (\w+)\.\w+/gm)].map((m) => [
+    m[1],
+    controllerFile.get(m[2]),
+  ]),
+);
+const handler = (id: string) => handlerOf.get(id) ?? 'routes/ui.routes.ts';
 const rows = source.endpoints.map((e) => ({
   ...e,
   legacyRouteAlreadyExisted: endpoints.some(

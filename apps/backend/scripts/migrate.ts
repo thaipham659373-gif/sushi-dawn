@@ -7,7 +7,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 const db = connectDatabases();
 try {
   for (const [name, database] of Object.entries(db)) {

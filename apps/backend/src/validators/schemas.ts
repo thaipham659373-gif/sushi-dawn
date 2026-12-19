@@ -1,9 +1,9 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/validators/schemas.ts
- * Vai trò: Schema Zod cho đầu vào API legacy.
- * Luồng: Khai báo kiểu và giới hạn → controller chọn schema theo endpoint → parse chuẩn hóa hoặc ném lỗi trước khi gọi nghiệp vụ.
- * Điểm đọc: schemas, SchemaName, uuid, listQuery.
- */
+// =============================================================================
+// KIỂM TRA DỮ LIỆU · Schema Zod cho dữ liệu gửi lên API cũ
+// -----------------------------------------------------------------------------
+// Khai báo kiểu và giới hạn từng trường -> middlewares/legacy-request.ts chọn schema theo endpoint
+// -> parse: dữ liệu hợp lệ được chuẩn hóa, sai thì ném lỗi 400 trước khi tới Controller.
+// =============================================================================
 import { z } from 'zod';
 const text = z.string().trim().min(1).max(500),
   id = z.string().uuid();

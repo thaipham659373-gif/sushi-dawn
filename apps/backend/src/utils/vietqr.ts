@@ -1,10 +1,10 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/utils/vietqr.ts
- * Vai trò: Tạo URL ảnh VietQR theo tài khoản và số tiền còn thiếu.
- * Luồng: Kiểm tra BIN/tài khoản/số tiền → tạo URL kèm nội dung chuyển khoản → trả URL hoặc null.
- * Lưu ý: Tạo QR không đồng nghĩa đã xác minh tiền vào tài khoản ngân hàng.
- * Điểm đọc: vietQr.
- */
+// =============================================================================
+// TIỆN ÍCH · Tạo link ảnh VietQR theo tài khoản nhận tiền và số tiền còn thiếu
+// -----------------------------------------------------------------------------
+// Luồng: kiểm tra mã BIN / số tài khoản / số tiền -> tạo link kèm nội dung chuyển khoản
+// -> trả link hoặc null.
+// Lưu ý: tạo QR không có nghĩa là tiền đã vào tài khoản; nhân viên vẫn phải xác nhận.
+// =============================================================================
 export function vietQr(
   bank:
     | { bankBin?: string; bankName: string; accountNumber: string; accountHolder: string }

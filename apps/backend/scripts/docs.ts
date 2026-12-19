@@ -3,11 +3,31 @@
  * Vai trò: Sinh tài liệu API legacy từ mã khai báo.
  * Luồng: Đọc catalog/schema → tạo mô tả trường và endpoint → ghi API.md và OpenAPI vào docs.
  */
-import { writeFile, mkdir } from 'node:fs/promises';
-import { endpoints } from '../src/routes/catalog.js';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { endpoints } from '../src/config/legacy-catalog.js';
 import { schemas } from '../src/validators/schemas.js';
 import { jsonSchema, openapi } from '../src/utils/openapi.js';
 const folder = new URL('../docs/', import.meta.url);
+// Hàm Model xử lý từng action: đọc bảng trong src/models/shared/run.ts (service → { action: XModel.hàm }).
+const runText = await readFile(new URL('../src/models/shared/run.ts', import.meta.url), 'utf8');
+const modelFile = new Map(
+  [...runText.matchAll(/import \* as (\w+) from '\.\.\/([\w-]+\.model)\.js'/g)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
+const actionModel = new Map<string, { fn: string; file: string }>();
+let section = '';
+for (const line of runText.split('\n')) {
+  const head = line.match(/^\s+(operations|finance|management|printing|reports): \{/);
+  if (head) section = head[1];
+  const entry = line.match(/^\s+(\w+): (\w+Model)\.(\w+),/);
+  if (section && entry && modelFile.has(entry[2]))
+    actionModel.set(`${section}.${entry[1]}`, {
+      fn: `${entry[2]}.${entry[3]}`,
+      file: `src/models/${modelFile.get(entry[2])}.ts`,
+    });
+}
 await mkdir(folder, { recursive: true });
 const descriptions: Record<string, string> = {
   username: 'Tên đăng nhập, chuẩn hóa chữ thường.',
@@ -79,7 +99,7 @@ function fields(s: any, prefix = ''): string[] {
   if (s.type === 'array') return fields(s.items, prefix + '[]');
   return [];
 }
-const header = `# Tài liệu từng API Sushi Dawn\n\nDatabase vật lý đã chuyển sang tiếng Việt không dấu; JSON API và tên miền nghiệp vụ trong mô tả giữ tương thích. Xem [DATABASE-VI.md](DATABASE-VI.md) và [DATABASE-NAMES.md](DATABASE-NAMES.md).\n\nĐược sinh từ catalog đang dùng để đăng ký route. Tiền bigint truyền dạng chuỗi, thời gian ISO 8601. Tiền tố chung là \`/api/v1\`. Bearer token có ba loại: account, device, agent; không dùng thay thế nhau. manager và staff tách quyền. Không truyền UUID tài khoản để giả làm người đăng nhập.\n\nGET hỗ trợ limit (mặc định 50, tối đa 200), offset (mặc định 0); endpoint đơn tài nguyên có thể bỏ qua phân trang. Tất cả response JSON dùng {data,requestId}, lỗi dùng {error:{code,message,details?},requestId}; ảnh chứng từ trả binary. Chỉ gửi các trường schema cho phép, trường lạ bị từ chối.\n\nThao tác ghi yêu cầu Idempotency-Key UUID mới cho mỗi hành động; retry cùng hành động dùng lại key và nội dung. Ngoại lệ login/logout/dispatch không yêu cầu key. Receipt được mã hóa AES-256-GCM để không lưu token/mật khẩu/chứng từ thô trong biên nhận. Chưa có tác vụ tự xóa receipt: không đổi khóa mã hóa tùy tiện khi còn cần retry dữ liệu cũ.\n\nHTTP 400 sai dữ liệu; 401 thiếu/hỏng/hết phiên; 403 sai vai trò, sai lượt hoặc sai mạng; 404 không có tài nguyên; 409 sai trạng thái hoặc key bị dùng khác nội dung; 429 quá giới hạn; 503 readiness lỗi database. POST tạo account/group/dish/policy/table/visit/order/bank/printer/agent trả 201; các thao tác khác trả 200.\n\n`;
+const header = `> **Ghi chú đọc file:** Tài liệu API legacy được sinh từ config/legacy-catalog.ts và schema. Tra endpoint → xem quyền, đầu vào/đầu ra → mở hàm Model tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts.\n\n# Tài liệu từng API Sushi Dawn\n\nDatabase vật lý đã chuyển sang tiếng Việt không dấu; JSON API và tên miền nghiệp vụ trong mô tả giữ tương thích. Xem [DATABASE-VI.md](DATABASE-VI.md) và [DATABASE-NAMES.md](DATABASE-NAMES.md).\n\nĐược sinh từ catalog đang dùng để đăng ký route. Tiền bigint truyền dạng chuỗi, thời gian ISO 8601. Tiền tố chung là \`/api/v1\`. Bearer token có ba loại: account, device, agent; không dùng thay thế nhau. manager và staff tách quyền. Không truyền UUID tài khoản để giả làm người đăng nhập.\n\nGET hỗ trợ limit (mặc định 50, tối đa 200), offset (mặc định 0); endpoint đơn tài nguyên có thể bỏ qua phân trang. Tất cả response JSON dùng {data,requestId}, lỗi dùng {error:{code,message,details?},requestId}; ảnh chứng từ trả binary. Chỉ gửi các trường schema cho phép, trường lạ bị từ chối.\n\nThao tác ghi yêu cầu Idempotency-Key UUID mới cho mỗi hành động; retry cùng hành động dùng lại key và nội dung. Ngoại lệ login/logout/dispatch không yêu cầu key. Receipt được mã hóa AES-256-GCM để không lưu token/mật khẩu/chứng từ thô trong biên nhận. Chưa có tác vụ tự xóa receipt: không đổi khóa mã hóa tùy tiện khi còn cần retry dữ liệu cũ.\n\nHTTP 400 sai dữ liệu; 401 thiếu/hỏng/hết phiên; 403 sai vai trò, sai lượt hoặc sai mạng; 404 không có tài nguyên; 409 sai trạng thái hoặc key bị dùng khác nội dung; 429 quá giới hạn; 503 readiness lỗi database. POST tạo account/group/dish/policy/table/visit/order/bank/printer/agent trả 201; các thao tác khác trả 200.\n\n`;
 let md =
   header +
   '## Danh mục\n\n| Method | Đường dẫn | Quyền | Mục đích |\n|---|---|---|---|\n' +
@@ -89,9 +109,13 @@ let md =
   '\n';
 for (const e of endpoints) {
   const schema = jsonSchema(schemas[e.schema]);
-  const file = e.service === 'system' ? 'src/controllers/legacy.controller.ts' : `src/services/${e.service}.ts`;
+  const model = actionModel.get(`${e.service}.${e.action}`);
+  const file = e.service === 'system' ? 'src/controllers/legacy.controller.ts' : (model?.file ?? 'src/models/shared/run.ts');
+  const where = model
+    ? `, hàm \`${model.fn}\` (action \`${e.action}\`)`
+    : `, action \`${e.action}\``;
   const params = [...e.path.matchAll(/:([A-Za-z]+)/g)].map((m) => m[1]);
-  md += `\n## ${e.method.toUpperCase()} /api/v1${e.path}\n\n**${e.summary}.** ${e.detail}\n\nQuyền: \`${e.permission}\`. Xử lý tại [${file}](../${file}), action \`${e.action}\`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema \`${e.schema}\`.\n\n${params.length ? 'Tham số đường dẫn: ' + params.map((p) => '`' + p + '` (UUID)').join(', ') + '.' : 'Không có tham số đường dẫn.'} ${e.method === 'get' ? 'Không có request body.' : 'Request body phải là JSON; với schema empty gửi `{}`.'}\n\n`;
+  md += `\n## ${e.method.toUpperCase()} /api/v1${e.path}\n\n**${e.summary}.** ${e.detail}\n\nQuyền: \`${e.permission}\`. Xử lý tại [${file}](../${file})${where}; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema \`${e.schema}\`.\n\n${params.length ? 'Tham số đường dẫn: ' + params.map((p) => '`' + p + '` (UUID)').join(', ') + '.' : 'Không có tham số đường dẫn.'} ${e.method === 'get' ? 'Không có request body.' : 'Request body phải là JSON; với schema empty gửi `{}`.'}\n\n`;
   const rows = fields(schema);
   if (e.method !== 'get' && rows.length)
     md +=

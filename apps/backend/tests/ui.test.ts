@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { createApp } from '../src/app.js';
-import { tableKey } from '../src/services/customer.js';
+import { tableKey } from '../src/models/table.model.js';
 import { testDatabases, mockTurnstile, testHttp } from './helpers.js';
 import { hashPassword } from '../src/utils/security.js';
 import { token, digest } from '../src/utils/security.js';
-import { dispatchMenuOutbox } from '../src/services/menu-outbox.js';
+import { dispatchMenuOutbox } from '../src/models/menu.model.js';
 import { env } from '../src/config/env.js';
 import catalog from '../src/config/ui-catalog.json' with { type: 'json' };
 test('Hợp đồng 114 API cho ba giao diện: cookie/CSRF, hỗ trợ, ảnh, thanh toán và in', async (t) => {

@@ -12,9 +12,9 @@ import type { Express } from 'express';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readdir, readFile } from 'node:fs/promises';
-import type { Databases, Database, Connection } from '../src/repositories/database.js';
-import { connectDatabases } from '../src/repositories/database.js';
-import { normalizeRows } from '../src/repositories/row-names.js';
+import type { Databases, Database, Connection } from '../src/models/db.js';
+import { connectDatabases } from '../src/models/db.js';
+import { normalizeRows } from '../src/models/row-names.js';
 // Set TEST_DATABASE_MODE=postgres and three URLs for actual multi-connection tests.
 export async function testDatabases(): Promise<Databases> {
   if (process.env.TEST_DATABASE_MODE === 'postgres') return connectDatabases();

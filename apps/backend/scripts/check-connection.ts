@@ -3,7 +3,7 @@
  * Vai trò: Kiểm tra kết nối ba database, không tạo dữ liệu mẫu.
  * Luồng: Mở kết nối → đọc tên database/tài khoản và sự tồn tại bảng → in kết quả đã che thông tin nhạy cảm → đóng kết nối.
  */
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 const db = connectDatabases();
 let failed = false;
 try {

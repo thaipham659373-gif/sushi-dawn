@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import { env } from '../src/config/env.js';
-import type { Databases } from '../src/repositories/database.js';
+import type { Databases } from '../src/models/db.js';
 import { testHttp } from './helpers.js';
 
 async function withApp(

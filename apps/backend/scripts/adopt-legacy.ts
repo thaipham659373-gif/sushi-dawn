@@ -6,7 +6,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { connectDatabases } from '../src/repositories/database.js';
+import { connectDatabases } from '../src/models/db.js';
 // For databases installed manually from the ORIGINAL English SQL, without a ledger.
 // This records only migration 001; later migrations are still applied by db:migrate.
 const db = connectDatabases();

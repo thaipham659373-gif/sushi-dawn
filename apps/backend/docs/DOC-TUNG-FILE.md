@@ -1,22 +1,22 @@
 # Đọc từng file backend
 
-Ghi chú ngắn đã được đặt ở đầu từng file TypeScript/JavaScript và Dockerfile. Tài liệu này giải thích cả JSON, SQL và tài liệu. Đường dẫn trong các bảng tính từ `apps/backend`.
+Mỗi tệp TypeScript trong `src/` có ghi chú ở đầu tệp (dạng `LỚP · vai trò`); bảng dưới đây được tổng hợp từ các ghi chú đó. Script, test, Dockerfile có ghi chú `GHI CHÚ ĐỌC MÃ` riêng. Đường dẫn tính từ `apps/backend`. Kiến trúc chung: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Thứ tự nên đọc
 
 1. `src/server.ts` → `src/app.ts` → `src/middlewares/http.ts`: hệ thống khởi động thế nào.
-2. `src/routes/index.ts` → `src/routes/ui-v1.ts` → `src/controllers/ui.controller.ts`: một request đi đâu.
-3. `src/models/context.ts` → `src/services/ui-operations.ts` → `src/services/operations.ts`: dữ liệu và nghiệp vụ đặt món.
-4. `src/services/context.ts` → `src/repositories/operations.repository.ts` → `src/repositories/database.ts`: khóa, chống ghi trùng và truy vấn.
-5. `src/views/json.ts` → `src/middlewares/error.ts`: kết quả và lỗi trả về giao diện.
-6. `tests/ui.test.ts`: xem các ví dụ gọi API theo luồng thực tế.
+2. `src/routes/index.ts` → `src/routes/ui.routes.ts` (bảng `HANDLERS`) → `src/middlewares/ui-request.ts`: một yêu cầu được kiểm tra và chuyển tới controller nào.
+3. `src/controllers/ui.controller.ts` → `src/controllers/staff/bill.controller.ts`: controller nhận ngữ cảnh, gọi Model, chọn View.
+4. `src/models/shared/context.ts` → `src/models/invoice.model.ts` → `src/models/db.ts`: dữ liệu, nghiệp vụ, khóa, chống ghi trùng và truy vấn.
+5. `src/views/json.view.ts` → `src/middlewares/error.ts` → `src/views/error.view.ts`: kết quả và lỗi trả về giao diện.
+6. `tests/ui.test.ts`: ví dụ gọi API theo luồng thực tế; `tests/architecture.test.ts`: luật MVC được kiểm tra tự động.
 
 ## Từ ngữ dùng trong ghi chú
 
 | Từ | Ý nghĩa |
 | --- | --- |
 | actor | Tài khoản, thiết bị khách hoặc agent đang thực hiện thao tác |
-| context / x | Gói dữ liệu truyền vào service: database, actor, body, params, query và key |
+| context / x | Gói dữ liệu middleware chuẩn bị rồi truyền vào Controller và Model: database, actor, body, params, query và key |
 | transaction | Nhóm lệnh dùng chung kết nối, commit khi thành công hoặc rollback khi lỗi |
 | receipt / idempotency | Lưu kết quả theo mã yêu cầu để retry không ghi trùng |
 | ETag / revision | Phiên bản dữ liệu dùng để ngăn ghi đè bản đã thay đổi |
@@ -29,9 +29,10 @@ Ghi chú ngắn đã được đặt ở đầu từng file TypeScript/JavaScrip
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/server.ts](../src/server.ts) | Điểm khởi động backend. | Kiểm tra môi trường → mở ba database → tạo Express và nghe HTTP → chạy outbox mỗi 3 giây → đóng kết nối khi dừng. |
-| [src/app.ts](../src/app.ts) | Lắp ghép ứng dụng Express để server và bộ test dùng chung. | Nhận các kết nối database → cài middleware HTTP → gắn /api/v1 → xử lý 404 và lỗi → trả ứng dụng. |
-| [src/config/env.ts](../src/config/env.ts) | Đọc và kiểm tra cấu hình chạy từ biến môi trường. | Nạp cấu hình → chuyển giá trị sang kiểu cần dùng → xuất env → validateRuntimeConfig kiểm tra điều kiện khi khởi động. Không ghi mật khẩu thật vào file này; cấu hình bí mật nằm ngoài mã nguồn. |
+| [src/server.ts](../src/server.ts) | Điểm chạy backend | Luồng: kiểm tra cấu hình -> mở 3 CSDL -> tạo ứng dụng Express (app.ts) và nghe HTTP |
+| [src/app.ts](../src/app.ts) | Dựng ứng dụng Express theo mô hình MVC | middlewares/ bảo vệ HTTP, xác thực, CSRF, giới hạn tốc độ, nhận tệp, bắt lỗi routes/ đường dẫn API -> controller controllers/ nhận yêu cầu, gọi model, chọn view để trả kết quả models/ truy vấn CSDL + quy tắc nghiệp vụ (bàn, lượt, đơn, bill...) views/ trình bày phản hồi: JSON, luồng sự kiện, tệp, lỗi Luồng: configureHttp -> /api/v1 (routes) -> 404 -> errorHandler. server.ts và bộ test dùng chung hàm createApp này. |
+| [src/config/env.ts](../src/config/env.ts) | Đọc và kiểm tra cấu hình chạy từ biến môi trường (.env) | Luồng: nạp cấu hình -> chuyển giá trị sang kiểu cần dùng -> xuất env -> validateRuntimeConfig kiểm tra điều kiện khi khởi động. Lưu ý: không ghi mật khẩu thật vào file này; cấu hình bí mật nằm ngoài mã nguồn. |
+| [src/config/legacy-catalog.ts](../src/config/legacy-catalog.ts) | Danh mục endpoint của API cũ (Bearer token) | Mỗi dòng add(...) khai báo: phương thức, đường dẫn, quyền, nhóm nghiệp vụ, tên thao tác, schema, mô tả. routes/legacy.routes.ts đọc danh mục để đăng ký đường dẫn; controllers/legacy.controller.ts tìm hàm Model theo (nhóm, thao tác) trong models/shared/run.ts; utils/openapi.ts sinh tài liệu. Đây là dữ liệu, giống config/ui-catalog.json của API giao diện. |
 | [Dockerfile](../Dockerfile) | Đóng gói backend thành container qua hai giai đoạn. | Giai đoạn build cài thư viện và biên dịch → giai đoạn chạy lấy dist/dependency production → dùng user node và mở cổng 4000. |
 | [package.json](../package.json) | Khai báo thư viện và lệnh chạy backend. | npm đọc scripts/dependencies → chọn dev/build/test/migrate → chạy lệnh tương ứng. JSON chuẩn không hỗ trợ comment; giải thích được đặt trong tài liệu tra cứu. |
 | [tsconfig.json](../tsconfig.json) | Cấu hình trình biên dịch TypeScript. | tsc đọc cấu hình → kiểm tra src theo strict/NodeNext → xuất JavaScript ES2022 vào dist. JSON chuẩn không hỗ trợ comment; giải thích được đặt trong tài liệu tra cứu. |
@@ -39,130 +40,113 @@ Ghi chú ngắn đã được đặt ở đầu từng file TypeScript/JavaScrip
 | [src/config/ui-catalog.json](../src/config/ui-catalog.json) | Danh mục endpoint UI mà router sử dụng. | Router đọc endpoints để đăng ký URL/quyền/status; bộ sinh OpenAPI đọc cùng dữ liệu. JSON chuẩn không hỗ trợ comment; giải thích được đặt trong tài liệu tra cứu. |
 | [README.md](../README.md) | Hướng dẫn chung và các ghi chú lịch sử của backend. | Đọc hướng dẫn kiến trúc mới → cấu hình môi trường → chọn lệnh chạy/kiểm tra phù hợp; các đoạn lịch sử có thể mô tả phiên bản cũ. |
 
-## models
+## routes — đường dẫn → controller
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/models/account.ts](../src/models/account.ts) | Tài khoản và vai trò staff/manager sau khi chuẩn hóa tên trường database. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/context.ts](../src/models/context.ts) | Actor là người/thiết bị thực hiện; Context gom database, body, params, query và key; UIContext bổ sung header. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/database.ts](../src/models/database.ts) | Hợp đồng Connection, Database và bộ ba Databases; Row mô tả dòng dữ liệu linh hoạt. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/endpoint.ts](../src/models/endpoint.ts) | Hình dạng mô tả endpoint legacy/UI: method, đường dẫn, quyền và thông tin điều phối. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/invoice.ts](../src/models/invoice.ts) | Hóa đơn và trạng thái draft/checkout/paid, phiên bản chốt và số tiền. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/order.ts](../src/models/order.ts) | Đơn món và trạng thái pending/approved/completed/rejected/cancelled. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
-| [src/models/visit.ts](../src/models/visit.ts) | Lượt ăn tại bàn và trạng thái open/closed. | Được import dưới dạng type → TypeScript kiểm tra dữ liệu khi biên dịch → không tự tạo bảng hay thực thi SQL. |
+| [src/routes/index.ts](../src/routes/index.ts) | Ghép mọi đường dẫn dưới /api/v1 | /openapi.json, /ui-openapi.json tài liệu API (docs.controller) ui.routes.ts API giao diện mới (cookie + CSRF), mỗi mã API một controller legacy.routes.ts API cũ (Bearer token) Thứ tự phải giữ: API giao diện trước, API cũ sau (một số đường dẫn trùng nhau, cookie hoặc header X-API-Contract: ui-v1 quyết định bên nào xử lý). |
+| [src/routes/legacy.routes.ts](../src/routes/legacy.routes.ts) | API cũ (Bearer token): đường dẫn trong config/legacy-catalog.ts -> legacy.controller | Một yêu cầu đi qua: legacy-request (middleware) -> LegacyController -> Model -> View |
+| [src/routes/ui.routes.ts](../src/routes/ui.routes.ts) | API giao diện (ui-v1): đường dẫn -> Controller | Danh sách đường dẫn, phương thức, quyền và mã trả về nằm trong config/ui-catalog.json (mỗi API có một mã: KH = khách, NV = nhân viên, QL = quản lý...). Bảng HANDLERS dưới đây cho biết mã nào do Controller nào xử lý. Một yêu cầu đi qua: ui-request (middleware) -> Controller -> Model -> View (renderUi) (controllers/ui.controller.ts: respond chạy hàm controller rồi chọn View JSON) |
 
-## routes
+## middlewares — kiểm tra trước controller
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/routes/catalog.ts](../src/routes/catalog.ts) | Danh mục endpoint của hợp đồng legacy. | Khai báo method/path/quyền/schema/service/action → router dùng để đăng ký handler → bộ sinh tài liệu dùng cùng danh mục. |
-| [src/routes/index.ts](../src/routes/index.ts) | Ghép các nhóm route dưới /api/v1. | Tạo bộ giới hạn ghi chung → gắn route tài liệu → gắn UI trước → gắn legacy sau → trả Router. |
-| [src/routes/legacy.ts](../src/routes/legacy.ts) | Đăng ký URL của API legacy. | Duyệt catalog → ghép method và path với legacyController → trả Router cho ứng dụng. |
-| [src/routes/ui-v1.ts](../src/routes/ui-v1.ts) | Đăng ký URL của API giao diện. | Gắn route ảnh món → đọc catalog UI → chuyển tham số URL → nhận diện đường dẫn trùng legacy → gắn uiController. |
+| [src/middlewares/auth.ts](../src/middlewares/auth.ts) | Xác thực người gọi API | Đọc token (cookie HttpOnly hoặc Bearer), hỏi Model xem token thuộc ai: máy khách (device) · chương trình in (agent) · tài khoản nhân viên / quản lý (account). Nhân viên chỉ được làm việc trong mạng của quán (STAFF_NETWORKS). |
+| [src/middlewares/cloudflare-ip.ts](../src/middlewares/cloudflare-ip.ts) | Lấy IP thật của khách khi đứng sau proxy Cloudflare tin cậy | Luồng: IP kết nối có thuộc dải Cloudflare đã khai báo? -> đọc header CF-Connecting-IP |
+| [src/middlewares/error.ts](../src/middlewares/error.ts) | Bắt lỗi cho toàn bộ ứng dụng | Đổi mọi loại lỗi (kiểm tra dữ liệu, nghiệp vụ, CSDL, tải tệp) thành mã + câu tiếng Việt, rồi giao cho View lỗi (views/error.view.ts) trình bày. Lỗi nội bộ không lộ chi tiết ra ngoài. |
+| [src/middlewares/guest-rate-limit.ts](../src/middlewares/guest-rate-limit.ts) | Giới hạn tốc độ ghi của máy khách | Luồng: nhận request và người gọi (máy khách) -> tính bộ đếm theo máy / lượt -> quá hạn mức thì báo "gửi quá nhanh" (429), chưa quá thì cho đi tiếp. |
+| [src/middlewares/http.ts](../src/middlewares/http.ts) | Lớp bảo vệ HTTP chung cho mọi yêu cầu (chạy trước routes) | Theo thứ tự: 1. Ẩn X-Powered-By, chọn cách lấy IP thật (proxy thường hoặc Cloudflare) 2. helmet (header bảo mật) + CORS chỉ cho các Origin trong cấu hình 3. Gắn X-Request-Id cho từng yêu cầu, cấm lưu đệm (Cache-Control: no-store) 4. Giới hạn tốc độ: 300 yêu cầu/phút/IP; ảnh món riêng; đăng nhập 20 lần/15 phút 5. Đọc JSON (tối đa 8 MB); giới hạn số lần quét QR sai của một bàn Không có nghiệp vụ gọi món / thanh toán ở đây. |
+| [src/middlewares/legacy-request.ts](../src/middlewares/legacy-request.ts) | Chuẩn bị một yêu cầu của API cũ (Bearer token) trước khi tới Controller | Theo thứ tự: 1. Xác thực Bearer token đúng quyền của endpoint (middlewares/auth.ts -> Model) 2. Giới hạn tốc độ ghi của máy khách 3. Kiểm tra tham số đường dẫn (UUID), body theo schema, tham số trang (limit/offset) 4. Lệnh ghi phải có Idempotency-Key (trừ login / logout / dispatch) 5. Gói tất cả thành "ngữ cảnh" (Context) đặt ở res.locals.ctx cho Controller dùng |
+| [src/middlewares/ui-request.ts](../src/middlewares/ui-request.ts) | Chuẩn bị một yêu cầu của API giao diện (ui-v1) trước khi tới Controller | Theo thứ tự: 1. Lấy token phiên từ cookie đúng vai trò (sd_guest / sd_staff / sd_manager) 2. Xác thực người gọi (middlewares/auth.ts -> Model) 3. Chặn giả mạo: Origin phải đúng; lệnh ghi bằng cookie phải kèm X-CSRF-Token đúng 4. Giới hạn tốc độ ghi của máy khách 5. Kiểm tra tham số đường dẫn (UUID), Idempotency-Key, đọc multipart nếu có 6. Gói tất cả thành "ngữ cảnh" (UIContext) đặt ở res.locals.ctx cho Controller dùng |
+| [src/middlewares/upload.ts](../src/middlewares/upload.ts) | Nhận dữ liệu multipart (ảnh món, ảnh chứng từ chuyển khoản) |  |
 
-## controllers
-
-| File | Vai trò | Luồng xử lý / cách đọc |
-| --- | --- | --- |
-| [src/controllers/docs.controller.ts](../src/controllers/docs.controller.ts) | Trả tài liệu API dưới dạng JSON. | Nhận yêu cầu tài liệu → gọi bộ sinh OpenAPI legacy/UI → gửi JSON cho client. |
-| [src/controllers/events.controller.ts](../src/controllers/events.controller.ts) | Duy trì kết nối cập nhật trạng thái SSE. | Mở luồng → gửi reset và heartbeat → mỗi 2 giây kiểm tra phiên, đọc trạng thái → gửi khi thay đổi → dọn timer khi đóng. |
-| [src/controllers/legacy.controller.ts](../src/controllers/legacy.controller.ts) | Xử lý HTTP theo hợp đồng API cũ. | Xác thực → kiểm tra params/body/key → xử lý health/chứng từ hoặc gọi service legacy → trả status và JSON. |
-| [src/controllers/media.controller.ts](../src/controllers/media.controller.ts) | Trả ảnh món được phép xem công khai. | Kiểm tra dishId → gọi service lấy ảnh món đang hoạt động → đặt cache header theo phiên bản → gửi WebP. |
-| [src/controllers/ui.controller.ts](../src/controllers/ui.controller.ts) | Điều phối yêu cầu HTTP của khách, nhân viên và quản lý. | Chọn hợp đồng UI → lấy phiên và kiểm tra CSRF/quyền → đọc JSON hoặc multipart → gọi service theo ID endpoint → trả cookie, JSON, ảnh hoặc SSE. |
-
-## middlewares
+## controllers — CONTROLLER
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/middlewares/auth.ts](../src/middlewares/auth.ts) | Cầu nối giữa yêu cầu HTTP và service xác thực. | Lấy Authorization và IP từ request → gọi authenticateCredential → trả actor hoặc lỗi. |
-| [src/middlewares/cloudflare-ip.ts](../src/middlewares/cloudflare-ip.ts) | Xác định IP khách khi đứng sau proxy Cloudflare tin cậy. | Kiểm tra IP kết nối có thuộc proxy tin cậy → kiểm tra header IP khách → cập nhật thông tin request hoặc từ chối. |
-| [src/middlewares/error.ts](../src/middlewares/error.ts) | Đổi lỗi nội bộ thành phản hồi HTTP an toàn. | Nhận lỗi từ handler → phân loại lỗi validation/nghiệp vụ/database → ghi thông tin cần thiết → trả lỗi theo hợp đồng UI hoặc legacy. |
-| [src/middlewares/guest-rate-limit.ts](../src/middlewares/guest-rate-limit.ts) | Giới hạn thao tác ghi của thiết bị khách. | Nhận request và actor → tính khóa/bộ đếm → kiểm tra hạn mức → cho tiếp tục hoặc báo gửi quá nhanh. |
-| [src/middlewares/http.ts](../src/middlewares/http.ts) | Cấu hình các middleware HTTP dùng chung. | Thiết lập proxy, Helmet, CORS → gắn request ID → giới hạn tần suất → đọc JSON và giới hạn kích hoạt khách. |
-| [src/middlewares/multipart.ts](../src/middlewares/multipart.ts) | Đọc yêu cầu có file ảnh và metadata. | Multer nhận file trong giới hạn → đọc metadata → chuyển kiểu trường → xử lý ảnh chứng từ → trả body và file ảnh món. |
-| [src/middlewares/session-cookie.ts](../src/middlewares/session-cookie.ts) | Chọn và đọc cookie phiên theo vai trò. | Nhận loại người dùng → chọn tên cookie → tìm giá trị trong header Cookie → trả token nếu có. |
+| [src/controllers/auth.controller.ts](../src/controllers/auth.controller.ts) | Đăng nhập / phiên / đăng xuất của nhân viên (XT01, XT03, XT05) và quản lý (XT02, XT04, XT06) | Đăng nhập thành công: Model tạo phiên, Controller đặt token vào cookie HttpOnly (JS không đọc được) và trả về csrfToken để giao diện gửi kèm các lệnh ghi. |
+| [src/controllers/chat.controller.ts](../src/controllers/chat.controller.ts) | Chat giữa bàn và quầy (KH14, KH15 phía khách; NV47, NV48 phía nhân viên) |  |
+| [src/controllers/docs.controller.ts](../src/controllers/docs.controller.ts) | Tài liệu API dạng OpenAPI (JSON) cho lập trình viên / công cụ thử API | GET /api/v1/openapi.json API cũ (sinh từ config/legacy-catalog.ts + validators) GET /api/v1/ui-openapi.json API giao diện (sinh từ config/ui-catalog.json) |
+| [src/controllers/event.controller.ts](../src/controllers/event.controller.ts) | Luồng sự kiện thời gian thực (HT01 khách, HT02 nhân viên) và kết quả lệnh (HT03–HT05) | Cứ 2 giây hỏi Model trạng thái mới (giống KH02 / NV01); có thay đổi mới gửi cho trình duyệt. Phiên hết hiệu lực (lượt đóng, máy bị thu hồi, đăng xuất) -> gửi session-ended rồi đóng luồng. |
+| [src/controllers/guest.controller.ts](../src/controllers/guest.controller.ts) | Web khách: vào bàn bằng QR, thực đơn, gọi món, đơn, hóa đơn, gọi nhân viên. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/legacy.controller.ts](../src/controllers/legacy.controller.ts) | API cũ (Bearer token, tài liệu docs/API.md) | Mỗi dòng trong config/legacy-catalog.ts ghi (nhóm, thao tác). Controller tìm hàm Model theo tên thao tác trong bảng models/shared/run.ts rồi chạy. Giữ lại để các script và tài liệu cũ vẫn dùng được. |
+| [src/controllers/print-agent.controller.ts](../src/controllers/print-agent.controller.ts) | Chương trình in đặt ở quầy (máy in nhiệt) gọi các API này. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/public.controller.ts](../src/controllers/public.controller.ts) | Trang công khai (chưa đăng nhập): thông tin quán, kiểm tra QR bàn, ảnh món. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/ui.controller.ts](../src/controllers/ui.controller.ts) | Khung chung cho API giao diện (ui-v1) | routes/ui.routes.ts chọn hàm controller theo mã API (KH01, NV32, QL18...). Hàm respond ở đây chạy hàm đó với "ngữ cảnh" middlewares/ui-request.ts đã chuẩn bị, rồi đưa kết quả cho View JSON (views/json.view.ts). Hàm nào tự trả kết quả (cookie, ảnh, luồng sự kiện) thì View bỏ qua. |
+| [src/controllers/manager/bank.controller.ts](../src/controllers/manager/bank.controller.ts) | App quản lý · Tài khoản nhận chuyển khoản. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/employee.controller.ts](../src/controllers/manager/employee.controller.ts) | App quản lý · Tài khoản nhân viên. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/invoice.controller.ts](../src/controllers/manager/invoice.controller.ts) | App quản lý · Tra cứu bill, chi tiết lượt, ảnh chứng từ (chỉ xem). | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/menu.controller.ts](../src/controllers/manager/menu.controller.ts) | App quản lý · Thực đơn: nhóm món, món, ảnh món. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/policy.controller.ts](../src/controllers/manager/policy.controller.ts) | App quản lý · Gói & chính sách giá. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/report.controller.ts](../src/controllers/manager/report.controller.ts) | App quản lý · Báo cáo doanh thu, tiền vào/ra, khách, thời gian phục vụ. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/manager/table.controller.ts](../src/controllers/manager/table.controller.ts) | App quản lý · Bàn & mã QR. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/staff/bill.controller.ts](../src/controllers/staff/bill.controller.ts) | Web nhân viên · Bill & thu tiền: chốt bill, thu tiền, hoàn tiền, in phiếu. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/staff/order.controller.ts](../src/controllers/staff/order.controller.ts) | Web nhân viên · Đơn gọi món: duyệt, giao món, loại phần, còn / hết món. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/staff/print.controller.ts](../src/controllers/staff/print.controller.ts) | Web nhân viên · In phiếu và đối chiếu phiếu giấy. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/staff/request.controller.ts](../src/controllers/staff/request.controller.ts) | Web nhân viên · Yêu cầu từ bàn: gọi nhân viên, yêu cầu thanh toán. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
+| [src/controllers/staff/table.controller.ts](../src/controllers/staff/table.controller.ts) | Web nhân viên · Bàn & lượt: danh sách bàn, mở lượt, khách, thời gian, máy khách. | Mỗi hàm nhận "ngữ cảnh" đã qua middleware (đăng nhập, CSRF, dữ liệu hợp lệ), gọi Model rồi trả dữ liệu; ui.controller.ts (respond) đưa kết quả cho View (views/json.view.ts) trình bày. |
 
-## services
-
-| File | Vai trò | Luồng xử lý / cách đọc |
-| --- | --- | --- |
-| [src/services/account-session.ts](../src/services/account-session.ts) | Xử lý phiên đăng nhập nhân viên/quản lý cho UI. | Kiểm tra vai trò của tài khoản → gọi nghiệp vụ đăng nhập hoặc đọc hạn phiên → trả kết quả để controller đặt cookie. |
-| [src/services/authentication.ts](../src/services/authentication.ts) | Xác thực token và quyền truy cập. | Đọc Bearer token → tra phiên theo account/device/agent → kiểm tra hạn, thu hồi và mạng nhân viên → trả Actor. |
-| [src/services/authorization.ts](../src/services/authorization.ts) | Kiểm tra khách chỉ thao tác trên lượt của mình. | Nhận actor và visitId → nếu là thiết bị khách, so sánh lượt sở hữu → cho tiếp tục hoặc báo lỗi quyền. |
-| [src/services/context.ts](../src/services/context.ts) | Các hàng rào giao dịch dùng chung: chống ghi trùng và khóa lượt. | receipt khóa key, so hash và đọc/lưu kết quả; lockVisit khóa lượt; assertMutable kiểm tra lượt, bill và thời hạn. |
-| [src/services/customer.ts](../src/services/customer.ts) | Kiểm tra thông tin khách, chữ ký QR bàn và Turnstile. | Chuẩn hóa thông tin → kiểm tra khóa QR theo bàn → gửi token Turnstile để xác minh → trả dữ liệu hợp lệ hoặc lỗi. |
-| [src/services/finance.ts](../src/services/finance.ts) | Nghiệp vụ hóa đơn, ghi nhận tiền, hoàn tiền và yêu cầu in bill. | Đọc bill hoặc nhận lệnh → khóa lượt operations → giao dịch finance kiểm tra phiên bản/số tiền → lưu dữ liệu và outbox → trả kết quả. |
-| [src/services/guest-session.ts](../src/services/guest-session.ts) | Tạo hoặc khôi phục phiên khách từ QR cố định tại bàn. | Kiểm tra bàn, khóa QR, thông tin khách và Turnstile → khóa lượt mở → dùng lại cookie hợp lệ hoặc tạo phiên → trả token cho controller. |
-| [src/services/image.ts](../src/services/image.ts) | Kiểm tra và chuẩn hóa nội dung ảnh. | Nhận Buffer → Sharp giải mã và giới hạn pixel → xoay ảnh, thu kích thước nếu là ảnh món → xuất WebP hoặc báo lỗi. |
-| [src/services/legacy.ts](../src/services/legacy.ts) | Chọn service nghiệp vụ cho API legacy. | Nhận Endpoint và Context → đọc tên service/action → gọi management/operations/finance/printing/reports → trả kết quả. |
-| [src/services/management.ts](../src/services/management.ts) | Nghiệp vụ tài khoản, nhóm món, món ăn và chính sách. | Nhận action → xử lý đọc/đăng nhập hoặc mở transaction management → kiểm tra điều kiện và receipt → gọi repository → trả dữ liệu. |
-| [src/services/media.ts](../src/services/media.ts) | Đọc ảnh món và cập nhật ảnh có kiểm tra phiên bản. | Đọc: tìm món đang bán rồi lấy file; cập nhật: xử lý ảnh, ghi storage → kiểm tra receipt/ETag trong transaction → cập nhật khóa ảnh. |
-| [src/services/menu-outbox.ts](../src/services/menu-outbox.ts) | Chuyển sự kiện còn/hết món từ operations sang management. | Khóa lô sự kiện chưa chuyển → cập nhật món nếu sự kiện không cũ hơn dữ liệu hiện tại → đánh dấu đã chuyển → trả số sự kiện. |
-| [src/services/operations.ts](../src/services/operations.ts) | Nghiệp vụ bàn, lượt buffet, vé khách, đơn món và phục vụ. | Nhận action → đọc hoặc xác định lượt liên quan → kiểm tra quyền/khóa lượt/receipt → áp dụng quy tắc → gọi repository và trả kết quả. |
-| [src/services/printing.ts](../src/services/printing.ts) | Nghiệp vụ máy in, agent, công việc in và chuyển print outbox. | Quản lý máy/agent → claim công việc theo lease → ghi sending/result hoặc xử lý in lại; worker chuyển outbox với ID giữ nguyên. |
-| [src/services/reports.ts](../src/services/reports.ts) | Báo cáo doanh thu, dòng tiền, khách và thời gian phục vụ. | Kiểm tra khoảng ngày → đổi sang mốc ngày kinh doanh 09:00 giờ Việt Nam → chọn truy vấn báo cáo → trả các dòng kết quả. |
-| [src/services/storage.ts](../src/services/storage.ts) | Lưu và đọc file chứng từ riêng tư. | Kiểm tra base64/dung lượng/định dạng → ghi file bằng khóa UUID → ghi metadata qua repository; khi đọc kiểm tra khóa trước khi lấy file. |
-| [src/services/system.ts](../src/services/system.ts) | Kiểm tra database sẵn sàng và lấy nội dung chứng từ. | Readiness thử truy vấn cả ba database; attachment tìm metadata → kiểm tra tồn tại → đọc file và trả bytes cùng loại nội dung. |
-| [src/services/ui-common.ts](../src/services/ui-common.ts) | Tiện ích nghiệp vụ chung cho hợp đồng UI. | Tạo/kiểm tra CSRF, cursor và ETag → kiểm tra phiên bản bill khi ghi → tra biên nhận đúng actor khi cần khôi phục kết quả lệnh. |
-| [src/services/ui-finance.ts](../src/services/ui-finance.ts) | Chuyển các lệnh thanh toán UI sang nghiệp vụ tài chính. | Chọn nhánh theo ID → kiểm tra payload/phiên bản → gọi finance → chuẩn bị VietQR/phiếu; thanh toán đủ thì thử đóng lượt và báo kết quả. |
-| [src/services/ui-management.ts](../src/services/ui-management.ts) | Chuyển các API quản lý sang thao tác cấu hình và báo cáo. | Chọn ID → kiểm tra dữ liệu, phân trang hoặc ETag → gọi management/repository trong giao dịch phù hợp → trả dữ liệu cho UI. |
-| [src/services/ui-operations.ts](../src/services/ui-operations.ts) | Chuyển các API khách/nhân viên sang nghiệp vụ phục vụ. | Chọn ID → kiểm tra lượt, quyền và payload → đọc trạng thái hoặc thực hiện lệnh dưới khóa/receipt → trả dữ liệu bàn, đơn, khách hoặc hỗ trợ. |
-| [src/services/ui-paper.ts](../src/services/ui-paper.ts) | Xem trước và nhập đối chiếu chứng từ giấy. | Kiểm tra loại lệnh và payload → preview kiểm tra sơ bộ → commit kiểm tra lại, chạy nghiệp vụ và lưu nguồn giấy/biên nhận. |
-| [src/services/ui-printing.ts](../src/services/ui-printing.ts) | Adapter UI và print agent cho hàng đợi in. | Chọn ID → kiểm tra công việc, claim/lease/quyền → gọi nghiệp vụ in hoặc ghi đối chiếu → trả công việc/tài liệu/kết quả. |
-| [src/services/visit-chat.ts](../src/services/visit-chat.ts) | Chat tạm thời giữa khách và nhân viên trong một lượt. | Khóa và kiểm tra lượt/phiên → nếu đã kết thúc thì xóa chat → đọc hoặc giới hạn tần suất gửi → lưu tin vào Map và trả kết quả. Tin nhắn ở bộ nhớ tiến trình, không được lưu bền trong PostgreSQL. |
-
-## repositories
+## models — MODEL
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/repositories/account-session.repository.ts](../src/repositories/account-session.repository.ts) | Các câu SQL phục vụ vai trò tài khoản và thời hạn phiên đăng nhập. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/auth.repository.ts](../src/repositories/auth.repository.ts) | Các câu SQL phục vụ phiên khách, phiên tài khoản và print agent. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/context.repository.ts](../src/repositories/context.repository.ts) | Các câu SQL phục vụ biên nhận API, khóa lượt và điều kiện bill. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/finance.repository.ts](../src/repositories/finance.repository.ts) | Các câu SQL phục vụ hóa đơn, khoản thu/hoàn, chứng từ và print outbox. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/guest-session.repository.ts](../src/repositories/guest-session.repository.ts) | Các câu SQL phục vụ bàn, lượt đang mở và phiên thiết bị khách. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/management.repository.ts](../src/repositories/management.repository.ts) | Các câu SQL phục vụ tài khoản, phiên đăng nhập, nhóm món, món và chính sách. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/media.repository.ts](../src/repositories/media.repository.ts) | Các câu SQL phục vụ khóa ảnh và phiên bản món. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/menu-outbox.repository.ts](../src/repositories/menu-outbox.repository.ts) | Các câu SQL phục vụ hàng đợi thay đổi còn/hết món. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/operations.repository.ts](../src/repositories/operations.repository.ts) | Các câu SQL phục vụ bàn, lượt, vé, đơn, giao món và lịch sử điều chỉnh. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/printing.repository.ts](../src/repositories/printing.repository.ts) | Các câu SQL phục vụ máy in, agent, lease, lần in và outbox. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/reports.repository.ts](../src/repositories/reports.repository.ts) | Các câu SQL phục vụ dữ liệu tổng hợp báo cáo. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/storage.repository.ts](../src/repositories/storage.repository.ts) | Các câu SQL phục vụ metadata chứng từ. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/system.repository.ts](../src/repositories/system.repository.ts) | Các câu SQL phục vụ readiness và chứng từ. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-common.repository.ts](../src/repositories/ui-common.repository.ts) | Các câu SQL phục vụ phiên bản hóa đơn và biên nhận lệnh UI. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-finance.repository.ts](../src/repositories/ui-finance.repository.ts) | Các câu SQL phục vụ dữ liệu thanh toán và hóa đơn cho UI. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-management.repository.ts](../src/repositories/ui-management.repository.ts) | Các câu SQL phục vụ cấu hình và báo cáo quản lý cho UI. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-operations.repository.ts](../src/repositories/ui-operations.repository.ts) | Các câu SQL phục vụ bàn/đơn/khách/yêu cầu hỗ trợ cho UI. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-paper.repository.ts](../src/repositories/ui-paper.repository.ts) | Các câu SQL phục vụ đối chiếu giấy và biên nhận. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/ui-printing.repository.ts](../src/repositories/ui-printing.repository.ts) | Các câu SQL phục vụ công việc in và đối chiếu kết quả. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/visit-chat.repository.ts](../src/repositories/visit-chat.repository.ts) | Các câu SQL phục vụ dữ liệu phiên/lượt/tài khoản để kiểm tra quyền chat. | Service truyền connection và tham số → hàm chọn câu SQL → one() lấy một dòng hoặc query() lấy kết quả → trả dữ liệu cho service. Dùng đúng connection được truyền vào để giữ transaction/khóa; repository không tự mở pool. |
-| [src/repositories/database.ts](../src/repositories/database.ts) | Adapter kết nối và transaction PostgreSQL. | Tạo pool riêng cho ba database → query chuẩn hóa kết quả → transaction chạy BEGIN/COMMIT hoặc ROLLBACK trên cùng connection → close đóng pool. |
-| [src/repositories/row-names.ts](../src/repositories/row-names.ts) | Đối chiếu tên bảng/cột tiếng Anh với tên vật lý tiếng Việt. | Tra bảng ánh xạ → chuẩn hóa khóa của dòng kết quả SQL → service tiếp tục dùng tên trường thống nhất. |
+| [src/models/account.model.ts](../src/models/account.model.ts) | Tài khoản nhân viên / quản lý: đăng nhập, phiên, mật khẩu. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/bank-account.model.ts](../src/models/bank-account.model.ts) | Tài khoản nhận chuyển khoản (VietQR). | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/chat.model.ts](../src/models/chat.model.ts) | Chat giữa bàn và quầy. Lưu tạm trong bộ nhớ máy chủ theo lượt; thu đủ tiền là xóa. |  |
+| [src/models/customer.model.ts](../src/models/customer.model.ts) | Thông tin khách (tên + SĐT bắt buộc) và xác minh Cloudflare Turnstile chống bot. |  |
+| [src/models/db.ts](../src/models/db.ts) | Kết nối 3 CSDL PostgreSQL (management / operations / finance) và transaction | Luồng: tạo pool riêng cho mỗi CSDL -> query (đổi tên cột tiếng Việt sang tên trong code, xem row-names.ts) -> transaction chạy BEGIN / COMMIT hoặc ROLLBACK trên cùng một kết nối -> close. Chỉ lớp Model dùng file này; Controller / View không truy vấn CSDL. |
+| [src/models/device.model.ts](../src/models/device.model.ts) | Máy khách (điện thoại quét QR): phiên, tên / SĐT, thu hồi. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/file-storage.model.ts](../src/models/file-storage.model.ts) | Lưu / đọc tệp riêng tư trên ổ đĩa máy chủ (ảnh chứng từ chuyển khoản, ảnh món). |  |
+| [src/models/invoice.model.ts](../src/models/invoice.model.ts) | Bill: tạm tính, chốt, hủy chốt, phiếu giấy. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. Khóa: mọi thao tác ảnh hưởng gọi món / bill đều khóa dòng lượt ở CSDL operations trước. All mutations affecting ordering/billing acquire the operations visit row first. Finance commits while that lock is held; this is NOT a distributed transaction. |
+| [src/models/menu.model.ts](../src/models/menu.model.ts) | Thực đơn: nhóm món, món, ảnh món, còn / hết món. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/order.model.ts](../src/models/order.model.ts) | Đơn gọi món: tạo, sửa, hủy, duyệt, giao, loại phần. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/paper.model.ts](../src/models/paper.model.ts) | Đối chiếu phiếu giấy (khi mất mạng phải ghi tay). | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/payment.model.ts](../src/models/payment.model.ts) | Khoản thu: ghi nhận, xác nhận đủ, sửa, hoàn tiền. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. Khóa: mọi thao tác ảnh hưởng gọi món / bill đều khóa dòng lượt ở CSDL operations trước. All mutations affecting ordering/billing acquire the operations visit row first. Finance commits while that lock is held; this is NOT a distributed transaction. |
+| [src/models/policy.model.ts](../src/models/policy.model.ts) | Gói & chính sách giá: phiên bản, bản nháp, công bố. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/print.model.ts](../src/models/print.model.ts) | In phiếu: máy in, hàng đợi in, chương trình in. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/receipt.model.ts](../src/models/receipt.model.ts) | Biên nhận lệnh (Idempotency): đọc lại kết quả một lệnh đã gửi khi mất mạng giữa chừng. |  |
+| [src/models/report.model.ts](../src/models/report.model.ts) | Báo cáo: doanh thu, tiền vào/ra, khách, thời gian. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/request.model.ts](../src/models/request.model.ts) | Yêu cầu từ bàn: gọi nhân viên, yêu cầu thanh toán. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/row-names.ts](../src/models/row-names.ts) | Bảng đổi tên bảng / cột tiếng Việt trong CSDL sang tên dùng trong code | Ví dụ cột ma_id -> id. models/db.ts dùng bảng này để mọi hàm Model đọc dữ liệu bằng tên ổn định, không phụ thuộc tên vật lý tiếng Việt không dấu trong PostgreSQL. |
+| [src/models/table.model.ts](../src/models/table.model.ts) | Bàn ăn: danh sách, trạng thái, mã QR cố định. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/ticket.model.ts](../src/models/ticket.model.ts) | Vé khách trong lượt: thêm khách, khách rời, sửa ghi nhầm. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/visit.model.ts](../src/models/visit.model.ts) | Lượt buffet: mở, xem, nâng gói / gia hạn, đóng. | Chỉ lớp Model được truy vấn CSDL. Controller gọi các hàm dưới đây rồi đưa kết quả cho View. |
+| [src/models/shared/context.ts](../src/models/shared/context.ts) | Phần dùng chung cho mọi model | dữ liệu gửi lên (body), tham số đường dẫn (params), truy vấn (query), khóa chống ghi trùng. lượt trước để hai người bấm cùng lúc không làm sai số liệu. |
+| [src/models/shared/run.ts](../src/models/shared/run.ts) | Bảng thao tác nghiệp vụ theo tên | API cũ (Bearer token, config/legacy-catalog.ts) gọi nghiệp vụ theo tên thao tác, ví dụ 'openVisit'. Bảng dưới đây nối tên đó với hàm Model tương ứng. API giao diện mới cũng dùng lại các hàm này qua runOperation / runManagement / runFinance (kèm kiểm tra dữ liệu như bản cũ). |
+
+## views — VIEW
+
+| File | Vai trò | Luồng xử lý / cách đọc |
+| --- | --- | --- |
+| [src/views/error.view.ts](../src/views/error.view.ts) | Trả lỗi | API giao diện: dạng application/problem+json (có code để frontend tự dịch câu tiếng Việt). API cũ: { error: { code, message, details }, requestId }. |
+| [src/views/file.view.ts](../src/views/file.view.ts) | Trả tệp (ảnh món, ảnh chứng từ) |  |
+| [src/views/json.view.ts](../src/views/json.view.ts) | Trả dữ liệu dạng JSON | Controller chỉ đưa "dữ liệu thô" (dòng CSDL, tên cột snake_case). View lo việc trình bày: - đổi tên trường sang camelCase cho giao diện, - bọc theo đúng khuôn trả về của API, - gắn header ETag khi dữ liệu có phiên bản (để sửa có If-Match). |
+| [src/views/sse.view.ts](../src/views/sse.view.ts) | Luồng sự kiện (Server-Sent Events) | Trình duyệt mở EventSource và nhận các sự kiện: state : trạng thái mới (giống KH02 / NV01), chỉ gửi khi có thay đổi session-ended : phiên đã kết thúc (lượt đóng / máy bị thu hồi / đăng xuất) ": ping" : giữ kết nối, không làm gì |
 
 ## validators
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/validators/schemas.ts](../src/validators/schemas.ts) | Schema Zod cho đầu vào API legacy. | Khai báo kiểu và giới hạn → controller chọn schema theo endpoint → parse chuẩn hóa hoặc ném lỗi trước khi gọi nghiệp vụ. |
-| [src/validators/ui.ts](../src/validators/ui.ts) | Schema và quy tắc kiểm tra dùng chung cho API UI. | Khai báo UUID/tiền/chuỗi/query và object → controller/service parse dữ liệu → trả dữ liệu hợp lệ hoặc lỗi Zod. |
+| [src/validators/schemas.ts](../src/validators/schemas.ts) | Schema Zod cho dữ liệu gửi lên API cũ | Khai báo kiểu và giới hạn từng trường -> middlewares/legacy-request.ts chọn schema theo endpoint |
+| [src/validators/ui.ts](../src/validators/ui.ts) | Quy tắc dùng chung cho API giao diện (ui-v1) | UUID, số tiền, chuỗi, tham số trang... Model và middleware dùng các schema này để parse dữ liệu; sai thì trả lỗi 400 có danh sách trường sai. |
 
 ## utils
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [src/utils/errors.ts](../src/utils/errors.ts) | Định nghĩa lỗi nghiệp vụ và hàm kiểm tra điều kiện. | check nhận điều kiện → nếu sai ném ApiError mang status/code → middleware lỗi chuyển thành HTTP. |
-| [src/utils/money.ts](../src/utils/money.ts) | Tính tiền bằng BigInt và xác định ngày kinh doanh. | Đọc tiền dạng chuỗi → tính phần thu/tiền thừa hoặc tổng vé/phí/ưu đãi → trả số tiền hoặc ngày nghiệp vụ. |
-| [src/utils/network.ts](../src/utils/network.ts) | Kiểm tra IP có nằm trong mạng nhân viên được phép. | Parse IPv4/IPv6 → chuẩn hóa IPv4-mapped → so với CIDR cấu hình → trả true/false. |
-| [src/utils/openapi.ts](../src/utils/openapi.ts) | Sinh đặc tả OpenAPI cho API legacy. | Đọc catalog và schema Zod → chuyển schema thành JSON Schema → dựng paths/quyền/request/response → trả tài liệu. |
-| [src/utils/security.ts](../src/utils/security.ts) | Các hàm token, băm mật khẩu, hash và mã hóa biên nhận. | Sinh token hoặc nhận dữ liệu → băm/so sánh bằng scrypt, chuẩn hóa/hash nội dung, mã hóa/giải mã AES-GCM → trả kết quả. |
-| [src/utils/serialization.ts](../src/utils/serialization.ts) | Chuyển dữ liệu nội bộ sang tên trường camelCase. | Duyệt Date/mảng/object → chuyển thời gian và tên khóa snake_case → giữ các giá trị thích hợp → trả dữ liệu đã chuyển. |
-| [src/utils/ui-openapi.ts](../src/utils/ui-openapi.ts) | Sinh đặc tả OpenAPI cho hợp đồng UI. | Đọc catalog UI và quy ước dữ liệu → dựng mô tả endpoint/schema/bảo mật → trả tài liệu JSON. |
-| [src/utils/vietqr.ts](../src/utils/vietqr.ts) | Tạo URL ảnh VietQR theo tài khoản và số tiền còn thiếu. | Kiểm tra BIN/tài khoản/số tiền → tạo URL kèm nội dung chuyển khoản → trả URL hoặc null. Tạo QR không đồng nghĩa đã xác minh tiền vào tài khoản ngân hàng. |
-
-## views
-
-| File | Vai trò | Luồng xử lý / cách đọc |
-| --- | --- | --- |
-| [src/views/json.ts](../src/views/json.ts) | Định dạng phản hồi JSON của API. | Nhận kết quả từ controller → legacy gói data/requestId; UI chuyển camelCase, gắn ETag/meta → gửi HTTP response. |
+| [src/utils/case.ts](../src/utils/case.ts) | Đổi tên trường snake_case (CSDL) sang camelCase (JSON cho giao diện) | Áp dụng đệ quy cho object / mảng; ngày giờ đổi sang chuỗi ISO. View JSON và SSE dùng hàm này. |
+| [src/utils/cookie.ts](../src/utils/cookie.ts) | Cookie phiên đăng nhập | Mỗi vai trò có cookie HttpOnly riêng: sd_guest (máy khách), sd_staff (nhân viên), sd_manager (quản lý). Middleware đọc cookie để xác thực; Controller đặt / xóa cookie khi đăng nhập, đăng xuất, kích hoạt máy khách. |
+| [src/utils/errors.ts](../src/utils/errors.ts) | Lỗi nghiệp vụ và hàm kiểm tra điều kiện | check(điều kiện, câu báo lỗi, status, code): sai thì ném ApiError; middlewares/error.ts chuyển lỗi thành câu trả lời HTTP qua views/error.view.ts. |
+| [src/utils/etag.ts](../src/utils/etag.ts) | ETag: dấu vân tay nội dung một dòng dữ liệu | Giao diện gửi lại qua header If-Match khi sửa; Model so sánh để không ghi đè bản người khác vừa đổi. |
+| [src/utils/image.ts](../src/utils/image.ts) | Chuyển ảnh tải lên (JPG / PNG / WebP...) sang WebP | Ảnh món thu về tối đa 400x400 cho nhẹ; bỏ metadata của ảnh gốc. |
+| [src/utils/money.ts](../src/utils/money.ts) | Tính tiền bằng BigInt và ngày kinh doanh (09:00 -> 09:00) | Luồng: đọc tiền dạng chuỗi -> tính phần thu / tiền thừa hoặc tổng vé / phí / ưu đãi |
+| [src/utils/network.ts](../src/utils/network.ts) | Kiểm tra IP có thuộc mạng của quán (STAFF_NETWORKS) không | Nhân viên chỉ được làm việc trong mạng quán; middleware xác thực và Model đăng nhập dùng hàm này. |
+| [src/utils/openapi.ts](../src/utils/openapi.ts) | Sinh tài liệu OpenAPI cho API cũ | Luồng: đọc config/legacy-catalog.ts và schema Zod -> đổi schema thành JSON Schema |
+| [src/utils/security.ts](../src/utils/security.ts) | Token, băm mật khẩu, hash và mã hóa biên nhận | Sinh token ngẫu nhiên; băm / so mật khẩu bằng scrypt; chuẩn hóa + hash nội dung; mã hóa / giải mã biên nhận chống ghi trùng bằng AES-256-GCM. |
+| [src/utils/signing.ts](../src/utils/signing.ts) | Ký HMAC bằng khóa bí mật của máy chủ | Dùng cho mã CSRF (gắn với token phiên) và con trỏ phân trang (không cho sửa tay). |
+| [src/utils/ui-openapi.ts](../src/utils/ui-openapi.ts) | Sinh tài liệu OpenAPI cho API giao diện (ui-v1) | Luồng: đọc config/ui-catalog.json và quy ước dữ liệu -> dựng mô tả endpoint / schema / bảo mật |
+| [src/utils/vietqr.ts](../src/utils/vietqr.ts) | Tạo link ảnh VietQR theo tài khoản nhận tiền và số tiền còn thiếu | Luồng: kiểm tra mã BIN / số tài khoản / số tiền -> tạo link kèm nội dung chuyển khoản Lưu ý: tạo QR không có nghĩa là tiền đã vào tài khoản; nhân viên vẫn phải xác nhận. |
 
 ## scripts
 
@@ -190,7 +174,7 @@ Ghi chú ngắn đã được đặt ở đầu từng file TypeScript/JavaScrip
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
 | [tests/api.test.ts](../tests/api.test.ts) | Kiểm thử nghiệp vụ qua API legacy. | Dựng ba database thử và Express → tạo dữ liệu thử → kiểm tra quyền/lượt/đơn/bill/in → giải phóng tài nguyên. |
-| [tests/architecture.test.ts](../tests/architecture.test.ts) | Kiểm tra các ranh giới kiến trúc MVC. | Đọc mã src → phân tích AST TypeScript → phát hiện SQL sai lớp hoặc import ngược → báo lỗi nếu vi phạm. |
+| [tests/architecture.test.ts](../tests/architecture.test.ts) | Giữ đúng ranh giới MVC của backend. | Đọc mã src → phân tích AST → báo lỗi nếu SQL nằm ngoài models/, lớp import ngược chiều hoặc tên tệp sai quy ước (.model.ts / .controller.ts / .view.ts / .routes.ts). |
 | [tests/cloudflare-ip.test.ts](../tests/cloudflare-ip.test.ts) | Kiểm thử xác định IP và rate limit qua Cloudflare. | Dựng ứng dụng thử → gửi header/IP giả lập → kiểm tra proxy tin cậy, chống giả mạo và tách giới hạn theo khách. |
 | [tests/domain.test.ts](../tests/domain.test.ts) | Kiểm thử các quy tắc và hàm độc lập. | Chuẩn bị dữ liệu nhỏ → gọi hàm tính tiền/ngày/mã hóa/cấu hình → so kết quả bằng assert. |
 | [tests/helpers.ts](../tests/helpers.ts) | Tiện ích dựng database và HTTP cho các bài test. | Tạo PGlite và chạy migration hoặc dùng PostgreSQL test → dựng HTTP/named pipe theo hệ điều hành → cung cấp mock Turnstile và hàm hỗ trợ. |
@@ -228,10 +212,10 @@ Ghi chú ngắn đã được đặt ở đầu từng file TypeScript/JavaScrip
 
 | File | Vai trò | Luồng xử lý / cách đọc |
 | --- | --- | --- |
-| [docs/API.md](../docs/API.md) | Tài liệu API legacy được sinh từ catalog và schema. | Tra endpoint → xem quyền, đầu vào/đầu ra → mở service tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts. |
+| [docs/API.md](../docs/API.md) | Tài liệu API legacy được sinh từ catalog và schema. | Tra endpoint → xem quyền, đầu vào/đầu ra → mở hàm Model tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts. |
 | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | Hướng dẫn kiến trúc MVC mở rộng và nguyên tắc bảo trì. | Đọc trách nhiệm từng lớp → theo luồng request → nắm quy tắc transaction → áp dụng khi thêm chức năng. |
 | [docs/FILES.md](../docs/FILES.md) | Bản đồ các thư mục và file chính. | Tìm nghiệp vụ → tìm đường dẫn tương ứng → mở mã nguồn và đọc ghi chú ở đầu file. |
-| [docs/DATABASE-NAMES.md](../docs/DATABASE-NAMES.md) | Bảng đối chiếu tên định danh database. | Tra tên cũ/tên mới → đối chiếu SQL với trường được chuẩn hóa trong repository. |
+| [docs/DATABASE-NAMES.md](../docs/DATABASE-NAMES.md) | Bảng đối chiếu tên định danh database. | Tra tên cũ/tên mới → đối chiếu SQL với trường được chuẩn hóa trong models/row-names.ts. |
 | [docs/DATABASE-VI.md](../docs/DATABASE-VI.md) | Hướng dẫn chuyển schema sang tên tiếng Việt không dấu. | Đọc phạm vi đổi tên → đối chiếu migration và dữ liệu → sử dụng hướng dẫn phù hợp với trạng thái database. |
 | [docs/VALIDATION.md](../docs/VALIDATION.md) | Ghi chép kiểm chứng và giới hạn tại các thời điểm trước. | Đọc thời điểm/phạm vi từng kết quả → phân biệt thử nghiệm PGlite với PostgreSQL/hardware thực tế. |
 | [docs/database-names.json](../docs/database-names.json) | Dữ liệu ánh xạ tên bảng/cột phục vụ tài liệu và test schema. | Test đọc mapping → đối chiếu tên/cột trong database → xác nhận chuyển đổi schema. |

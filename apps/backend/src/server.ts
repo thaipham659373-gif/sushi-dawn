@@ -1,13 +1,14 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/server.ts
- * Vai trò: Điểm khởi động backend.
- * Luồng: Kiểm tra môi trường → mở ba database → tạo Express và nghe HTTP → chạy outbox mỗi 3 giây → đóng kết nối khi dừng.
- */
+// =============================================================================
+// KHỞI ĐỘNG · Điểm chạy backend
+// -----------------------------------------------------------------------------
+// Luồng: kiểm tra cấu hình -> mở 3 CSDL -> tạo ứng dụng Express (app.ts) và nghe HTTP
+// -> cứ 3 giây chuyển hàng đợi in / thực đơn (outbox) -> đóng kết nối khi dừng.
+// =============================================================================
 import { createApp } from './app.js';
 import { env, validateRuntimeConfig } from './config/env.js';
-import { connectDatabases } from './repositories/database.js';
-import { dispatchOutbox } from './services/printing.js';
-import { dispatchMenuOutbox } from './services/menu-outbox.js';
+import { connectDatabases } from './models/db.js';
+import { dispatchMenuOutbox } from './models/menu.model.js';
+import { dispatchOutbox } from './models/print.model.js';
 validateRuntimeConfig();
 const db = connectDatabases(),
   app = createApp(db);

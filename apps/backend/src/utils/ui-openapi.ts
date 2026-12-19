@@ -1,9 +1,9 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/utils/ui-openapi.ts
- * Vai trò: Sinh đặc tả OpenAPI cho hợp đồng UI.
- * Luồng: Đọc catalog UI và quy ước dữ liệu → dựng mô tả endpoint/schema/bảo mật → trả tài liệu JSON.
- * Điểm đọc: uiOpenapi.
- */
+// =============================================================================
+// TIỆN ÍCH · Sinh tài liệu OpenAPI cho API giao diện (ui-v1)
+// -----------------------------------------------------------------------------
+// Luồng: đọc config/ui-catalog.json và quy ước dữ liệu -> dựng mô tả endpoint / schema / bảo mật
+// -> trả tài liệu JSON (docs.controller gửi đi).
+// =============================================================================
 import catalog from '../config/ui-catalog.json' with { type: 'json' };
 export function uiOpenapi() {
   const paths: Record<string, any> = {};
@@ -94,7 +94,7 @@ export function uiOpenapi() {
         409: { description: 'Xung đột trạng thái hoặc khóa chống lặp' },
         412: { description: 'If-Match cũ' },
       },
-      'x-validation-source': 'src/validators/ui.ts và schema trong src/services/ui-*.ts',
+      'x-validation-source': 'src/validators/ui.ts và schema trong src/models/*.model.ts',
       'x-design-gaps': e.designGaps,
     };
   }

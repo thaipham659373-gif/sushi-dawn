@@ -52,7 +52,7 @@ for(const db of ['management','operations','finance']){
  standalone+='COMMIT;\n';fs.writeFileSync(original,standalone);
 }
 const reverse=Object.fromEntries(Object.entries(columns).map(([en,vi])=>[vi,en]));if(Object.keys(reverse).length!==Object.keys(columns).length)throw new Error('Ambiguous column mapping: '+JSON.stringify(Object.entries(columns).filter(([en,vi])=>Object.values(columns).filter(v=>v===vi).length>1)));
-fs.writeFileSync(path.join(backend,'src/repositories/row-names.ts'),`// Physical Vietnamese identifiers -> stable existing API/domain row properties.\nexport const columnNames: Record<string,string> = ${JSON.stringify(columns,null,2)};\nconst reverse: Record<string,string> = ${JSON.stringify(reverse,null,2)};\nexport function normalizeRows<T extends Record<string,any>>(rows:T[]):T[] { return rows.map(row=>Object.fromEntries(Object.entries(row).map(([key,value])=>[reverse[key]??key,value])) as T); }\n`);
+fs.writeFileSync(path.join(backend,'src/models/row-names.ts'),`// Physical Vietnamese identifiers -> stable existing API/domain row properties.\nexport const columnNames: Record<string,string> = ${JSON.stringify(columns,null,2)};\nconst reverse: Record<string,string> = ${JSON.stringify(reverse,null,2)};\nexport function normalizeRows<T extends Record<string,any>>(rows:T[]):T[] { return rows.map(row=>Object.fromEntries(Object.entries(row).map(([key,value])=>[reverse[key]??key,value])) as T); }\n`);
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);}
 // Transform actual SQL literal contents, leaving API paths, TS property names and JSON
 // keys intact. Partial template segments are included when the template contains SQL.

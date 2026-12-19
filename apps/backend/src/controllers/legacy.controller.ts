@@ -1,73 +1,56 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/controllers/legacy.controller.ts
- * Vai trò: Xử lý HTTP theo hợp đồng API cũ.
- * Luồng: Xác thực → kiểm tra params/body/key → xử lý health/chứng từ hoặc gọi service legacy → trả status và JSON.
- * Điểm đọc: legacyController.
- */
-import type { RequestHandler } from 'express';
-import { authenticate } from '../middlewares/auth.js';
-import type { GuestWriteLimit } from '../middlewares/guest-rate-limit.js';
-import type { Databases } from '../models/database.js';
-import type { Endpoint } from '../models/endpoint.js';
-import { execute } from '../services/legacy.js';
-import { attachment, readiness } from '../services/system.js';
-import { ApiError, check } from '../utils/errors.js';
-import { listQuery, schemas, uuid } from '../validators/schemas.js';
-import { legacyJson } from '../views/json.js';
-export function legacyController(
-  db: Databases,
-  e: Endpoint,
-  checkGuestWrite: GuestWriteLimit,
-): RequestHandler {
-  return async (req, res) => {
-    const actor = await authenticate(db, req, e.permission);
-    if (e.method !== 'get' && actor.kind === 'device') await checkGuestWrite(req, res, actor);
-    const params: Record<string, string> = {};
-    for (const [k, v] of Object.entries(req.params)) params[k] = uuid.parse(v);
-    const body = schemas[e.schema].parse(req.body ?? {});
-    const query = { ...listQuery.parse(req.query), clientIp: req.ip };
-    const key = req.header('Idempotency-Key');
-    if (key) uuid.parse(key);
-    if (e.method !== 'get' && !['login', 'logout', 'dispatch'].includes(e.action))
-      check(key, 'Thiếu Idempotency-Key UUID', 400, 'IDEMPOTENCY_REQUIRED');
-    const x = { db, actor, params, body, query, key };
-    if (e.action === 'live') {
-      res.json({ data: { status: 'ok' }, requestId: res.locals.requestId });
-      return;
+// =============================================================================
+// CONTROLLER · API cũ (Bearer token, tài liệu docs/API.md)
+// -----------------------------------------------------------------------------
+// Mỗi dòng trong config/legacy-catalog.ts ghi (nhóm, thao tác). Controller tìm hàm Model theo tên thao tác
+// trong bảng models/shared/run.ts rồi chạy. Giữ lại để các script và tài liệu cũ vẫn dùng được.
+// =============================================================================
+import type { Request, RequestHandler, Response } from 'express';
+import type { Endpoint } from '../config/legacy-catalog.js';
+import { pingAll } from '../models/db.js';
+import * as InvoiceModel from '../models/invoice.model.js';
+import type { Context } from '../models/shared/context.js';
+import { action } from '../models/shared/run.js';
+import { ApiError } from '../utils/errors.js';
+import { renderFile } from '../views/file.view.js';
+import { renderJson, renderLegacy } from '../views/json.view.js';
+
+/** Thao tác tạo mới trả 201, còn lại 200 (như bản đầu). */
+const CREATED = [
+  'createAccount',
+  'createGroup',
+  'createDish',
+  'createPolicy',
+  'createTable',
+  'openVisit',
+  'createOrder',
+  'createBank',
+  'createPrinter',
+  'createAgent',
+];
+
+export async function handle(e: Endpoint, x: Context, _req: Request, res: Response) {
+  if (e.action === 'live') return renderLegacy(res, 200, { status: 'ok' });
+  if (e.action === 'ready') {
+    try {
+      await pingAll(x.db);
+    } catch {
+      throw new ApiError(503, 'NOT_READY', 'Một hoặc nhiều database chưa sẵn sàng');
     }
-    if (e.action === 'ready') {
-      try {
-        await readiness(db);
-      } catch {
-        throw new ApiError(503, 'NOT_READY', 'Một hoặc nhiều database chưa sẵn sàng');
-      }
-      res.json({ data: { status: 'ready' } });
-      return;
-    }
-    if (e.action === 'attachment') {
-      const item = await attachment(db, params.attachmentId!);
-      res.type(item.mediaType).send(item.bytes);
-      return;
-    }
-    const result = await execute(e, x);
-    res
-      .status(
-        e.method === 'post' &&
-          [
-            'createAccount',
-            'createGroup',
-            'createDish',
-            'createPolicy',
-            'createTable',
-            'openVisit',
-            'createOrder',
-            'createBank',
-            'createPrinter',
-            'createAgent',
-          ].includes(e.action)
-          ? 201
-          : 200,
-      )
-      .json(legacyJson(result, res.locals.requestId));
-  };
+    return renderJson(res, 200, { data: { status: 'ready' } });
+  }
+  if (e.action === 'attachment') {
+    const file = await InvoiceModel.attachmentFile(x.db, x.params.attachmentId);
+    return renderFile(res, file.mediaType, file.bytes);
+  }
+  if (e.service === 'system') throw new Error('System endpoint is handled above');
+  const fn = action(e.service, e.action);
+  if (!fn) throw new Error(`Unknown ${e.service} action ${e.action}`);
+  const result = await fn(x);
+  renderLegacy(res, e.method === 'post' && CREATED.includes(e.action) ? 201 : 200, result);
 }
+
+/** Hàm Express cho một dòng của config/legacy-catalog.ts; ngữ cảnh do middlewares/legacy-request.ts chuẩn bị. */
+export const handler =
+  (e: Endpoint): RequestHandler =>
+  (req, res) =>
+    handle(e, res.locals.ctx as Context, req, res);

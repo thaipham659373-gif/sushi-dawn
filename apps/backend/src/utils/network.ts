@@ -1,11 +1,11 @@
-/**
- * GHI CHÚ ĐỌC MÃ — src/utils/network.ts
- * Vai trò: Kiểm tra IP có nằm trong mạng nhân viên được phép.
- * Luồng: Parse IPv4/IPv6 → chuẩn hóa IPv4-mapped → so với CIDR cấu hình → trả true/false.
- * Điểm đọc: staffNetwork.
- */
+// =============================================================================
+// TIỆN ÍCH · Kiểm tra IP có thuộc mạng của quán (STAFF_NETWORKS) không
+// -----------------------------------------------------------------------------
+// Nhân viên chỉ được làm việc trong mạng quán; middleware xác thực và Model đăng nhập dùng hàm này.
+// =============================================================================
 import ipaddr from 'ipaddr.js';
 import { env } from '../config/env.js';
+
 export function staffNetwork(ip: string) {
   try {
     let addr = ipaddr.parse(ip);
