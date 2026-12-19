@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { StaffTable } from '@/models/types/staff';
 import { AssistancePanel } from '@/views/staff/tables/AssistancePanel';
-import { guestLine, quietLine, stateChip, tableTasks } from '@/models/staff/table-status';
+import { guestLine, quietLine, stateChip, tableTasks } from '@/views/staff/shared/table-status';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/tables/tables.module.css';
 

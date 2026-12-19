@@ -1,7 +1,8 @@
 import type { StaffTable } from '@/models/types/staff';
 import { clock, minutesLeft } from '@/views/shared/format';
 
-// Cách đọc trạng thái một bàn, dùng chung cho màn Bàn ăn và chi tiết bàn.
+// VIEW · Cách hiển thị trạng thái một bàn (nhãn góc thẻ, việc cần làm, dòng mô tả), dùng chung cho
+// màn Bàn ăn, chi tiết bàn và hàng đợi in. Chỉ đổi dữ liệu bàn thành chữ / màu, không gọi API.
 
 export type Tone = 'gray' | 'green' | 'amber' | 'red' | 'blue';
 

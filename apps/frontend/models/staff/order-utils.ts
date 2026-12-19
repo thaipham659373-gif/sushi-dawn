@@ -1,4 +1,4 @@
-import type { Tone } from '@/models/staff/table-status';
+import type { Tone } from '@/views/staff/shared/table-status';
 import type { StaffOrder, StaffOrderItem, StaffOrderStatus, StaffTable } from '@/models/types/staff';
 
 // Cách hiển thị đơn dùng chung cho danh sách đơn, chi tiết đơn, giao món và chi tiết bàn.

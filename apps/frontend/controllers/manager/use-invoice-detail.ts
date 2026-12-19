@@ -45,5 +45,6 @@ export function useInvoiceDetail({ invoiceId }: { invoiceId: string }) {
     const map = new Map(staff.map((s) => [s.id, s.displayName]));
     return (id: string | null | undefined) => (id && map.get(id)) || 'Nhân viên';
   }, [staff]);
-  return { data, visit, tables, error, who };
+  // Link ảnh chứng từ (QL10) do Model ghép; View chỉ nhận hàm này để hiển thị.
+  return { data, visit, tables, error, who, attachmentUrl: BillModel.attachmentUrl };
 }

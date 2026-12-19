@@ -7,7 +7,7 @@ import { clock, vnd } from '@/views/shared/format';
 import type { PrintJob, PrintJobStatus } from '@/models/types/staff';
 import { DOC_LABEL } from '@/views/staff/bill/bill-utils';
 import { ReasonInput } from '@/views/staff/shared/ReasonInput';
-import type { Tone } from '@/models/staff/table-status';
+import type { Tone } from '@/views/staff/shared/table-status';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/print-queue/print.module.css';
 

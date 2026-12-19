@@ -1,7 +1,7 @@
 'use client';
 
 import { useStaff } from '@/controllers/staff/StaffProvider';
-import { stateChip } from '@/models/staff/table-status';
+import { stateChip } from '@/views/staff/shared/table-status';
 import type { StaffTable } from '@/models/types/staff';
 import { usePathname } from 'next/navigation';
 

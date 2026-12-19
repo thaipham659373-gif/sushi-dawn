@@ -9,7 +9,7 @@ import { AssistancePanel } from '@/views/staff/tables/AssistancePanel';
 import { ChatBox } from '@/views/staff/table/ChatBox';
 import { TableHead } from '@/views/staff/table/TableHead';
 import { TableOrders } from '@/views/staff/table/TableOrders';
-import { quietLine, stateChip, tableTasks } from '@/models/staff/table-status';
+import { quietLine, stateChip, tableTasks } from '@/views/staff/shared/table-status';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/table/table.module.css';
 

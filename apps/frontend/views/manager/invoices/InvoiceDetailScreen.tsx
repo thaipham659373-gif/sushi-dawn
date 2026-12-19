@@ -1,7 +1,6 @@
 'use client';
 
 import { useInvoiceDetail } from '@/controllers/manager/use-invoice-detail';
-import * as BillModel from '@/models/bill.model';
 import { ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
 import { vnd } from '@/views/shared/format';
@@ -18,7 +17,13 @@ import styles from '@/views/manager/invoices/detail.module.css';
 const minutesBetween = (a: string, b: string) =>
   Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 60000));
 
-function Evidence({ items }: { items: InvoiceAttachment[] }) {
+function Evidence({
+  items,
+  url,
+}: {
+  items: InvoiceAttachment[];
+  url: (attachmentId: string) => string;
+}) {
   if (!items.length) return null;
   return (
     <div className={styles.evidence}>
@@ -27,14 +32,14 @@ function Evidence({ items }: { items: InvoiceAttachment[] }) {
         {items.map((a) => (
           <a
             key={a.id}
-            href={BillModel.attachmentUrl(a.id)}
+            href={url(a.id)}
             target="_blank"
             rel="noreferrer"
             title={dateTime(a.uploadedAt)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={BillModel.attachmentUrl(a.id)}
+              src={url(a.id)}
               alt={`Chứng từ tải lên ${dateTime(a.uploadedAt)}`}
               loading="lazy"
             />
@@ -46,7 +51,7 @@ function Evidence({ items }: { items: InvoiceAttachment[] }) {
 }
 
 export function InvoiceDetailScreen({ invoiceId }: { invoiceId: string }) {
-  const { data, visit, tables, error, who } = useInvoiceDetail({ invoiceId });
+  const { data, visit, tables, error, who, attachmentUrl } = useInvoiceDetail({ invoiceId });
   const back = (
     <Link href="/quan-ly/bill" className={styles.back}>
       <ArrowLeft size={16} aria-hidden="true" />
@@ -263,11 +268,17 @@ export function InvoiceDetailScreen({ invoiceId }: { invoiceId: string }) {
                         {r.bankTransactionReference ? ` · Mã GD ${r.bankTransactionReference}` : ''}
                       </span>
                       <span>Lý do: {r.reason}</span>
-                      <Evidence items={attachments.filter((a) => a.refundId === r.id)} />
+                      <Evidence
+                        items={attachments.filter((a) => a.refundId === r.id)}
+                        url={attachmentUrl}
+                      />
                     </div>
                   ))}
 
-                  <Evidence items={attachments.filter((a) => a.paymentId === p.id)} />
+                  <Evidence
+                    items={attachments.filter((a) => a.paymentId === p.id)}
+                    url={attachmentUrl}
+                  />
                 </article>
               );
             })}

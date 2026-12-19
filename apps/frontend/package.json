@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:mvc": "node scripts/check-mvc.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

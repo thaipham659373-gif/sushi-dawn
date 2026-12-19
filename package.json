@@ -11,6 +11,7 @@
     "build": "npm run build -w @sushi/backend",
     "test": "npm run test -w @sushi/backend",
     "typecheck": "npm run typecheck -w @sushi/backend",
+    "check:mvc": "npm run check:mvc -w @sushi/backend && npm run check:mvc -w @sushi/frontend",
     "db:migrate": "npm run db:migrate -w @sushi/backend",
     "bootstrap": "npm run bootstrap -w @sushi/backend",
     "db:adopt-legacy": "npm run db:adopt-legacy -w @sushi/backend",

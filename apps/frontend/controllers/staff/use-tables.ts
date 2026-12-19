@@ -2,7 +2,7 @@
 
 import { useStaff } from '@/controllers/staff/StaffProvider';
 import * as PrintModel from '@/models/print.model';
-import { needsAttention } from '@/models/staff/table-status';
+import { needsAttention } from '@/views/staff/shared/table-status';
 import type { StaffTable } from '@/models/types/staff';
 import { useEffect, useState } from 'react';
 

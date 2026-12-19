@@ -56,7 +56,7 @@ models/        MODEL — dữ liệu và cách lấy dữ liệu, không có gia
                    auth (XT), device, table, visit, menu, order, request, chat, bill, print,
                    report, policy, bank-account, employee, event (SSE HT01/HT02)
   types/         kiểu dữ liệu trả về: guest.ts, staff.ts, manager.ts
-  staff/, manager/  dữ liệu tính sẵn: trạng thái bàn, gộp đơn, kỳ báo cáo, dữ liệu soạn chính sách / món
+  staff/, manager/  dữ liệu tính sẵn: gộp đơn, kỳ báo cáo, dữ liệu soạn chính sách / món
   errors.ts, local.ts, uuid.ts, banks.ts, password.ts
 controllers/   CONTROLLER — trạng thái màn hình và xử lý sự kiện (React hook useXxx)
   guest/         GuestProvider (phiên khách KH02 + SSE), use-menu, use-orders, use-bill, use-chat, use-entry…
@@ -66,7 +66,8 @@ controllers/   CONTROLLER — trạng thái màn hình và xử lý sự kiện 
 views/         VIEW — chỉ JSX + CSS: nhận dữ liệu từ controller, vẽ ra, gọi lại hàm khi người dùng bấm
   guest/         entry, menu, orders, bill, chat, ended, shell
   staff/         tables, table, open-visit, guest-time, devices, bill, orders, order, delivery,
-                 availability, payments, print-queue, paper, network, shell, shared
+                 availability, payments, print-queue, paper, network, shell,
+                 shared (table-status.ts: chữ / màu trạng thái bàn)
   manager/       overview, revenue, cash-flow, guests, times, invoices, menu, menu-groups, policies,
                  tables, bank, employees, settings, report, shell, shared
   shared/        Brand, Turnstile, login/LoginForm, SessionViews, format.ts (giờ, tiền), CSS dùng chung
@@ -90,7 +91,11 @@ Quy tắc:
 - View không gọi `api()` và không ghép đường dẫn API; chỉ dùng giá trị và hàm mà hook controller trả về.
 - Controller không tự ghép đường dẫn; gọi hàm trong `models/*.model.ts` (ví dụ `OrderModel.orderDetail(id)`).
 - Lệnh ghi của nhân viên / quản lý: Model trả một `Command` (method + path + body), controller gửi qua `useCommand` / `useManagerCommand` để bấm lại sau lỗi mạng không ghi trùng.
+- Model không import React, `views/` hay `controllers/`; `app/` chỉ có `page.tsx` / `layout.tsx`.
 - Thêm API mới: thêm hàm vào model phù hợp → gọi từ hook controller → hiển thị ở view.
+- Kiểm tra tự động: `npm run check:mvc` (ở thư mục gốc: kiểm cả backend lẫn frontend; script `scripts/check-mvc.mjs`).
+
+Backend (`apps/backend/src`) chia theo cùng ba lớp `models/` – `views/` – `controllers/`, cùng tên nhóm dữ liệu (`order`, `bill`/`invoice`, `menu`, `table`...). Bản đồ chung: [KIEN-TRUC-MVC.md](../../KIEN-TRUC-MVC.md).
 
 ### Các trang (đường dẫn trong `app/`) và màn hình
 
