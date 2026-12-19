@@ -1,3 +1,9 @@
+> Học mã nguồn: [Giải thích ngắn từng file backend](docs/DOC-TUNG-FILE.md).
+
+> **Ghi chú đọc file:** Hướng dẫn chung và các ghi chú lịch sử của backend. Đọc hướng dẫn kiến trúc mới → cấu hình môi trường → chọn lệnh chạy/kiểm tra phù hợp; các đoạn lịch sử có thể mô tả phiên bản cũ.
+
+> Cấu trúc backend đã được tổ chức lại theo MVC mở rộng (controller → service → repository). Xem [kiến trúc và hướng dẫn bảo trì](docs/ARCHITECTURE.md) và [bản đồ mã nguồn hiện tại](docs/FILES.md). API, cấu hình và database giữ nguyên. Các mô tả kiến trúc trong phần lịch sử bên dưới có thể dùng đường dẫn cũ.
+
 Cập nhật schema 31/10/2026: tên bảng/cột vật lý đã chuyển sang tiếng Việt không dấu. Đọc [hướng dẫn chuyển đổi](docs/DATABASE-VI.md) và [bảng đối chiếu](docs/DATABASE-NAMES.md). Các tên tiếng Anh trong phần mô tả lịch sử/API bên dưới là tên cũ hoặc trường JSON, không phải tên bảng hiện hành.
 
 Cập nhật 01/11/2026: đã bổ sung lớp API khớp 108 đường dẫn trong bộ api-v1 cho ba giao diện, giữ tương thích 79 endpoint legacy. Đọc [đối chiếu API UI](docs/UI-API-COVERAGE.md) và [OpenAPI UI](docs/ui-openapi.json). Các giới hạn ở phần cuối tài liệu cũ như chưa có cookie, upload ảnh món, hỗ trợ, xác nhận thu đủ riêng và đối chiếu giấy đã được thay bằng phần triển khai/giới hạn cụ thể trong tài liệu mới. Không đồng nghĩa mọi design gap của bộ nguồn đã được nghiệm thu.

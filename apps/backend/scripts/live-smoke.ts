@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/live-smoke.ts
+ * Vai trò: Kiểm tra nhẹ API bằng database đã cấu hình.
+ * Luồng: Tạo Express trên cổng tạm → kiểm tra kết nối và gọi các GET được liệt kê → lưu kết quả → đóng server/database.
+ */
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { connectDatabases } from '../src/repositories/database.js';

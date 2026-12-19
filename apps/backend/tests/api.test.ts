@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/api.test.ts
+ * Vai trò: Kiểm thử nghiệp vụ qua API legacy.
+ * Luồng: Dựng ba database thử và Express → tạo dữ liệu thử → kiểm tra quyền/lượt/đơn/bill/in → giải phóng tài nguyên.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';

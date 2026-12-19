@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/customer.ts
+ * Vai trò: Kiểm tra thông tin khách, chữ ký QR bàn và Turnstile.
+ * Luồng: Chuẩn hóa thông tin → kiểm tra khóa QR theo bàn → gửi token Turnstile để xác minh → trả dữ liệu hợp lệ hoặc lỗi.
+ * Điểm đọc: customerInformation, parseCustomer, tableKey, verifyTable, verifyTurnstile.
+ */
 import { z } from 'zod';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { digest } from '../utils/security.js';

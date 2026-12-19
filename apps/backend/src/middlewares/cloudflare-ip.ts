@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/middlewares/cloudflare-ip.ts
+ * Vai trò: Xác định IP khách khi đứng sau proxy Cloudflare tin cậy.
+ * Luồng: Kiểm tra IP kết nối có thuộc proxy tin cậy → kiểm tra header IP khách → cập nhật thông tin request hoặc từ chối.
+ * Điểm đọc: cloudflareClientIp.
+ */
 import { isIP } from 'node:net';
 import type { RequestHandler } from 'express';
 import ipaddr from 'ipaddr.js';

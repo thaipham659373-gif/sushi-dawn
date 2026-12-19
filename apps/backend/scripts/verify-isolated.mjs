@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/verify-isolated.mjs
+ * Vai trò: Kiểm thử với ba database PostgreSQL QA tạm.
+ * Luồng: Tạo database QA và storage tạm → chạy các bước kiểm tra bằng tiến trình con → ghi báo cáo → xóa riêng tài nguyên QA trong finally.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import '../dist/config/env.js';
 import pg from 'pg';
 import { spawn } from 'node:child_process';

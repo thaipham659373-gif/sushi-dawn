@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/domain.test.ts
+ * Vai trò: Kiểm thử các quy tắc và hàm độc lập.
+ * Luồng: Chuẩn bị dữ liệu nhỏ → gọi hàm tính tiền/ngày/mã hóa/cấu hình → so kết quả bằng assert.
+ */
 import { env, validateRuntimeConfig } from '../src/config/env.js';
 import test from 'node:test';
 import { normalizeQueryResult } from '../src/repositories/database.js';

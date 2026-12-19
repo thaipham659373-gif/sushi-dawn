@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/seed-dev.ts
+ * Vai trò: Tạo dữ liệu phục vụ chạy thử, chỉ dùng môi trường phát triển.
+ * Luồng: Chặn production → chuẩn bị tài khoản/cấu hình → gọi API tạo dữ liệu demo và lượt thử → in các link QR để mở giao diện.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 // Dữ liệu mẫu để chạy thử frontend trên máy (KHÔNG chạy trên database thật của quán):
 // 5 bàn B01–B05, 1 nhân viên, bảng giá, 1 máy in giả lập (để duyệt được đơn), mở lượt bàn B01,
 // rồi in link QR từng bàn. Chạy lại nhiều lần được: cái gì có rồi thì bỏ qua.

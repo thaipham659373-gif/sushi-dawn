@@ -1,3 +1,6 @@
+# GHI CHÚ ĐỌC MÃ — Dockerfile
+# Vai trò: Đóng gói backend thành container qua hai giai đoạn.
+# Luồng: Giai đoạn build cài thư viện và biên dịch → giai đoạn chạy lấy dist/dependency production → dùng user node và mở cổng 4000.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

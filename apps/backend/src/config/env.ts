@@ -1,3 +1,10 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/config/env.ts
+ * Vai trò: Đọc và kiểm tra cấu hình chạy từ biến môi trường.
+ * Luồng: Nạp cấu hình → chuyển giá trị sang kiểu cần dùng → xuất env → validateRuntimeConfig kiểm tra điều kiện khi khởi động.
+ * Lưu ý: Không ghi mật khẩu thật vào file này; cấu hình bí mật nằm ngoài mã nguồn.
+ * Điểm đọc: env, validateRuntimeConfig.
+ */
 import ipaddr from 'ipaddr.js';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';

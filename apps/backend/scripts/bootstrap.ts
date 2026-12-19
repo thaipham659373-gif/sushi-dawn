@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/bootstrap.ts
+ * Vai trò: Tạo tài khoản quản lý đầu tiên.
+ * Luồng: Đọc username/password từ môi trường → khóa quản trị tài khoản → yêu cầu bảng tài khoản rỗng → băm mật khẩu và tạo manager.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import { connectDatabases, one } from '../src/repositories/database.js';
 import { hashPassword } from '../src/utils/security.js';
 const db = connectDatabases();

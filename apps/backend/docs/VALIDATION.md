@@ -1,3 +1,5 @@
+> **Ghi chú đọc file:** Ghi chép kiểm chứng và giới hạn tại các thời điểm trước. Đọc thời điểm/phạm vi từng kết quả → phân biệt thử nghiệm PGlite với PostgreSQL/hardware thực tế.
+
 Cập nhật schema 31/10/2026: backend đã dùng bảng/cột tiếng Việt không dấu. Đọc [DATABASE-VI.md](DATABASE-VI.md) và [DATABASE-NAMES.md](DATABASE-NAMES.md). Các mục mô tả migration 001–004 bên dưới là lịch sử tiếng Anh được giữ checksum; migration 005 là bước đổi tên đang áp dụng.
 
 Cập nhật kiểm chứng ngày 01/11/2026: đã kết nối thật cả sushi_management, sushi_operations và sushi_finance tại localhost:5432 bằng cấu hình người dùng lưu trong .env. Đã áp dụng operations/006_ui_workflows.sql, operations/007_menu_outbox.sql và management/006_availability_clock.sql trên PostgreSQL thật. Các GET /health/live, /public/restaurant và /ui-openapi.json đều trả 200 khi app kết nối ba database này; kết quả an toàn ở [live-connection.json](live-connection.json). Không thêm tài khoản/món/giao dịch mẫu vào database người dùng để chạy kiểm thử.

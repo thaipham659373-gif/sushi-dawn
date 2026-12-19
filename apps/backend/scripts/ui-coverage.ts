@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/ui-coverage.ts
+ * Vai trò: Sinh tài liệu đối chiếu endpoint UI và legacy.
+ * Luồng: Đọc hai catalog → đối chiếu method/path và ánh xạ handler → ghi JSON, OpenAPI và Markdown.
+ */
 import { readFile, writeFile } from 'node:fs/promises';
 import { endpoints } from '../src/routes/catalog.js';
 import source from '../src/config/ui-catalog.json' with { type: 'json' };

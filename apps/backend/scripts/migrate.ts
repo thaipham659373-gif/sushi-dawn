@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/migrate.ts
+ * Vai trò: Áp dụng các thay đổi schema theo lịch sử.
+ * Luồng: Đọc SQL theo thứ tự ở từng database → tính checksum và khóa migration → bỏ qua file đã đúng hoặc chạy transaction → ghi ledger → đóng kết nối.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';

@@ -1,3 +1,5 @@
+> **Ghi chú đọc file:** Bảng đối chiếu tên định danh database. Tra tên cũ/tên mới → đối chiếu SQL với trường được chuẩn hóa trong repository.
+
 # Đối chiếu tên database, bảng và cột
 
 Ba database và schema buffet giữ nguyên. Tên vật lý dùng snake_case tiếng Việt không dấu. Các trường dùng chung được thống nhất: name → ten, code → ma, quantity → so_luong, active → dang_hoat_dong. API JSON, giá trị trạng thái, hash và snapshot lịch sử không bị đổi.

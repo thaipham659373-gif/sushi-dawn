@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/docs.ts
+ * Vai trò: Sinh tài liệu API legacy từ mã khai báo.
+ * Luồng: Đọc catalog/schema → tạo mô tả trường và endpoint → ghi API.md và OpenAPI vào docs.
+ */
 import { writeFile, mkdir } from 'node:fs/promises';
 import { endpoints } from '../src/routes/catalog.js';
 import { schemas } from '../src/validators/schemas.js';
@@ -84,7 +89,7 @@ let md =
   '\n';
 for (const e of endpoints) {
   const schema = jsonSchema(schemas[e.schema]);
-  const file = e.service === 'system' ? 'src/app.ts' : `src/services/${e.service}.ts`;
+  const file = e.service === 'system' ? 'src/controllers/legacy.controller.ts' : `src/services/${e.service}.ts`;
   const params = [...e.path.matchAll(/:([A-Za-z]+)/g)].map((m) => m[1]);
   md += `\n## ${e.method.toUpperCase()} /api/v1${e.path}\n\n**${e.summary}.** ${e.detail}\n\nQuyền: \`${e.permission}\`. Xử lý tại [${file}](../${file}), action \`${e.action}\`; đầu vào do [schemas.ts](../src/validators/schemas.ts) kiểm tra với schema \`${e.schema}\`.\n\n${params.length ? 'Tham số đường dẫn: ' + params.map((p) => '`' + p + '` (UUID)').join(', ') + '.' : 'Không có tham số đường dẫn.'} ${e.method === 'get' ? 'Không có request body.' : 'Request body phải là JSON; với schema empty gửi `{}`.'}\n\n`;
   const rows = fields(schema);

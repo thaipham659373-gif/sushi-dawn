@@ -1,33 +1,26 @@
-import { menuImageUrl } from './ui-common.js';
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/ui-management.ts
+ * Vai trò: Chuyển các API quản lý sang thao tác cấu hình và báo cáo.
+ * Luồng: Chọn ID → kiểm tra dữ liệu, phân trang hoặc ETag → gọi management/repository trong giao dịch phù hợp → trả dữ liệu cho UI.
+ * Điểm đọc: policyDetail, uiManagement.
+ */
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { obj, uid, text, amount } from '../validators/ui.js';
-import type { UIContext } from './ui-common.js';
-import { etag, match, page, pagination } from './ui-common.js';
-import { management } from './management.js';
-import { one } from '../repositories/database.js';
-import { receipt } from './context.js';
+import type { UIContext } from '../models/context.js';
+import * as queries from '../repositories/ui-management.repository.js';
 import { check } from '../utils/errors.js';
 import { schemas } from '../validators/schemas.js';
+import { obj, text, uid } from '../validators/ui.js';
+import { receipt } from './context.js';
 import { billView, finance } from './finance.js';
+import { management } from './management.js';
 import { reports } from './reports.js';
+import { etag, match, menuImageUrl, page, pagination } from './ui-common.js';
 export async function policyDetail(x: UIContext, id: string) {
-  const p = await one(x.db.management, 'SELECT * FROM buffet.phien_ban_chinh_sach WHERE ma_id=$1', [
-    id,
-  ]);
+  const p = await queries.findPhienBanChinhSachForPolicyDetail(x.db.management, [id]);
   check(p, 'Không thấy chính sách', 404);
-  p.rates = (
-    await x.db.management.query(
-      'SELECT * FROM buffet.muc_gia_chinh_sach WHERE phien_ban_chinh_sach_id=$1 ORDER BY loai_muc_gia,thoi_luong_phut,nhom_tuoi',
-      [id],
-    )
-  ).rows;
-  p.promotions = (
-    await x.db.management.query(
-      'SELECT * FROM buffet.khuyen_mai_chinh_sach WHERE phien_ban_chinh_sach_id=$1 ORDER BY khuyen_mai_bat_dau_luc',
-      [id],
-    )
-  ).rows;
+  p.rates = (await queries.listMucGiaChinhSachForPolicyDetail(x.db.management, [id])).rows;
+  p.promotions = (await queries.listKhuyenMaiChinhSachForPolicyDetail(x.db.management, [id])).rows;
   return p;
 }
 export async function uiManagement(id: string, x: UIContext): Promise<any> {
@@ -42,45 +35,27 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
       query: { ...x.query, limit: pg.limit + 1, offset: pg.offset },
     });
   if (id === 'CC01') {
-    const policy = await one(
-      m,
-      "SELECT * FROM buffet.phien_ban_chinh_sach WHERE trang_thai='published' AND hieu_luc_tu_luc<=now() ORDER BY hieu_luc_tu_luc DESC LIMIT 1",
-    );
+    const policy = await queries.findPhienBanChinhSachForCC01(m);
     return {
       restaurant: { name: 'Sushi Dawn', openingHours: '09:00–22:00' },
-      packages: policy
-        ? (
-            await m.query(
-              "SELECT loai_muc_gia,thoi_luong_phut,nhom_tuoi,so_tien_vnd FROM buffet.muc_gia_chinh_sach WHERE phien_ban_chinh_sach_id=$1 AND loai_muc_gia='package' ORDER BY thoi_luong_phut,nhom_tuoi",
-              [policy.id],
-            )
-          ).rows
-        : [],
+      packages: policy ? (await queries.listMucGiaChinhSachForCC01(m, [policy.id])).rows : [],
       promotionTerms: policy
-        ? (
-            await m.query(
-              'SELECT ten,khuyen_mai_bat_dau_luc,khuyen_mai_ket_thuc_luc,so_nguoi_toi_thieu,so_ve_mien FROM buffet.khuyen_mai_chinh_sach WHERE phien_ban_chinh_sach_id=$1',
-              [policy.id],
-            )
-          ).rows
+        ? (await queries.listKhuyenMaiChinhSachForCC01(m, [policy.id])).rows
         : [],
     };
   }
   if (['KH03', 'NV22', 'QL14'].includes(id)) {
     const guest = id === 'KH03';
     const rows = (
-      await m.query(
-        `SELECT d.*,g.ten AS group_name FROM buffet.mon_an d JOIN buffet.nhom_mon g ON g.ma_id=d.nhom_mon_id WHERE ($1::boolean=false OR (d.dang_hoat_dong AND g.dang_hoat_dong)) AND ($2::text IS NULL OR d.ten ILIKE $2) AND ($3::uuid IS NULL OR d.nhom_mon_id=$3) AND ($4::boolean IS NULL OR d.dang_hoat_dong=$4) AND ($5::boolean IS NULL OR d.con_mon=$5) ORDER BY d.thu_tu_hien_thi,d.ten,d.ma_id LIMIT $6 OFFSET $7`,
-        [
-          guest,
-          (x.query.search ?? x.query.q) ? '%' + (x.query.search ?? x.query.q) + '%' : null,
-          x.query.groupId ?? null,
-          x.query.active === undefined ? null : x.query.active === 'true',
-          x.query.available === undefined ? null : x.query.available === 'true',
-          pg.limit + 1,
-          pg.offset,
-        ],
-      )
+      await queries.listMonAnForUiManagement(m, [
+        guest,
+        (x.query.search ?? x.query.q) ? '%' + (x.query.search ?? x.query.q) + '%' : null,
+        x.query.groupId ?? null,
+        x.query.active === undefined ? null : x.query.active === 'true',
+        x.query.available === undefined ? null : x.query.available === 'true',
+        pg.limit + 1,
+        pg.offset,
+      ])
     ).rows;
     for (const r of rows) {
       delete r.updated_by;
@@ -95,15 +70,12 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return page(
       x,
       (
-        await m.query(
-          'SELECT * FROM buffet.nhom_mon WHERE ($1::boolean IS NULL OR dang_hoat_dong=$1) AND ($2::text IS NULL OR ten ILIKE $2) ORDER BY thu_tu_hien_thi,ma_id LIMIT $3 OFFSET $4',
-          [
-            x.query.active === undefined ? null : x.query.active === 'true',
-            x.query.search ? '%' + x.query.search + '%' : null,
-            pg.limit + 1,
-            pg.offset,
-          ],
-        )
+        await queries.listNhomMonForQL11(m, [
+          x.query.active === undefined ? null : x.query.active === 'true',
+          x.query.search ? '%' + x.query.search + '%' : null,
+          pg.limit + 1,
+          pg.offset,
+        ])
       ).rows.map((r) => ({ ...r, etag: etag(r) })),
     );
   if (id === 'QL12') return run('createGroup', schemas.group.parse(b));
@@ -111,21 +83,15 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return m.transaction((c) =>
       receipt(c, x, 'ui:' + id, async () => {
         const data = schemas.group.partial().parse(b);
-        const old = await one(c, 'SELECT * FROM buffet.nhom_mon WHERE ma_id=$1 FOR UPDATE', [
-          p.groupId,
-        ]);
+        const old = await queries.findNhomMonForUpdateForQL13(c, [p.groupId]);
         check(old, 'Không thấy nhóm', 404);
         match(x, old);
-        return one(
-          c,
-          'UPDATE buffet.nhom_mon SET ten=$2,thu_tu_hien_thi=$3,dang_hoat_dong=$4,cap_nhat_luc=clock_timestamp() WHERE ma_id=$1 RETURNING *',
-          [
-            p.groupId,
-            data.name ?? old.name,
-            data.sortOrder ?? old.sort_order,
-            data.active ?? old.active,
-          ],
-        );
+        return queries.updateNhomMonForQL13(c, [
+          p.groupId,
+          data.name ?? old.name,
+          data.sortOrder ?? old.sort_order,
+          data.active ?? old.active,
+        ]);
       }),
     );
   if (id === 'QL15') {
@@ -134,7 +100,7 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return run('createDish', schemas.dish.parse(rest));
   }
   if (id === 'QL16') {
-    const dish = await one(m, 'SELECT * FROM buffet.mon_an WHERE ma_id=$1', [p.dishId]);
+    const dish = await queries.findMonAnForQL16(m, [p.dishId]);
     check(dish, 'Không thấy món', 404);
     const version = etag(dish);
     const { image_storage_key, ...visible } = dish;
@@ -152,32 +118,21 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
         check(b.portionUnit === undefined || b.portionUnit === 'phần', 'Đơn vị phải là phần', 422);
         const { portionUnit, ...rest } = b;
         const data = schemas.dish.omit({ imageStorageKey: true }).partial().parse(rest);
-        const old = await one(c, 'SELECT * FROM buffet.mon_an WHERE ma_id=$1 FOR UPDATE', [
-          p.dishId,
-        ]);
+        const old = await queries.findMonAnForUpdateForQL17(c, [p.dishId]);
         check(old, 'Không thấy món', 404);
         match(x, old);
         if (data.groupId)
-          check(
-            await one(c, 'SELECT ma_id FROM buffet.nhom_mon WHERE ma_id=$1 AND dang_hoat_dong', [
-              data.groupId,
-            ]),
-            'Nhóm không hoạt động',
-          );
-        const r = await one(
-          c,
-          'UPDATE buffet.mon_an SET nhom_mon_id=$2,ten=$3,mo_ta=$4,quy_cach_phan=$5,thu_tu_hien_thi=$6,dang_hoat_dong=$7,phien_ban_noi_dung=phien_ban_noi_dung+1,nguoi_cap_nhat_id=$8,cap_nhat_luc=clock_timestamp() WHERE ma_id=$1 RETURNING *',
-          [
-            p.dishId,
-            data.groupId ?? old.menu_group_id,
-            data.name ?? old.name,
-            data.description === undefined ? old.description : data.description,
-            data.portionSpec ?? old.portion_spec,
-            data.sortOrder ?? old.sort_order,
-            data.active ?? old.active,
-            x.actor.id,
-          ],
-        );
+          check(await queries.findNhomMonForQL17(c, [data.groupId]), 'Nhóm không hoạt động');
+        const r = await queries.updateMonAnForQL17(c, [
+          p.dishId,
+          data.groupId ?? old.menu_group_id,
+          data.name ?? old.name,
+          data.description === undefined ? old.description : data.description,
+          data.portionSpec ?? old.portion_spec,
+          data.sortOrder ?? old.sort_order,
+          data.active ?? old.active,
+          x.actor.id,
+        ]);
         return { dish: r, etag: etag(r) };
       }),
     );
@@ -185,10 +140,11 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return page(
       x,
       (
-        await m.query(
-          'SELECT * FROM buffet.phien_ban_chinh_sach WHERE ($1::text IS NULL OR trang_thai=$1) ORDER BY hieu_luc_tu_luc DESC,ma_id LIMIT $2 OFFSET $3',
-          [x.query.status ?? null, pg.limit + 1, pg.offset],
-        )
+        await queries.listPhienBanChinhSachForQL20(m, [
+          x.query.status ?? null,
+          pg.limit + 1,
+          pg.offset,
+        ])
       ).rows,
     );
   if (id === 'QL21') {
@@ -233,11 +189,7 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
   if (id === 'QL23')
     return m.transaction((c) =>
       receipt(c, x, 'ui:' + id, async () => {
-        const old = await one(
-          c,
-          'SELECT * FROM buffet.phien_ban_chinh_sach WHERE ma_id=$1 FOR UPDATE',
-          [p.policyId],
-        );
+        const old = await queries.findPhienBanChinhSachForUpdateForQL23(c, [p.policyId]);
         check(old?.status === 'draft', 'Chỉ sửa nháp');
         const full = await policyDetail(
           { ...x, db: { ...db, management: { ...m, query: c.query } } },
@@ -284,35 +236,32 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
             'Tỷ lệ giá trẻ em sai',
           );
         }
-        await c.query(
-          'UPDATE buffet.phien_ban_chinh_sach SET ten=$2,tuoi_tre_em_duoi_muc=$3,phan_tram_gia_tre_em=$4 WHERE ma_id=$1',
-          [
-            p.policyId,
-            data.name ?? old.name,
-            data.childUnderAge ?? old.child_under_age,
-            data.childPayPercent ?? old.child_pay_percent,
-          ],
-        );
+        await queries.updatePhienBanChinhSachForQL23(c, [
+          p.policyId,
+          data.name ?? old.name,
+          data.childUnderAge ?? old.child_under_age,
+          data.childPayPercent ?? old.child_pay_percent,
+        ]);
         if (data.rates) {
-          await c.query('DELETE FROM buffet.muc_gia_chinh_sach WHERE phien_ban_chinh_sach_id=$1', [
-            p.policyId,
-          ]);
+          await queries.deleteMucGiaChinhSachForQL23(c, [p.policyId]);
           for (const r of rates)
-            await c.query(
-              'INSERT INTO buffet.muc_gia_chinh_sach(phien_ban_chinh_sach_id,loai_muc_gia,thoi_luong_phut,nhom_tuoi,so_tien_vnd) VALUES($1,$2,$3,$4,$5)',
-              [p.policyId, r.kind, r.minutes, r.age, r.amount],
-            );
+            await queries.insertMucGiaChinhSachForQL23(c, [
+              p.policyId,
+              r.kind,
+              r.minutes,
+              r.age,
+              r.amount,
+            ]);
         }
         if (data.promotions) {
-          await c.query(
-            'DELETE FROM buffet.khuyen_mai_chinh_sach WHERE phien_ban_chinh_sach_id=$1',
-            [p.policyId],
-          );
+          await queries.deleteKhuyenMaiChinhSachForQL23(c, [p.policyId]);
           for (const r of data.promotions)
-            await c.query(
-              'INSERT INTO buffet.khuyen_mai_chinh_sach(phien_ban_chinh_sach_id,ten,khuyen_mai_bat_dau_luc,khuyen_mai_ket_thuc_luc) VALUES($1,$2,$3,$4)',
-              [p.policyId, r.name, r.startsAt, r.endsAt],
-            );
+            await queries.insertKhuyenMaiChinhSachForQL23(c, [
+              p.policyId,
+              r.name,
+              r.startsAt,
+              r.endsAt,
+            ]);
         }
         return { id: p.policyId, updated: true };
       }),
@@ -320,11 +269,7 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
   if (id === 'QL24')
     return m.transaction((c) =>
       receipt(c, x, 'ui:' + id, async () => {
-        const old = await one(
-          c,
-          'SELECT * FROM buffet.phien_ban_chinh_sach WHERE ma_id=$1 FOR UPDATE',
-          [p.policyId],
-        );
+        const old = await queries.findPhienBanChinhSachForUpdateForQL23(c, [p.policyId]);
         check(old?.status === 'draft', 'Chỉ công bố bản nháp');
         match(
           x,
@@ -334,18 +279,11 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
           ),
         );
         const date = z.string().datetime({ offset: true }).parse(b.effectiveAt);
-        return one(
-          c,
-          "UPDATE buffet.phien_ban_chinh_sach SET trang_thai='published',cong_bo_luc=clock_timestamp(),hieu_luc_tu_luc=$2 WHERE ma_id=$1 RETURNING *",
-          [p.policyId, date],
-        );
+        return queries.updatePhienBanChinhSachForQL24(c, [p.policyId, date]);
       }),
     );
   if (id === 'QL25') {
-    const bank = await one(
-      db.finance,
-      'SELECT * FROM buffet.tai_khoan_nhan_tien WHERE dang_hoat_dong ORDER BY tao_luc DESC LIMIT 1',
-    );
+    const bank = await queries.findTaiKhoanNhanTienForQL25(db.finance);
     return { bankAccount: bank ?? null, etag: bank ? etag(bank) : null };
   }
   if (id === 'QL26')
@@ -368,21 +306,17 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
           422,
           'INVALID_BANK_ACCOUNT_NUMBER',
         );
-        await c.query("SELECT pg_advisory_xact_lock(hashtextextended('bank-config',0))");
-        const current = await one(
-          c,
-          'SELECT * FROM buffet.tai_khoan_nhan_tien WHERE dang_hoat_dong ORDER BY tao_luc DESC LIMIT 1 FOR UPDATE',
-        );
+        await queries.lockDatabaseForQL26(c);
+        const current = await queries.findTaiKhoanNhanTienForUpdateForQL26(c);
         if (current) match(x, current);
         else check(x.headers['if-none-match'] === '*', 'Tạo đầu tiên cần If-None-Match:*', 428);
-        await c.query(
-          'UPDATE buffet.tai_khoan_nhan_tien SET dang_hoat_dong=false WHERE dang_hoat_dong',
-        );
-        const row = await one(
-          c,
-          'INSERT INTO buffet.tai_khoan_nhan_tien(ten_ngan_hang,so_tai_khoan,chu_tai_khoan,ma_bin_ngan_hang) VALUES($1,$2,$3,$4) ON CONFLICT(ten_ngan_hang,so_tai_khoan) DO UPDATE SET chu_tai_khoan=excluded.chu_tai_khoan,ma_bin_ngan_hang=excluded.ma_bin_ngan_hang,dang_hoat_dong=true RETURNING *',
-          [b.bankName, b.accountNumber, b.accountHolder, b.bankBin],
-        );
+        await queries.updateTaiKhoanNhanTienForQL26(c);
+        const row = await queries.insertTaiKhoanNhanTienForQL26(c, [
+          b.bankName,
+          b.accountNumber,
+          b.accountHolder,
+          b.bankBin,
+        ]);
         return { bankAccount: row, etag: etag(row) };
       }),
     );
@@ -390,15 +324,12 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return page(
       x,
       (
-        await m.query(
-          "SELECT ma_id,ten_dang_nhap,ten_hien_thi,vai_tro,dang_hoat_dong,tao_luc,cap_nhat_luc FROM buffet.tai_khoan WHERE vai_tro='staff' AND ($1::boolean IS NULL OR dang_hoat_dong=$1) AND ($2::text IS NULL OR ten_hien_thi ILIKE $2 OR ten_dang_nhap ILIKE $2) ORDER BY tao_luc,ma_id LIMIT $3 OFFSET $4",
-          [
-            x.query.active === undefined ? null : x.query.active === 'true',
-            x.query.search ? '%' + x.query.search + '%' : null,
-            pg.limit + 1,
-            pg.offset,
-          ],
-        )
+        await queries.listTaiKhoanForQL27(m, [
+          x.query.active === undefined ? null : x.query.active === 'true',
+          x.query.search ? '%' + x.query.search + '%' : null,
+          pg.limit + 1,
+          pg.offset,
+        ])
       ).rows.map((r) => ({ ...r, etag: etag(r) })),
     );
   if (id === 'QL28')
@@ -415,34 +346,21 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return m.transaction((c) =>
       receipt(c, x, 'ui:' + id, async () => {
         const data = obj({ displayName: text.optional(), active: z.boolean().optional() }).parse(b);
-        const row = await one(
-          c,
-          "SELECT ma_id,ten_dang_nhap,ten_hien_thi,vai_tro,dang_hoat_dong,tao_luc,cap_nhat_luc FROM buffet.tai_khoan WHERE ma_id=$1 AND vai_tro='staff' FOR UPDATE",
-          [p.accountId],
-        );
+        const row = await queries.findTaiKhoanForUpdateForQL29(c, [p.accountId]);
         check(row, 'Không thấy nhân viên', 404);
         match(x, row);
         const active = data.active ?? row.active;
-        await c.query(
-          'UPDATE buffet.tai_khoan SET ten_hien_thi=$2,dang_hoat_dong=$3,khoa_luc=CASE WHEN $3 THEN NULL ELSE clock_timestamp() END,cap_nhat_luc=clock_timestamp() WHERE ma_id=$1',
-          [p.accountId, data.displayName ?? row.display_name, active],
-        );
-        if (!active)
-          await c.query(
-            'UPDATE buffet.phien_dang_nhap SET thu_hoi_luc=clock_timestamp() WHERE tai_khoan_id=$1 AND thu_hoi_luc IS NULL',
-            [p.accountId],
-          );
+        await queries.updateTaiKhoanForQL29(c, [
+          p.accountId,
+          data.displayName ?? row.display_name,
+          active,
+        ]);
+        if (!active) await queries.updatePhienDangNhapForQL29(c, [p.accountId]);
         return { id: p.accountId, active };
       }),
     );
   if (id === 'QL30') {
-    check(
-      await one(m, "SELECT ma_id FROM buffet.tai_khoan WHERE ma_id=$1 AND vai_tro='staff'", [
-        p.accountId,
-      ]),
-      'Không thấy nhân viên',
-      404,
-    );
+    check(await queries.findTaiKhoanForQL30(m, [p.accountId]), 'Không thấy nhân viên', 404);
     return run('password', schemas.password.parse({ password: b.newPassword }));
   }
   if (id === 'QL07') {
@@ -456,43 +374,29 @@ export async function uiManagement(id: string, x: UIContext): Promise<any> {
     return page(
       x,
       (
-        await db.finance.query(
-          'SELECT ma_id,luot_buffet_id,ma_hoa_don,trang_thai,tong_tien_phai_thu_vnd,thu_du_luc,tao_luc FROM buffet.hoa_don WHERE ($1::text IS NULL OR trang_thai=$1) AND ($2::text IS NULL OR ma_hoa_don ILIKE $2) AND ($5::timestamptz IS NULL OR COALESCE(thu_du_luc,chot_bill_luc,tao_luc)>=$5) AND ($6::timestamptz IS NULL OR COALESCE(thu_du_luc,chot_bill_luc,tao_luc)<$6) ORDER BY tao_luc DESC,ma_id LIMIT $3 OFFSET $4',
-          [
-            x.query.status ?? null,
-            x.query.invoiceCode ? '%' + x.query.invoiceCode + '%' : null,
-            pg.limit + 1,
-            pg.offset,
-            x.query.fromBusinessDate ? x.query.fromBusinessDate + 'T09:00:00+07:00' : null,
-            x.query.toBusinessDate
-              ? new Date(
-                  new Date(x.query.toBusinessDate + 'T09:00:00+07:00').getTime() + 86400000,
-                ).toISOString()
-              : null,
-          ],
-        )
+        await queries.listHoaDonForQL07(db.finance, [
+          x.query.status ?? null,
+          x.query.invoiceCode ? '%' + x.query.invoiceCode + '%' : null,
+          pg.limit + 1,
+          pg.offset,
+          x.query.fromBusinessDate ? x.query.fromBusinessDate + 'T09:00:00+07:00' : null,
+          x.query.toBusinessDate
+            ? new Date(
+                new Date(x.query.toBusinessDate + 'T09:00:00+07:00').getTime() + 86400000,
+              ).toISOString()
+            : null,
+        ])
       ).rows,
     );
   }
   if (id === 'QL08') {
-    const inv = await one(db.finance, 'SELECT luot_buffet_id FROM buffet.hoa_don WHERE ma_id=$1', [
-      p.invoiceId,
-    ]);
+    const inv = await queries.findHoaDonForQL08(db.finance, [p.invoiceId]);
     check(inv, 'Không thấy bill', 404);
     return {
       bill: await billView(x, inv.visit_id),
-      refunds: (
-        await db.finance.query(
-          'SELECT * FROM buffet.khoan_hoan_tien WHERE hoa_don_id=$1 ORDER BY ghi_nhan_luc',
-          [p.invoiceId],
-        )
-      ).rows,
-      corrections: (
-        await db.finance.query(
-          'SELECT * FROM buffet.hieu_chinh_khoan_thanh_toan WHERE hoa_don_id=$1 ORDER BY ghi_nhan_luc',
-          [p.invoiceId],
-        )
-      ).rows,
+      refunds: (await queries.listKhoanHoanTienForQL08(db.finance, [p.invoiceId])).rows,
+      corrections: (await queries.listHieuChinhKhoanThanhToanForQL08(db.finance, [p.invoiceId]))
+        .rows,
       attachments: await finance('attachments', { ...x, query: { limit: 100, offset: 0 } }),
     };
   }

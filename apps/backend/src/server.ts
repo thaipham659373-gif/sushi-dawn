@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/server.ts
+ * Vai trò: Điểm khởi động backend.
+ * Luồng: Kiểm tra môi trường → mở ba database → tạo Express và nghe HTTP → chạy outbox mỗi 3 giây → đóng kết nối khi dừng.
+ */
 import { createApp } from './app.js';
 import { env, validateRuntimeConfig } from './config/env.js';
 import { connectDatabases } from './repositories/database.js';

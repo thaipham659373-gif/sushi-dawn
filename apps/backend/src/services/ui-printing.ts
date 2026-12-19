@@ -1,11 +1,17 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/ui-printing.ts
+ * Vai trò: Adapter UI và print agent cho hàng đợi in.
+ * Luồng: Chọn ID → kiểm tra công việc, claim/lease/quyền → gọi nghiệp vụ in hoặc ghi đối chiếu → trả công việc/tài liệu/kết quả.
+ * Điểm đọc: uiPrinting.
+ */
 import { z } from 'zod';
-import type { UIContext } from './ui-common.js';
-import { pagination, page } from './ui-common.js';
-import { one } from '../repositories/database.js';
+import type { UIContext } from '../models/context.js';
+import * as queries from '../repositories/ui-printing.repository.js';
+import { check } from '../utils/errors.js';
+import { obj, text, uid } from '../validators/ui.js';
 import { receipt } from './context.js';
 import { printing } from './printing.js';
-import { check } from '../utils/errors.js';
-import { obj, uid, text } from '../validators/ui.js';
+import { page, pagination } from './ui-common.js';
 export async function uiPrinting(id: string, x: UIContext): Promise<any> {
   const { db, params: p, body: b, actor: a } = x,
     o = db.operations,
@@ -14,34 +20,25 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
     return page(
       x,
       (
-        await o.query(
-          'SELECT ma_id,don_goi_mon_id,hoa_don_id,phien_ban_hoa_don,loai_tai_lieu,trang_thai,tao_luc,ket_thuc_luc,du_dieu_kien_thu_lai,la_in_lai FROM buffet.cong_viec_in WHERE ($1::text IS NULL OR trang_thai=$1) AND ($2::text IS NULL OR loai_tai_lieu=$2) ORDER BY tao_luc DESC,ma_id LIMIT $3 OFFSET $4',
-          [x.query.status ?? null, x.query.documentType ?? null, pg.limit + 1, pg.offset],
-        )
+        await queries.listCongViecInForNV41(o, [
+          x.query.status ?? null,
+          x.query.documentType ?? null,
+          pg.limit + 1,
+          pg.offset,
+        ])
       ).rows,
     );
   if (id === 'NV42') {
-    const job = await one(o, 'SELECT * FROM buffet.cong_viec_in WHERE ma_id=$1', [p.printJobId]);
+    const job = await queries.findCongViecInForNV42(o, [p.printJobId]);
     check(job, 'Không thấy phiếu', 404);
     return {
       job,
-      attempts: (
-        await o.query('SELECT * FROM buffet.lan_thu_in WHERE cong_viec_in_id=$1 ORDER BY lan_thu', [
-          job.id,
-        ])
-      ).rows,
-      resolutions: (
-        await o.query(
-          'SELECT * FROM buffet.doi_chieu_ket_qua_in WHERE cong_viec_in_id=$1 ORDER BY ghi_nhan_luc',
-          [job.id],
-        )
-      ).rows,
+      attempts: (await queries.listLanThuInForNV42(o, [job.id])).rows,
+      resolutions: (await queries.listDoiChieuKetQuaInForNV42(o, [job.id])).rows,
     };
   }
   if (id === 'NV43') {
-    const job = await one(o, 'SELECT trang_thai FROM buffet.cong_viec_in WHERE ma_id=$1', [
-      p.printJobId,
-    ]);
+    const job = await queries.findCongViecInForNV43(o, [p.printJobId]);
     check(job, 'Không thấy phiếu', 404);
     if (job.status === 'unknown')
       check(b.paperChecked === true, 'Phải kiểm tra giấy trước khi in lại', 422);
@@ -59,9 +56,7 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
           reason: text,
           paperChecked: z.literal(true),
         }).parse(b);
-        const job = await one(c, 'SELECT * FROM buffet.cong_viec_in WHERE ma_id=$1 FOR UPDATE', [
-          p.printJobId,
-        ]);
+        const job = await queries.findCongViecInForUpdateForNV44(c, [p.printJobId]);
         check(job, 'Không thấy phiếu', 404);
         check(
           job.status === 'unknown' ||
@@ -69,23 +64,18 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
               new Date(job.lease_expires_at).getTime() < Date.now()),
           'Phiếu còn lease hoặc chưa cần đối chiếu',
         );
-        await c.query(
-          "UPDATE buffet.lan_thu_in SET trang_thai='unknown',ket_thuc_luc=clock_timestamp() WHERE cong_viec_in_id=$1 AND trang_thai IN ('claimed','sending')",
-          [job.id],
-        );
-        await c.query(
-          'INSERT INTO buffet.doi_chieu_ket_qua_in(cong_viec_in_id,ket_qua,ly_do,nhan_vien_id) VALUES($1,$2,$3,$4)',
-          [job.id, data.observedResult, data.reason, a.id],
-        );
-        return one(
-          c,
-          'UPDATE buffet.cong_viec_in SET trang_thai=$2,du_dieu_kien_thu_lai=$3,ket_thuc_luc=clock_timestamp() WHERE ma_id=$1 RETURNING ma_id,trang_thai',
-          [
-            job.id,
-            data.observedResult === 'printed' ? 'printed' : 'failed',
-            data.observedResult === 'not_printed',
-          ],
-        );
+        await queries.updateLanThuInForNV44(c, [job.id]);
+        await queries.insertDoiChieuKetQuaInForNV44(c, [
+          job.id,
+          data.observedResult,
+          data.reason,
+          a.id,
+        ]);
+        return queries.updateCongViecInForNV44(c, [
+          job.id,
+          data.observedResult === 'printed' ? 'printed' : 'failed',
+          data.observedResult === 'not_printed',
+        ]);
       }),
     );
   if (id === 'IN01')
@@ -98,10 +88,7 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
             .max(100),
           reportedAt: z.string().datetime({ offset: true }),
         }).parse(b);
-        await c.query(
-          'UPDATE buffet.tac_nhan_in SET truy_cap_gan_nhat_luc=clock_timestamp() WHERE ma_id=$1',
-          [a.id],
-        );
+        await queries.updateTacNhanInForIN01(c, [a.id]);
         return { serverTime: new Date().toISOString() };
       }),
     );
@@ -115,27 +102,21 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
   }
   let jobId = p.printJobId;
   if (p.attemptId) {
-    const at = await one(o, 'SELECT * FROM buffet.lan_thu_in WHERE ma_id=$1', [p.attemptId]);
+    const at = await queries.findLanThuInForUiPrinting(o, [p.attemptId]);
     check(at && at.print_agent_id === a.id, 'Không thấy lần thử của agent', 404);
     jobId = at.print_job_id;
   }
   if (id === 'IN03' || id === 'IN04' || id === 'IN05')
     return o.transaction(async (c) => {
       const execute = async () => {
-        const job = await one(c, 'SELECT * FROM buffet.cong_viec_in WHERE ma_id=$1 FOR UPDATE', [
-          jobId,
-        ]);
+        const job = await queries.findCongViecInForUpdateForNV44(c, [jobId]);
         check(job && job.claimed_by_agent_id === a.id, 'Phiếu không thuộc agent', 403);
         check(
           ['claimed', 'sending'].includes(job.status) &&
             new Date(job.lease_expires_at).getTime() > Date.now(),
           'Lease không còn hiệu lực',
         );
-        const at = await one(
-          c,
-          "SELECT * FROM buffet.lan_thu_in WHERE cong_viec_in_id=$1 AND tac_nhan_in_id=$2 AND trang_thai IN ('claimed','sending') ORDER BY lan_thu DESC LIMIT 1",
-          [job.id, a.id],
-        );
+        const at = await queries.findLanThuInForIN03(c, [job.id, a.id]);
         check(at, 'Không thấy claim hiện tại');
         if (id === 'IN03')
           return {
@@ -146,10 +127,7 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
         check(b.claimId === at.id, 'Claim cũ hoặc thuộc agent khác', 409, 'STALE_CLAIM');
         if (id === 'IN04') {
           check(job.status === 'claimed', 'Chỉ gia hạn khi chưa sending');
-          await c.query(
-            "UPDATE buffet.cong_viec_in SET het_han_nhan_viec_luc=clock_timestamp()+interval '2 minutes' WHERE ma_id=$1",
-            [job.id],
-          );
+          await queries.updateCongViecInForIN04(c, [job.id]);
           return { claimId: at.id, renewed: true };
         }
         check(Number(b.attemptNo) === at.attempt_no, 'Số lần thử không khớp');
@@ -158,7 +136,7 @@ export async function uiPrinting(id: string, x: UIContext): Promise<any> {
       return id === 'IN03' ? execute() : receipt(c, x, 'ui:' + id, execute);
     });
   if (id === 'IN06' || id === 'IN07') {
-    const at = await one(o, 'SELECT * FROM buffet.lan_thu_in WHERE ma_id=$1', [p.attemptId]);
+    const at = await queries.findLanThuInForUiPrinting(o, [p.attemptId]);
     check(
       at && at.print_agent_id === a.id && b.claimId === at.id,
       'Claim không khớp',

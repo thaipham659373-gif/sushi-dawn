@@ -1,26 +1,21 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Context } from './context.js';
-import type { Connection } from '../repositories/database.js';
-import { one } from '../repositories/database.js';
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/ui-common.ts
+ * Vai trò: Tiện ích nghiệp vụ chung cho hợp đồng UI.
+ * Luồng: Tạo/kiểm tra CSRF, cursor và ETag → kiểm tra phiên bản bill khi ghi → tra biên nhận đúng actor khi cần khôi phục kết quả lệnh.
+ * Điểm đọc: sign, csrf, pagination, page, etag (và các hàm bên dưới).
+ */
+import { createHmac } from 'node:crypto';
+import type { Context, UIContext } from '../models/context.js';
+import type { Connection } from '../models/database.js';
+import * as queries from '../repositories/ui-common.repository.js';
 import { check } from '../utils/errors.js';
-import { digest, canonical, decryptReceipt } from '../utils/security.js';
-export type UIContext = Context & { headers: Record<string, string | undefined> };
+import { canonical, decryptReceipt, digest } from '../utils/security.js';
+import { camel } from '../utils/serialization.js';
+export type { UIContext } from '../models/context.js';
+export { camel } from '../utils/serialization.js';
 export const sign = (s: string) =>
   createHmac('sha256', process.env.RECEIPT_ENCRYPTION_KEY!).update(s).digest('base64url');
 export const csrf = (raw: string) => sign('csrf:' + raw);
-export const camel = (v: any): any =>
-  v instanceof Date
-    ? v.toISOString()
-    : Array.isArray(v)
-      ? v.map(camel)
-      : v && typeof v === 'object' && !Buffer.isBuffer(v)
-        ? Object.fromEntries(
-            Object.entries(v).map(([k, x]) => [
-              k.replace(/_([a-z])/g, (_, c) => c.toUpperCase()),
-              camel(x),
-            ]),
-          )
-        : v;
 export function pagination(x: UIContext) {
   const limit = x.query.limit === undefined ? 20 : Number(x.query.limit);
   check(Number.isInteger(limit) && limit > 0 && limit <= 100, 'limit phải từ 1 đến 100', 400);
@@ -59,7 +54,7 @@ export function match(x: UIContext, row: any, required = true) {
     );
 }
 export async function invoiceRevision(c: Connection, id: string, revision: any) {
-  const i = await one(c, 'SELECT * FROM buffet.hoa_don WHERE ma_id=$1 FOR UPDATE', [id]);
+  const i = await queries.findHoaDonForUpdateForInvoiceRevision(c, [id]);
   check(i, 'Không thấy bill', 404);
   check(
     Number.isInteger(revision) && i.checkout_revision === revision,
@@ -109,11 +104,9 @@ export async function commandResult(x: UIContext, operation: string, key: string
     'ui:' + operation,
   ];
   const scope = `${x.actor.kind}:${x.actor.id}:${found[1]}:${key}`;
-  const r = await one(
-    x.db[found[0] as keyof Context['db']],
-    'SELECT phan_hoi_json FROM buffet.bien_nhan_api WHERE pham_vi=$1',
-    [scope],
-  );
+  const r = await queries.findBienNhanApiForCommandResult(x.db[found[0] as keyof Context['db']], [
+    scope,
+  ]);
   check(r, 'Chưa có kết quả lệnh của chủ thể này', 404);
   return {
     operation,

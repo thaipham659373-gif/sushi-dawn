@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/ui.test.ts
+ * Vai trò: Kiểm thử hợp đồng UI và luồng vận hành chính.
+ * Luồng: Dựng database/server thử → gọi API bằng cookie/CSRF → kiểm tra QR, ảnh, đơn, tiền, giấy, in, SSE và route → dọn tài nguyên.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';

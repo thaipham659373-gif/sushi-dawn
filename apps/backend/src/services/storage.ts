@@ -1,10 +1,16 @@
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/storage.ts
+ * Vai trò: Lưu và đọc file chứng từ riêng tư.
+ * Luồng: Kiểm tra base64/dung lượng/định dạng → ghi file bằng khóa UUID → ghi metadata qua repository; khi đọc kiểm tra khóa trước khi lấy file.
+ * Điểm đọc: evidence, readEvidence.
+ */
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { randomUUID, createHash } from 'node:crypto';
 import { env } from '../config/env.js';
+import type { Connection } from '../models/database.js';
+import { insertEvidence } from '../repositories/storage.repository.js';
 import { check } from '../utils/errors.js';
-import type { Connection } from '../repositories/database.js';
-import { columnNames } from '../repositories/row-names.js';
 export async function evidence(
   c: Connection,
   data: any,
@@ -31,10 +37,14 @@ export async function evidence(
   await mkdir(env.storage, { recursive: true });
   await writeFile(join(env.storage, key), bytes, { flag: 'wx', mode: 0o600 });
   // A rollback may leave an unreferenced file; never expose the directory statically.
-  await c.query(
-    `INSERT INTO buffet.tep_chung_tu(${columnNames[owner]},khoa_luu_tru_rieng,loai_tap_tin,kich_thuoc_byte,ma_bam_sha256,nguoi_tai_len_id) VALUES($1,$2,$3,$4,$5,$6)`,
-    [id, key, data.mediaType, bytes.length, createHash('sha256').update(bytes).digest(), actorId],
-  );
+  await insertEvidence(c, owner, [
+    id,
+    key,
+    data.mediaType,
+    bytes.length,
+    createHash('sha256').update(bytes).digest(),
+    actorId,
+  ]);
 }
 export async function readEvidence(key: string) {
   check(/^[0-9a-f-]{36}$/.test(key), 'Khóa lưu trữ không hợp lệ', 400);

@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/repositories/row-names.ts
+ * Vai trò: Đối chiếu tên bảng/cột tiếng Anh với tên vật lý tiếng Việt.
+ * Luồng: Tra bảng ánh xạ → chuẩn hóa khóa của dòng kết quả SQL → service tiếp tục dùng tên trường thống nhất.
+ * Điểm đọc: columnNames, normalizeRows.
+ */
 // Physical Vietnamese identifiers -> stable existing API/domain row properties.
 export const columnNames: Record<string, string> = {
   id: 'ma_id',

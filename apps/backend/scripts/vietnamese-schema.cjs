@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/vietnamese-schema.cjs
+ * Vai trò: Công cụ chuyển đổi schema/tên định danh dùng một lần.
+ * Luồng: Đọc tài liệu ánh xạ → phân tích SQL/mã nguồn → sinh các bản chuyển đổi và đối chiếu → ghi file kết quả.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 // One-time, reviewable transformation. Historical migrations remain byte-for-byte unchanged.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ts=require('typescript');

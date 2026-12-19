@@ -1,3 +1,5 @@
+> **Ghi chú đọc file:** Hướng dẫn chuyển schema sang tên tiếng Việt không dấu. Đọc phạm vi đổi tên → đối chiếu migration và dữ liệu → sử dụng hướng dẫn phù hợp với trạng thái database.
+
 # Database tiếng Việt không dấu và cách chuyển đổi
 
 Ba tên database giữ nguyên: `sushi_management`, `sushi_operations`, `sushi_finance`; schema vẫn là `buffet`. Không phải tạo database mang tên mới hoặc đổi DATABASE_URL chỉ vì đổi tên bảng. Backend đã sửa câu SQL sang bảng/cột tiếng Việt, ví dụ `buffet.tai_khoan`, `buffet.luot_buffet`, `buffet.hoa_don`. Bộ chuyển kết quả tại `src/repositories/row-names.ts` giữ tên trường JSON và đối tượng nghiệp vụ hiện có để frontend/cách gọi API không bị đổi theo tên vật lý.

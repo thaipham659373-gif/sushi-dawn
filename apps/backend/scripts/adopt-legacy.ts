@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/adopt-legacy.ts
+ * Vai trò: Ghi nhận database cũ cài thủ công vào lịch sử migration.
+ * Luồng: Đọc SQL 001 → đối chiếu schema cũ và ledger → ghi checksum 001 nếu phù hợp → đóng kết nối.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { connectDatabases } from '../src/repositories/database.js';

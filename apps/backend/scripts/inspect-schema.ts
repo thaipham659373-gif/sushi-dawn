@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/inspect-schema.ts
+ * Vai trò: Xem bảng và lịch sử migration của database hiện tại.
+ * Luồng: Kết nối từng database → đọc information_schema và api_migrations → in danh sách bảng/checksum → đóng kết nối.
+ */
 import { connectDatabases } from '../src/repositories/database.js';
 const db = connectDatabases();
 try {

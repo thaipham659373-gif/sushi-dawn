@@ -1,22 +1,15 @@
-import type { Connection, Databases, Row } from '../repositories/database.js';
-import { one } from '../repositories/database.js';
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/context.ts
+ * Vai trò: Các hàng rào giao dịch dùng chung: chống ghi trùng và khóa lượt.
+ * Luồng: receipt khóa key, so hash và đọc/lưu kết quả; lockVisit khóa lượt; assertMutable kiểm tra lượt, bill và thời hạn.
+ * Điểm đọc: receipt, lockVisit, paymentRequested, assertMutable.
+ */
+import type { Context } from '../models/context.js';
+import type { Connection } from '../models/database.js';
+import * as queries from '../repositories/context.repository.js';
 import { check } from '../utils/errors.js';
-import { canonical, digest, encryptReceipt, decryptReceipt } from '../utils/security.js';
-export interface Actor {
-  kind: 'account' | 'device' | 'agent';
-  id: string;
-  role?: 'staff' | 'manager';
-  visitId?: string;
-  sessionId?: string;
-}
-export interface Context {
-  db: Databases;
-  actor: Actor;
-  body: Row;
-  params: Record<string, string>;
-  query: Row;
-  key?: string;
-}
+import { canonical, decryptReceipt, digest, encryptReceipt } from '../utils/security.js';
+export type { Actor, Context } from '../models/context.js';
 export async function receipt(
   c: Connection,
   x: Context,
@@ -25,39 +18,34 @@ export async function receipt(
 ) {
   check(x.key, 'Thiếu Idempotency-Key UUID', 400, 'IDEMPOTENCY_REQUIRED');
   const scope = `${x.actor.kind}:${x.actor.id}:${operation}:${x.key}`;
-  await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [scope]);
+  await queries.lockDatabaseForReceipt(c, [scope]);
   const hash = digest(canonical({ body: x.body, params: x.params }));
-  const old = await one(c, 'SELECT * FROM buffet.bien_nhan_api WHERE pham_vi=$1', [scope]);
+  const old = await queries.findBienNhanApiForReceipt(c, [scope]);
   if (old) {
     check(Buffer.from(old.request_hash).equals(hash), 'Idempotency-Key đã dùng với nội dung khác');
     return decryptReceipt(old.response);
   }
   const response = await fn();
-  await c.query(
-    'INSERT INTO buffet.bien_nhan_api(pham_vi,ma_bam_yeu_cau,phan_hoi_json) VALUES($1,$2,$3)',
-    [scope, hash, JSON.stringify(encryptReceipt(response))],
-  );
+  await queries.insertBienNhanApiForReceipt(c, [
+    scope,
+    hash,
+    JSON.stringify(encryptReceipt(response)),
+  ]);
   return response;
 }
 export async function lockVisit(c: Connection, id: string, open = true) {
-  const v = await one(c, 'SELECT * FROM buffet.luot_buffet WHERE ma_id=$1 FOR UPDATE', [id]);
+  const v = await queries.findLuotBuffetForUpdateForLockVisit(c, [id]);
   check(v, 'Không tìm thấy lượt', 404);
   if (open) check(v.status === 'open', 'Lượt đã đóng');
   return v;
 }
 export function paymentRequested(c: Connection, visitId: string) {
-  return one(c, 'SELECT * FROM buffet.yeu_cau_thanh_toan WHERE luot_buffet_id=$1 LIMIT 1', [
-    visitId,
-  ]);
+  return queries.findYeuCauThanhToanForPaymentRequested(c, [visitId]);
 }
 
 export async function assertMutable(x: Context, c: Connection, id: string, deadline = false) {
   const v = await lockVisit(c, id);
-  const invoice = await one(
-    x.db.finance,
-    'SELECT trang_thai FROM buffet.hoa_don WHERE luot_buffet_id=$1',
-    [id],
-  );
+  const invoice = await queries.findHoaDonForAssertMutable(x.db.finance, [id]);
   check(!invoice || invoice.status === 'draft', 'Bill đã chốt hoặc đã thu đủ');
   if (deadline)
     check(!(await paymentRequested(c, id)), 'Lượt đã yêu cầu thanh toán', 409, 'PAYMENT_REQUESTED');

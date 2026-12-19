@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/verify-browser.ts
+ * Vai trò: Kiểm thử luồng giao diện bằng Playwright.
+ * Luồng: Chọn PGlite hoặc database QA → chuẩn bị dữ liệu/server/frontend → điều khiển trình duyệt kiểm tra luồng → lưu kết quả và dọn tài nguyên.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';

@@ -1,13 +1,18 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/ui-paper.ts
+ * Vai trò: Xem trước và nhập đối chiếu chứng từ giấy.
+ * Luồng: Kiểm tra loại lệnh và payload → preview kiểm tra sơ bộ → commit kiểm tra lại, chạy nghiệp vụ và lưu nguồn giấy/biên nhận.
+ * Điểm đọc: uiPaper.
+ */
 import { z } from 'zod';
-import { obj, uid, text, count, amount } from '../validators/ui.js';
-import type { UIContext } from './ui-common.js';
-import { operations } from './operations.js';
-import { uiOperations } from './ui-operations.js';
-import { uiFinance } from './ui-finance.js';
-import { one } from '../repositories/database.js';
-import { lockVisit, assertMutable, receipt } from './context.js';
+import type { UIContext } from '../models/context.js';
+import * as queries from '../repositories/ui-paper.repository.js';
 import { check } from '../utils/errors.js';
-import { digest, canonical, encryptReceipt, decryptReceipt } from '../utils/security.js';
+import { canonical, decryptReceipt, digest, encryptReceipt } from '../utils/security.js';
+import { amount, count, obj, text, uid } from '../validators/ui.js';
+import { assertMutable, lockVisit, receipt } from './context.js';
+import { operations } from './operations.js';
+import { uiFinance } from './ui-finance.js';
 const commandSchemas = {
   open_visit: obj({
     tableId: uid,
@@ -82,11 +87,7 @@ export async function uiPaper(id: string, x: UIContext) {
   }).parse(x.body);
   const command = commandSchemas[data.commandType].parse(data.command) as any;
   check(+new Date(data.actualOccurredAt) <= Date.now(), 'Thời điểm giấy nằm trong tương lai', 422);
-  const exists = await one(
-    x.db.operations,
-    'SELECT * FROM buffet.doi_chieu_giay WHERE ma_doi_chieu=$1',
-    [data.offlineReference],
-  );
+  const exists = await queries.findDoiChieuGiayForUiPaper(x.db.operations, [data.offlineReference]);
   const hash = digest(canonical(data)),
     keyBytes = digest('paper:' + data.offlineReference)
       .toString('hex')
@@ -105,9 +106,7 @@ export async function uiPaper(id: string, x: UIContext) {
   if (exists && (!Buffer.from(exists.noi_dung_hash).equals(hash) || exists.staff_id !== x.actor.id))
     issues.push('Mã phiếu đã được người khác hoặc nội dung khác sử dụng');
   if (command.visitId) {
-    const visit = await one(x.db.operations, 'SELECT * FROM buffet.luot_buffet WHERE ma_id=$1', [
-      command.visitId,
-    ]);
+    const visit = await queries.findLuotBuffetForUiPaper(x.db.operations, [command.visitId]);
     if (!visit) issues.push('Không tìm thấy lượt');
     else if (new Date(visit.opened_at) > new Date(data.actualOccurredAt))
       issues.push('Thời điểm giấy trước giờ mở lượt');
@@ -122,12 +121,8 @@ export async function uiPaper(id: string, x: UIContext) {
   check(!issues.length, issues.join('; '));
   if (exists?.status === 'completed') return decryptReceipt(exists.ket_qua_json);
   await x.db.operations.transaction(async (c) => {
-    await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
-      'paper:' + data.offlineReference,
-    ]);
-    const row = await one(c, 'SELECT * FROM buffet.doi_chieu_giay WHERE ma_doi_chieu=$1', [
-      data.offlineReference,
-    ]);
+    await queries.lockDatabaseForUiPaper(c, ['paper:' + data.offlineReference]);
+    const row = await queries.findDoiChieuGiayForUiPaper(c, [data.offlineReference]);
     if (row) {
       check(
         row.staff_id === x.actor.id && Buffer.from(row.noi_dung_hash).equals(hash),
@@ -135,18 +130,15 @@ export async function uiPaper(id: string, x: UIContext) {
       );
       return;
     }
-    await c.query(
-      "INSERT INTO buffet.doi_chieu_giay(ma_doi_chieu,nhan_vien_id,loai_lenh,noi_dung_hash,khoa_chong_lap,trang_thai,thuc_te_luc,ly_do) VALUES($1,$2,$3,$4,$5,'processing',$6,$7)",
-      [
-        data.offlineReference,
-        x.actor.id,
-        data.commandType,
-        hash,
-        key,
-        data.actualOccurredAt,
-        data.reason,
-      ],
-    );
+    await queries.insertDoiChieuGiayForUiPaper(c, [
+      data.offlineReference,
+      x.actor.id,
+      data.commandType,
+      hash,
+      key,
+      data.actualOccurredAt,
+      data.reason,
+    ]);
   });
   const body = {
     ...command,
@@ -193,31 +185,28 @@ export async function uiPaper(id: string, x: UIContext) {
         );
         for (const item of command.items)
           check(
-            await one(x.db.management, 'SELECT ma_id FROM buffet.mon_an WHERE ma_id=$1', [
-              item.dishId,
-            ]),
+            await queries.findMonAnForUiPaper(x.db.management, [item.dishId]),
             'Mã món giấy không tồn tại',
           );
-        const order = (await one(
-          c,
-          "INSERT INTO buffet.don_goi_mon(luot_buffet_id,nhan_vien_nhap_id,nguon_ghi_nhan,ma_doi_chieu_giay,ghi_chu,nhan_don_luc) VALUES($1,$2,'paper',$3,$4,$5) RETURNING *",
-          [command.visitId, x.actor.id, data.offlineReference, command.note, data.actualOccurredAt],
-        ))!;
+        const order = (await queries.insertDonGoiMonForUiPaper(c, [
+          command.visitId,
+          x.actor.id,
+          data.offlineReference,
+          command.note,
+          data.actualOccurredAt,
+        ]))!;
         for (const [i, item] of command.items.entries())
-          await c.query(
-            'INSERT INTO buffet.chi_tiet_don_mon(don_goi_mon_id,luot_buffet_id,mon_an_id,so_dong,ten_mon_chup_luc_dat,quy_cach_phan_chup_luc_dat,phien_ban_noi_dung_chup_luc_dat,so_phan_khach_dat,ghi_chu) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-            [
-              order.id,
-              command.visitId,
-              item.dishId,
-              i + 1,
-              item.name,
-              item.portionSpec,
-              item.contentVersion,
-              item.quantity,
-              item.note,
-            ],
-          );
+          await queries.insertChiTietDonMonForUiPaper(c, [
+            order.id,
+            command.visitId,
+            item.dishId,
+            i + 1,
+            item.name,
+            item.portionSpec,
+            item.contentVersion,
+            item.quantity,
+            item.note,
+          ]);
         return order;
       }),
     );
@@ -243,9 +232,9 @@ export async function uiPaper(id: string, x: UIContext) {
       ...base,
       body: { guestsLeft: true, paperOccurredAt: data.actualOccurredAt },
     });
-  await x.db.operations.query(
-    "UPDATE buffet.doi_chieu_giay SET trang_thai='completed',ket_qua_json=$2 WHERE ma_doi_chieu=$1",
-    [data.offlineReference, JSON.stringify(encryptReceipt(result))],
-  );
+  await queries.updateDoiChieuGiayForUiPaper(x.db.operations, [
+    data.offlineReference,
+    JSON.stringify(encryptReceipt(result)),
+  ]);
   return result;
 }

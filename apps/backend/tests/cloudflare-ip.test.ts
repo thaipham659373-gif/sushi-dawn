@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/cloudflare-ip.test.ts
+ * Vai trò: Kiểm thử xác định IP và rate limit qua Cloudflare.
+ * Luồng: Dựng ứng dụng thử → gửi header/IP giả lập → kiểm tra proxy tin cậy, chống giả mạo và tách giới hạn theo khách.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';

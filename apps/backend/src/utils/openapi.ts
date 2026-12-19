@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/utils/openapi.ts
+ * Vai trò: Sinh đặc tả OpenAPI cho API legacy.
+ * Luồng: Đọc catalog và schema Zod → chuyển schema thành JSON Schema → dựng paths/quyền/request/response → trả tài liệu.
+ * Điểm đọc: jsonSchema, openapi.
+ */
 import { endpoints } from '../routes/catalog.js';
 import { schemas } from '../validators/schemas.js';
 export function jsonSchema(schema: any): any {

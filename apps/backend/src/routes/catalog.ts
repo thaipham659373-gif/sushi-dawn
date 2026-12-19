@@ -1,14 +1,12 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/routes/catalog.ts
+ * Vai trò: Danh mục endpoint của hợp đồng legacy.
+ * Luồng: Khai báo method/path/quyền/schema/service/action → router dùng để đăng ký handler → bộ sinh tài liệu dùng cùng danh mục.
+ * Điểm đọc: endpoints.
+ */
+import type { Endpoint } from '../models/endpoint.js';
 import type { SchemaName } from '../validators/schemas.js';
-export interface Endpoint {
-  method: 'get' | 'post' | 'put' | 'patch';
-  path: string;
-  permission: 'public' | 'account' | 'internal' | 'staff' | 'manager' | 'device' | 'agent';
-  service: 'management' | 'operations' | 'finance' | 'printing' | 'reports' | 'system';
-  action: string;
-  schema: SchemaName;
-  summary: string;
-  detail: string;
-}
+export type { Endpoint } from '../models/endpoint.js';
 export const endpoints: Endpoint[] = [];
 function add(
   method: Endpoint['method'],

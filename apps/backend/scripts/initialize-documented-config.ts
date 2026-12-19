@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — scripts/initialize-documented-config.ts
+ * Vai trò: Khởi tạo cấu hình mẫu theo tài liệu dự án.
+ * Luồng: Kiểm tra chính sách hiện có và tài khoản admin → tạo chính sách/8 mức giá khi cần → bổ sung bàn B01–B05 và máy in giả lập.
+ * Lưu ý: Đây là công cụ chạy riêng, có thể ghi dữ liệu hoặc file; đọc cấu hình/điều kiện trước khi chạy, không chạy chỉ để xem giải thích.
+ */
 import {connectDatabases} from '../src/repositories/database.js';
 const db=connectDatabases();try{
 await db.management.transaction(async c=>{await c.query("SELECT pg_advisory_xact_lock(hashtextextended('initial-document-policy',0))");const current=(await c.query("SELECT ma_id FROM buffet.phien_ban_chinh_sach WHERE trang_thai IN ('published','retired') AND hieu_luc_tu_luc<=now() LIMIT 1")).rows[0];if(current){console.log('Existing effective policy retained');return}const manager=(await c.query("SELECT ma_id FROM buffet.tai_khoan WHERE ten_dang_nhap='admin' AND vai_tro='manager'")).rows[0];if(!manager)throw Error('Manager account admin is required');const policy=(await c.query("INSERT INTO buffet.phien_ban_chinh_sach(ma_phien_ban,ten,trang_thai,tuoi_tre_em_duoi_muc,phan_tram_gia_tre_em,hieu_luc_tu_luc,cong_bo_luc,nguoi_tao_id) VALUES('DOC_INITIAL_V1','Giá buffet theo tài liệu dự án','published',12,70,now(),now(),$1) RETURNING ma_id",[manager.id])).rows[0];for(const [kind,minutes,adult]of [['package',60,179000],['package',90,239000],['extension',30,60000],['extension',60,120000]] as const)for(const age of ['adult','child'])await c.query('INSERT INTO buffet.muc_gia_chinh_sach(phien_ban_chinh_sach_id,loai_muc_gia,thoi_luong_phut,nhom_tuoi,so_tien_vnd) VALUES($1,$2,$3,$4,$5)',[policy.id,kind,minutes,age,String(age==='adult'?adult:adult*70/100)]);console.log('Published documented buffet policy with eight rates; no unspecified promotion dates added')});

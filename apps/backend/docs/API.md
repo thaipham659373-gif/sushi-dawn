@@ -1,3 +1,5 @@
+> **Ghi chú đọc file:** Tài liệu API legacy được sinh từ catalog và schema. Tra endpoint → xem quyền, đầu vào/đầu ra → mở service tương ứng; khi cần cập nhật tài liệu dùng scripts/docs.ts.
+
 # Tài liệu từng API Sushi Dawn
 
 Database vật lý đã chuyển sang tiếng Việt không dấu; JSON API và tên miền nghiệp vụ trong mô tả giữ tương thích. Xem [DATABASE-VI.md](DATABASE-VI.md) và [DATABASE-NAMES.md](DATABASE-NAMES.md).

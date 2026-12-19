@@ -1,6 +1,13 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/visit-chat.ts
+ * Vai trò: Chat tạm thời giữa khách và nhân viên trong một lượt.
+ * Luồng: Khóa và kiểm tra lượt/phiên → nếu đã kết thúc thì xóa chat → đọc hoặc giới hạn tần suất gửi → lưu tin vào Map và trả kết quả.
+ * Lưu ý: Tin nhắn ở bộ nhớ tiến trình, không được lưu bền trong PostgreSQL.
+ * Điểm đọc: lastVisitMessage, clearVisitChat, visitChat.
+ */
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { one } from '../repositories/database.js';
+import * as queries from '../repositories/visit-chat.repository.js';
 import { ApiError, check } from '../utils/errors.js';
 import { lockVisit, type Context } from './context.js';
 
@@ -39,20 +46,11 @@ export function visitChat(x: Context, send: boolean) {
     const visit = await lockVisit(c, visitId, false);
     let device;
     if (isGuest) {
-      device = await one(
-        c,
-        'SELECT ma_id,ten_khach,so_dien_thoai FROM buffet.phien_thiet_bi WHERE ma_id=$1 AND luot_buffet_id=$2 AND thu_hoi_luc IS NULL',
-        [actor.id, visitId],
-      );
+      device = await queries.findPhienThietBiForVisitChat(c, [actor.id, visitId]);
       check(device, 'Phiên thiết bị đã hết hiệu lực', 401);
     }
     const paid =
-      visit.status === 'open' &&
-      (await one(
-        db.finance,
-        "SELECT ma_id FROM buffet.hoa_don WHERE luot_buffet_id=$1 AND trang_thai='paid'",
-        [visitId],
-      ));
+      visit.status === 'open' && (await queries.findHoaDonForVisitChat(db.finance, [visitId]));
     if (visit.status !== 'open' || paid) {
       clearVisitChat(visitId);
       check(!send, 'Cuộc trò chuyện đã kết thúc.', 409, 'CHAT_CLOSED');
@@ -70,9 +68,7 @@ export function visitChat(x: Context, send: boolean) {
 
     const account = isGuest
       ? null
-      : await one(db.management, 'SELECT ten_hien_thi FROM buffet.tai_khoan WHERE ma_id=$1', [
-          actor.id,
-        ]);
+      : await queries.findTaiKhoanForVisitChat(db.management, [actor.id]);
     const now = Date.now();
     let limit = limits.get(visitId);
     if (!limit || limit.until <= now) {

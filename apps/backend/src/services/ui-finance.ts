@@ -1,16 +1,20 @@
-import { vietQr } from '../utils/vietqr.js';
+/**
+ * GHI CHÚ ĐỌC MÃ — src/services/ui-finance.ts
+ * Vai trò: Chuyển các lệnh thanh toán UI sang nghiệp vụ tài chính.
+ * Luồng: Chọn nhánh theo ID → kiểm tra payload/phiên bản → gọi finance → chuẩn bị VietQR/phiếu; thanh toán đủ thì thử đóng lượt và báo kết quả.
+ * Điểm đọc: paperPreview, uiFinance.
+ */
 import { z } from 'zod';
-import type { UIContext } from './ui-common.js';
-import { invoiceRevision } from './ui-common.js';
-import { obj, text, amount, uid } from '../validators/ui.js';
-import { finance, billView } from './finance.js';
-import { one } from '../repositories/database.js';
-import { operations } from './operations.js';
+import type { UIContext } from '../models/context.js';
+import * as queries from '../repositories/ui-finance.repository.js';
 import { ApiError, check } from '../utils/errors.js';
+import { vietQr } from '../utils/vietqr.js';
+import { amount, obj, text, uid } from '../validators/ui.js';
+import { billView, finance } from './finance.js';
+import { operations } from './operations.js';
+import { invoiceRevision } from './ui-common.js';
 export async function paperPreview(x: UIContext) {
-  const inv = await one(x.db.finance, 'SELECT * FROM buffet.hoa_don WHERE ma_id=$1', [
-    x.params.invoiceId,
-  ]);
+  const inv = await queries.findHoaDonForPaperPreview(x.db.finance, [x.params.invoiceId]);
   check(inv, 'Không thấy bill', 404);
   check(
     Number(x.query.checkoutRevision) === inv.checkout_revision,
@@ -50,11 +54,7 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
     });
   const closePaidVisit = async (payment: any) => {
     try {
-      const invoice = await one(
-        db.finance,
-        'SELECT luot_buffet_id FROM buffet.hoa_don WHERE ma_id=$1',
-        [p.invoiceId],
-      );
+      const invoice = await queries.findHoaDonForUiFinance(db.finance, [p.invoiceId]);
       check(invoice, 'Invoice not found', 404);
       await operations('closeVisit', {
         ...x,
@@ -73,12 +73,7 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
   if (id === 'KH08') {
     const bill = await run('bill', {}, { visitId: x.actor.visitId });
     const refunds = bill.id
-      ? (
-          await db.finance.query(
-            'SELECT loai_hoan_tien,so_tien_vnd,thuc_hoan_luc FROM buffet.khoan_hoan_tien WHERE hoa_don_id=$1 ORDER BY thuc_hoan_luc',
-            [bill.id],
-          )
-        ).rows
+      ? (await queries.listKhoanHoanTienForKH08(db.finance, [bill.id])).rows
       : [];
     const excess =
       (bill.payments ?? [])
@@ -96,23 +91,10 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
 
   if (id === 'NV31') {
     const bill = await run('bill');
-    const inv = await one(
-      db.finance,
-      'SELECT ma_id,phien_ban_chot_bill,phuong_thuc_thanh_toan,tai_khoan_nhan_tien_id FROM buffet.hoa_don WHERE luot_buffet_id=$1',
-      [p.visitId],
-    );
-    const bankAccounts = (
-      await db.finance.query(
-        'SELECT ma_id,ten_ngan_hang,ma_bin_ngan_hang,so_tai_khoan,chu_tai_khoan FROM buffet.tai_khoan_nhan_tien WHERE dang_hoat_dong ORDER BY tao_luc',
-      )
-    ).rows;
+    const inv = await queries.findHoaDonForNV31(db.finance, [p.visitId]);
+    const bankAccounts = (await queries.listTaiKhoanNhanTienForNV31(db.finance)).rows;
     const payments = inv
-      ? (
-          await db.finance.query(
-            'SELECT p.ma_id,p.phuong_thuc,p.so_tien_thuc_nhan_vnd,p.tien_thua_vnd,p.so_tien_ap_dung_vnd,p.thuc_nhan_luc,COALESCE((SELECT max(lan_hieu_chinh) FROM buffet.hieu_chinh_khoan_thanh_toan c WHERE c.khoan_thanh_toan_id=p.ma_id),0)::int AS correction_no FROM buffet.khoan_thanh_toan_hieu_luc p WHERE p.hoa_don_id=$1 ORDER BY p.thuc_nhan_luc',
-            [inv.id],
-          )
-        ).rows
+      ? (await queries.listHieuChinhKhoanThanhToanForNV31(db.finance, [inv.id])).rows
       : [];
     const attachments = inv
       ? await finance('attachments', {
@@ -147,14 +129,7 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
     await db.finance.transaction((c) =>
       invoiceRevision(c, p.invoiceId!, data.expectedCheckoutRevision),
     );
-    const printer =
-      data.printerId ??
-      (
-        await one(
-          db.operations,
-          'SELECT ma_id FROM buffet.may_in WHERE dang_hoat_dong ORDER BY tao_luc LIMIT 1',
-        )
-      )?.id;
+    const printer = data.printerId ?? (await queries.findMayInForNV35(db.operations))?.id;
     check(printer, 'Cần máy in');
     return run('provisional', {
       printerId: printer,
@@ -210,11 +185,7 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
       evidence: z.any().optional(),
       evidenceList: z.array(z.any()).optional(),
     }).parse(b);
-    const current = await one(
-      db.finance,
-      'SELECT * FROM buffet.khoan_thanh_toan_hieu_luc WHERE ma_id=$1',
-      [p.paymentId],
-    );
+    const current = await queries.findKhoanThanhToanHieuLucForNV38(db.finance, [p.paymentId]);
     check(current, 'Không thấy khoản thu', 404);
     check(
       !data.actualReceivedAtAfter ||
@@ -257,11 +228,7 @@ export async function uiFinance(id: string, x: UIContext): Promise<any> {
       evidence: z.any().optional(),
       evidenceList: z.array(z.any()).optional(),
     }).parse(b);
-    const pay = await one(
-      db.finance,
-      'SELECT phuong_thuc FROM buffet.khoan_thanh_toan WHERE ma_id=$1',
-      [p.paymentId],
-    );
+    const pay = await queries.findKhoanThanhToanForNV39(db.finance, [p.paymentId]);
     check(pay && pay.method === data.method, 'Hoàn phải cùng phương thức khoản thu');
     check(
       new Date(data.actualRefundedAt).getTime() <= Date.now() + 30000,

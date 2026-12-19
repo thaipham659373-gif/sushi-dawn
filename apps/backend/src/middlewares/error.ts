@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/middlewares/error.ts
+ * Vai trò: Đổi lỗi nội bộ thành phản hồi HTTP an toàn.
+ * Luồng: Nhận lỗi từ handler → phân loại lỗi validation/nghiệp vụ/database → ghi thông tin cần thiết → trả lỗi theo hợp đồng UI hoặc legacy.
+ * Điểm đọc: errorHandler.
+ */
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { ApiError } from '../utils/errors.js';

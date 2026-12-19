@@ -1,19 +1,14 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — src/repositories/database.ts
+ * Vai trò: Adapter kết nối và transaction PostgreSQL.
+ * Luồng: Tạo pool riêng cho ba database → query chuẩn hóa kết quả → transaction chạy BEGIN/COMMIT hoặc ROLLBACK trên cùng connection → close đóng pool.
+ * Điểm đọc: normalizeQueryResult, postgres, connectDatabases, one.
+ */
 import pg from 'pg';
-import { normalizeRows } from './row-names.js';
 import '../config/env.js';
-export type Row = Record<string, any>;
-export interface Connection {
-  query(sql: string, values?: any[]): Promise<{ rows: Row[]; rowCount?: number | null }>;
-}
-export interface Database extends Connection {
-  transaction<T>(fn: (c: Connection) => Promise<T>): Promise<T>;
-  close(): Promise<void>;
-}
-export interface Databases {
-  management: Database;
-  operations: Database;
-  finance: Database;
-}
+import type { Connection, Database, Databases, Row } from '../models/database.js';
+import { normalizeRows } from './row-names.js';
+export type { Connection, Database, Databases, Row } from '../models/database.js';
 export function normalizeQueryResult(result: any) {
   const results = Array.isArray(result) ? result : [result];
   return {
@@ -81,10 +76,10 @@ export function connectDatabases(): Databases {
     finance: postgres(urls[2]!),
   };
 }
-export async function one(
+export async function one<T extends Row = Row>(
   c: Connection,
   sql: string,
   values: any[] = [],
-): Promise<Row | undefined> {
-  return (await c.query(sql, values)).rows[0];
+): Promise<T | undefined> {
+  return (await c.query(sql, values)).rows[0] as T | undefined;
 }

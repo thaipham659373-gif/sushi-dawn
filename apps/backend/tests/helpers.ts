@@ -1,3 +1,9 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/helpers.ts
+ * Vai trò: Tiện ích dựng database và HTTP cho các bài test.
+ * Luồng: Tạo PGlite và chạy migration hoặc dùng PostgreSQL test → dựng HTTP/named pipe theo hệ điều hành → cung cấp mock Turnstile và hàm hỗ trợ.
+ * Điểm đọc: testDatabases, mockTurnstile, testHttp.
+ */
 import { request } from 'node:http';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';

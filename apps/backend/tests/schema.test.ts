@@ -1,3 +1,8 @@
+/**
+ * GHI CHÚ ĐỌC MÃ — tests/schema.test.ts
+ * Vai trò: Kiểm thử SQL đóng gói, migration và việc đổi tên schema.
+ * Luồng: Dựng PGlite → chạy SQL/migration → đối chiếu bảng/cột/checksum và dữ liệu cũ → đóng database thử.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
