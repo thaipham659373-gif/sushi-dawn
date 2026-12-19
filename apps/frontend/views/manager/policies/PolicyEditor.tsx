@@ -1,6 +1,12 @@
 'use client';
 
 import { rateKey, usePolicyEditor } from '@/controllers/manager/use-policy-editor';
+import { ArrowLeft, CalendarPlus, Copy, Info, Save, Send, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { vnd } from '@/views/shared/format';
+import { uuid } from '@/models/uuid';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/manager/policies/editor.module.css';
 import {
   dateTime,
   RATE_KEYS,
@@ -9,13 +15,7 @@ import {
   STATE_LABEL,
   toLocalInput,
 } from '@/models/manager/policy-data';
-import { uuid } from '@/models/uuid';
-import styles from '@/views/manager/policies/editor.module.css';
 import { RateCards } from '@/views/manager/policies/RateCards';
-import { vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import { ArrowLeft, CalendarPlus, Copy, Info, Save, Send, Trash2 } from 'lucide-react';
-import Link from 'next/link';
 
 // M19 · Soạn phiên bản chính sách (bản nháp): giá người lớn 4 mức, tuổi & mức giảm trẻ em (giá trẻ em tự
 // tính = người lớn × tỷ lệ trả), đợt ưu đãi ngày lễ (M21). Lưu = QL23 gửi trọn cấu hình kèm If-Match.

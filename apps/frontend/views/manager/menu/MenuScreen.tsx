@@ -1,11 +1,11 @@
 'use client';
 
 import { Status, useMenu } from '@/controllers/manager/use-menu';
-import { DishThumb } from '@/views/manager/menu/DishThumb';
-import styles from '@/views/manager/menu/menu.module.css';
-import ui from '@/views/shared/ui.module.css';
 import { Archive, ArchiveRestore, FolderTree, Pencil, Plus, Search, X } from 'lucide-react';
 import Link from 'next/link';
+import ui from '@/views/shared/ui.module.css';
+import { DishThumb } from '@/views/manager/menu/DishThumb';
+import styles from '@/views/manager/menu/menu.module.css';
 
 // M14 · Thực đơn buffet: món xếp theo nhóm, tìm theo tên, lọc nhóm và trạng thái.
 // - Còn/Hết chỉ xem (nhân viên bật/tắt theo bếp ở web nhân viên).

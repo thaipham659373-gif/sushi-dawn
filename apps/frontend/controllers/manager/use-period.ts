@@ -1,7 +1,7 @@
 'use client';
 
-import { loadPeriod, type Period, type Preset, savePeriod } from '@/models/manager/period';
 import { useCallback, useState } from 'react';
+import { loadPeriod, type Period, type Preset, savePeriod } from '@/models/manager/period';
 
 /** Kỳ báo cáo của một màn, nhớ trong phiên trình duyệt để các màn báo cáo dùng chung. */
 export function usePeriod(fallback: Preset = '7') {

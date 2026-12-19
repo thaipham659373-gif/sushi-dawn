@@ -1,12 +1,12 @@
 'use client';
 
 import { Kind, KINDS, localNow, usePaper } from '@/controllers/staff/use-paper';
-import { clock, vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import { digits } from '@/views/staff/bill/bill-utils';
-import styles from '@/views/staff/paper/paper.module.css';
-import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
 import { Info } from 'lucide-react';
+import { clock, vnd } from '@/views/shared/format';
+import { digits } from '@/views/staff/bill/bill-utils';
+import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/staff/paper/paper.module.css';
 
 // Đối chiếu phiếu giấy (S40, S59). Khi mất Internet/máy chủ, quán ghi tay trên phiếu giấy; có mạng lại thì nhập
 // từng nghiệp vụ ở đây với mã phiếu, thời điểm thực tế và lý do. Bấm Kiểm tra (NV45) để máy chủ báo trùng phiếu,

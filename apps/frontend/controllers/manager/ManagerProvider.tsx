@@ -1,11 +1,12 @@
 'use client';
 
-import { SessionWait, Toasts, useSession, useToasts, type Toast } from '@/controllers/shared/session';
-import { isApiError } from '@/models/api';
+import { SessionWait, Toasts } from '@/views/shared/SessionViews';
 import * as AuthModel from '@/models/auth.model';
-import type { ManagerAccount, ManagerSessionInfo } from '@/models/types/manager';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
+import { isApiError } from '@/models/api';
+import type { ManagerAccount, ManagerSessionInfo } from '@/models/types/manager';
+import { useSession, useToasts, type Toast } from '@/controllers/shared/session';
 
 // Giữ phiên quản lý cho mọi trang trong /quan-ly (trừ trang đăng nhập):
 // - XT04 (GET /auth/manager/session): biết ai đang đăng nhập và lấy csrfToken cho lệnh ghi.

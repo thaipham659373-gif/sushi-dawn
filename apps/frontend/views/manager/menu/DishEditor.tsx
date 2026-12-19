@@ -1,11 +1,11 @@
 'use client';
 
 import { useDishEditor } from '@/controllers/manager/use-dish-editor';
-import styles from '@/views/manager/menu/dish.module.css';
-import { ImagePicker } from '@/views/manager/menu/ImagePicker';
-import ui from '@/views/shared/ui.module.css';
 import { Archive, ArchiveRestore, ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/manager/menu/dish.module.css';
+import { ImagePicker } from '@/views/manager/menu/ImagePicker';
 
 // M15 · Thêm / sửa món.
 // - Tạo: QL15 (đơn vị luôn "phần"), ảnh đã chọn tải lên ngay sau đó (QL18).

@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/manager-types.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN QUẢN LÝ
+// models/types/manager.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN QUẢN LÝ
 // ----------------------------------------------------------------------------
 // "type" chỉ mô tả dữ liệu backend trả về trông thế nào. Nó KHÔNG chạy, không hiện lên màn hình;
 // nó giúp VS Code gợi ý tên trường và gạch đỏ khi gõ sai.
@@ -40,7 +40,7 @@ export type BankAccount = {
 /** QL25 trả cả ETag: sửa lần sau phải gửi lại trong If-Match (lần đầu gửi If-None-Match: *). */
 export type BankConfig = { bankAccount: BankAccount | null; etag: string | null };
 
-// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem lib/fetch-all.ts
+// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem models/fetch-all.ts
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 // MỘT TÀI KHOẢN NHÂN VIÊN · API: QL27 GET /manager/employees · Dùng ở: nhan-vien/EmployeesScreen, ManagePanel, InvoiceDetailScreen (tra tên người thao tác)

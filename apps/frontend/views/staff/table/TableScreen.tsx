@@ -1,17 +1,17 @@
 'use client';
 
 import { useTable } from '@/controllers/staff/use-table';
-import { quietLine, stateChip, tableTasks } from '@/models/staff/table-status';
-import type { StaffInvoice, StaffTable, Ticket, VisitDetail } from '@/models/types/staff';
-import { clock, minutesLeft, vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import { ChatBox } from '@/views/staff/table/ChatBox';
-import styles from '@/views/staff/table/table.module.css';
-import { TableHead } from '@/views/staff/table/TableHead';
-import { TableOrders } from '@/views/staff/table/TableOrders';
-import { AssistancePanel } from '@/views/staff/tables/AssistancePanel';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { clock, minutesLeft, vnd } from '@/views/shared/format';
+import type { StaffInvoice, StaffTable, Ticket, VisitDetail } from '@/models/types/staff';
+import { AssistancePanel } from '@/views/staff/tables/AssistancePanel';
+import { ChatBox } from '@/views/staff/table/ChatBox';
+import { TableHead } from '@/views/staff/table/TableHead';
+import { TableOrders } from '@/views/staff/table/TableOrders';
+import { quietLine, stateChip, tableTasks } from '@/models/staff/table-status';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/staff/table/table.module.css';
 
 // S05 · Chi tiết bàn (tổng quan lượt). Dữ liệu: dòng bàn trong NV01 (từ StaffProvider),
 // NV04 (vé khách, chính sách chụp lúc mở) và NV31 (tạm tính/bill). Tự tải lại khi SSE báo bàn đổi.

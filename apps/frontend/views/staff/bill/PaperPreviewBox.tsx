@@ -1,11 +1,11 @@
 'use client';
 
 import { usePaperPreviewBox } from '@/controllers/staff/use-paper-preview-box';
-import { groupLines } from '@/views/shared/bill-format';
+import { Eye, Printer } from 'lucide-react';
 import { vnd } from '@/views/shared/format';
+import { groupLines } from '@/views/shared/bill-format';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/bill/bill.module.css';
-import { Eye, Printer } from 'lucide-react';
 
 // Xem trước phiếu giấy đúng phiên bản bill (NV34) và tạo việc in (NV35).
 // - Đã chốt: phiếu tạm tính "chưa thu đủ" kèm QR chuyển khoản đúng số còn thiếu + mã bill.

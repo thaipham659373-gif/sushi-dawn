@@ -1,12 +1,12 @@
 'use client';
 
 import { Filter, useEmployees } from '@/controllers/manager/use-employees';
+import { Search, UserPlus, X } from 'lucide-react';
+import { CopyButton } from '@/views/manager/shared/CopyButton';
+import ui from '@/views/shared/ui.module.css';
 import { CreatePanel } from '@/views/manager/employees/CreatePanel';
 import styles from '@/views/manager/employees/employees.module.css';
 import { ManagePanel } from '@/views/manager/employees/ManagePanel';
-import { CopyButton } from '@/views/manager/shared/CopyButton';
-import ui from '@/views/shared/ui.module.css';
-import { Search, UserPlus, X } from 'lucide-react';
 
 // M23 · Tài khoản nhân viên: tìm theo tên / tên đăng nhập, lọc trạng thái, bảng (thẻ trên màn hẹp).
 // Bảng điều khiển bên phải: tạo tài khoản (CreatePanel) hoặc quản trị một tài khoản (ManagePanel).

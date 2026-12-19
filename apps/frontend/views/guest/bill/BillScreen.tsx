@@ -1,10 +1,10 @@
 'use client';
 
 import { useBill, useConfirmSheet } from '@/controllers/guest/use-bill';
-import type { BillLine } from "@/models/types/guest";
-import styles from '@/views/guest/bill/bill.module.css';
+import type { BillLine } from '@/models/types/guest';
 import { METHOD_LABEL } from '@/views/shared/bill-format';
 import { clock, vnd } from '@/views/shared/format';
+import styles from '@/views/guest/bill/bill.module.css';
 
 // Màn "Hóa đơn" (thiết kế: khach-hoa-don.dc.html).
 // - KH08 GET /guest/current/bill: bill chung của bàn. Chưa chốt (status 'draft') là tạm tính;

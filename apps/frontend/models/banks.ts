@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/banks.ts — DANH SÁCH NGÂN HÀNG VÀ TIỆN ÍCH CHO QR CHUYỂN KHOẢN
+// models/banks.ts — DANH SÁCH NGÂN HÀNG VÀ TIỆN ÍCH CHO QR CHUYỂN KHOẢN
 // ----------------------------------------------------------------------------
 // Chỉ dùng ở màn quản lý "Nhận chuyển khoản" (BankScreen.tsx):
 //   BANKS       : danh sách ngân hàng trong ô chọn

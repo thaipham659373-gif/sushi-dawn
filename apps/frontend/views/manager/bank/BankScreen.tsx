@@ -1,11 +1,11 @@
 'use client';
 
 import { OTHER, useBank } from '@/controllers/manager/use-bank';
+import { Info, Pencil, QrCode, ShieldCheck } from 'lucide-react';
 import { BANKS, holderName, sampleQr } from '@/models/banks';
-import styles from '@/views/manager/bank/bank.module.css';
 import { clock } from '@/views/shared/format';
 import ui from '@/views/shared/ui.module.css';
-import { Info, Pencil, QrCode, ShieldCheck } from 'lucide-react';
+import styles from '@/views/manager/bank/bank.module.css';
 
 // M22 · Cấu hình nhận chuyển khoản.
 // - QL25 GET /manager/bank-account → { bankAccount, etag }.

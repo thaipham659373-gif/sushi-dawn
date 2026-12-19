@@ -1,8 +1,8 @@
 // ============================================================================
-// lib/errors.ts — ĐỔI MÃ LỖI CỦA BACKEND THÀNH CÂU TIẾNG VIỆT
+// models/errors.ts — ĐỔI MÃ LỖI CỦA BACKEND THÀNH CÂU TIẾNG VIỆT
 // ----------------------------------------------------------------------------
-// Chỉ lib/api.ts gọi file này (hàm messageFor). Màn hình không gọi trực tiếp:
-// màn hình nhận câu tiếng Việt qua errorText(error) trong lib/api.ts.
+// Chỉ models/api.ts gọi file này (hàm messageFor). Màn hình không gọi trực tiếp:
+// màn hình nhận câu tiếng Việt qua errorText(error) trong models/api.ts.
 // Ví dụ: backend báo code 'TABLE_NOT_OPEN' → khách thấy "Bàn chưa được mở. Nhờ nhân viên mở bàn rồi thử lại."
 // ============================================================================
 
@@ -11,7 +11,7 @@
 // dùng luôn câu đó, không thì dùng câu chung theo mã HTTP.
 // Bảng tra: mã lỗi → câu tiếng Việt
 const MESSAGES: Record<string, string> = {
-  // không gửi được yêu cầu (mất Wi-Fi, máy chủ tắt) — do lib/api.ts tự đặt
+  // không gửi được yêu cầu (mất Wi-Fi, máy chủ tắt) — do models/api.ts tự đặt
   NETWORK_ERROR: 'Mất kết nối mạng. Kiểm tra Wi-Fi rồi thử lại.',
   // lỗi 429: thử quá nhiều lần (ví dụ vào bàn sai khóa nhiều lần)
   RATE_LIMITED: 'Bạn thử quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.',

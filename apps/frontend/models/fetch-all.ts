@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/fetch-all.ts — LẤY HẾT MỘT DANH SÁCH NHIỀU TRANG
+// models/fetch-all.ts — LẤY HẾT MỘT DANH SÁCH NHIỀU TRANG
 // ----------------------------------------------------------------------------
 // Backend trả danh sách từng trang: { items: [...], nextCursor: 'mã trang sau' | null }.
 // Hàm này gọi api() lặp lại, trang sau nối vào trang trước, tới khi hết trang.
@@ -8,7 +8,7 @@
 //         Bàn & QR (TablesScreen), thực đơn quản lý (menu-data.ts), 3 màn báo cáo.
 // ============================================================================
 
-// dùng hàm gọi backend chung (lib/api.ts)
+// dùng hàm gọi backend chung (models/api.ts)
 import { api } from '@/models/api';
 
 /**

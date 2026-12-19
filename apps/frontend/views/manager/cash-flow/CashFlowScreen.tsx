@@ -1,15 +1,15 @@
 'use client';
 
 import { PAGE, useCashFlow } from '@/controllers/manager/use-cash-flow';
-import { dateTime } from '@/models/manager/bill-data';
-import type { CashMovement } from '@/models/types/manager';
-import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
-import report from '@/views/manager/report/report.module.css';
-import { METHOD_LABEL } from '@/views/shared/bill-format';
-import { vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
 import { Info } from 'lucide-react';
 import Link from 'next/link';
+import { METHOD_LABEL } from '@/views/shared/bill-format';
+import { vnd } from '@/views/shared/format';
+import type { CashMovement } from '@/models/types/manager';
+import { dateTime } from '@/models/manager/bill-data';
+import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
+import report from '@/views/manager/report/report.module.css';
+import ui from '@/views/shared/ui.module.css';
 
 // M06 · Tiền vào và tiền trả khách. Tiền vào = khách đưa − tiền thừa trả ngay; tiền ra hiện chỉ có hoàn tiền
 // cho khách (hoàn tiền thừa, hoàn giảm giá), không có chi phí vận hành. Tổng lấy từ QL02 (chính xác cả kỳ),

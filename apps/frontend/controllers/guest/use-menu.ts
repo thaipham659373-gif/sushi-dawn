@@ -82,7 +82,7 @@ export function useMenu() {
       setCart((current) => Object.fromEntries(Object.entries(current).filter(([id]) => ok.has(id))));
       notify(`${removed.length} món trong giỏ vừa hết, đã bỏ ra khỏi giỏ.`, { tone: 'error' });
     }
-  }, [dishes]);
+  }, [dishes]); // chỉ chạy khi thực đơn vừa tải lại
   useEffect(() => {
     const timer = window.setInterval(() => setTick((n) => n + 1), 15_000);
     return () => window.clearInterval(timer);
@@ -105,7 +105,8 @@ export function useMenu() {
   }, [dishes, query, group]);
   const lines = Object.entries(cart).filter(([id, qty]) => qty > 0 && byId.has(id));
   const portions = lines.reduce((sum, [, qty]) => sum + qty, 0);
-  const canOrder = session.canOrder;
+  // Hết hạn gọi món thì khóa nút ngay trên máy, không chờ máy chủ báo lại.
+  const canOrder = session.canOrder && left > 0;
   const change = useCallback(
     (dishId: string, delta: number) =>
       setCart((current) => {
@@ -207,9 +208,15 @@ export function useCartSheet({
   error: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  // Giữ onClose mới nhất trong ref: màn cha tạo hàm mới mỗi lần vẽ lại, nếu đưa vào dependency thì
+  // effect chạy lại sau mỗi phím gõ ở ô ghi chú và kéo focus về khung (lỗi chỉ gõ được 1 chữ).
+  const closeRef = useRef(onClose);
   useEffect(() => {
-    panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    panel.current?.focus(); // chỉ một lần, lúc mở giỏ
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -217,7 +224,7 @@ export function useCartSheet({
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
     };
-  }, [onClose]);
+  }, []);
   const portions = lines.reduce((sum, line) => sum + line.qty, 0);
   return { panel, portions };
 }

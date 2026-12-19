@@ -1,12 +1,12 @@
 'use client';
 
 import { useGuests } from '@/controllers/manager/use-guests';
-import { pointLabel } from '@/models/manager/period';
+import { Info } from 'lucide-react';
 import { BarChart } from '@/views/manager/report/BarChart';
+import { pointLabel } from '@/models/manager/period';
 import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
 import report from '@/views/manager/report/report.module.css';
 import ui from '@/views/shared/ui.module.css';
-import { Info } from 'lucide-react';
 
 // M10 · Khách hàng: số khách đã thực sự tham gia (đã xác nhận bàn), chia người lớn / trẻ em, và số lượt buffet.
 // Khách quét QR rồi bỏ đi trước khi bàn được xác nhận không được tính.

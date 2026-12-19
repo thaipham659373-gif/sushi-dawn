@@ -1,9 +1,9 @@
 'use client';
 
 import { useAvailability } from '@/controllers/staff/use-availability';
+import { Info, Search } from 'lucide-react';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/availability/availability.module.css';
-import { Info, Search } from 'lucide-react';
 
 // S24 · Tình trạng còn / hết món (NV22, NV23). Nhân viên bật/tắt đặt món theo xác nhận của bếp.
 // Món hết vẫn hiện trên menu khách với nhãn Hết món. Bật lại phải xác nhận bếp phục vụ được (S54).

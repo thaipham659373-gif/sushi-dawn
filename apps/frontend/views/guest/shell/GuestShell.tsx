@@ -1,9 +1,9 @@
 'use client';
 
 import { useGuestShell } from '@/controllers/guest/use-guest-shell';
-import styles from '@/views/guest/shell/shell.module.css';
-import { TableBadge, TopBar } from '@/views/shared/Brand';
 import Link from 'next/link';
+import { TableBadge, TopBar } from '@/views/shared/Brand';
+import styles from '@/views/guest/shell/shell.module.css';
 
 // Khung chung của các trang trong bàn: thanh trên (Gọi nhân viên, mã bàn) và thanh
 // điều hướng dưới (Thực đơn / Đơn đã gọi / Hóa đơn / Chat). Chat để thành tab thứ 4 thay cho

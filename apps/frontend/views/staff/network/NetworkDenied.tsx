@@ -1,6 +1,6 @@
+import { WifiOff } from 'lucide-react';
 import { LogoMark } from '@/views/shared/Brand';
 import styles from '@/views/staff/network/network.module.css';
-import { WifiOff } from 'lucide-react';
 
 // S02 · Cần kết nối mạng quán. Backend từ chối tài khoản nhân viên khi máy không nằm trong
 // STAFF_NETWORKS (mã NETWORK_DENIED). Giao diện chỉ giải thích, không có cách vượt qua.

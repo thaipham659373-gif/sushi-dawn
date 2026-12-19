@@ -28,6 +28,7 @@ export const KINDS: { value: Kind; label: string }[] = [
 ];
 export type Saved = { ref: string; kind: string; at: string };
 
+/** "2026-11-24T19:05" theo giờ máy → ISO có múi giờ. */
 export const localNow = () => {
   const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000);
   return d.toISOString().slice(0, 16);

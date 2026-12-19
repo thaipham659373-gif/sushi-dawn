@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/local.ts — GHI NHỚ DỮ LIỆU NHỎ TRÊN MÁY KHÁCH (localStorage của trình duyệt)
+// models/local.ts — GHI NHỚ DỮ LIỆU NHỎ TRÊN MÁY KHÁCH (localStorage của trình duyệt)
 // ----------------------------------------------------------------------------
 // Dữ liệu ở đây còn nguyên khi tắt trình duyệt mở lại, nhưng chỉ nằm trên MÁY ĐÓ.
 // Dùng ở: EntryScreen (link QR, tên + SĐT), MenuScreen (giỏ món),

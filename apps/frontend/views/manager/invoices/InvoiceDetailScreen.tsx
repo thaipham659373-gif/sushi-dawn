@@ -2,14 +2,14 @@
 
 import { useInvoiceDetail } from '@/controllers/manager/use-invoice-detail';
 import * as BillModel from '@/models/bill.model';
-import { dateTime, REFUND_LABEL, STATUS_LABEL } from '@/models/manager/bill-data';
-import type { InvoiceAttachment } from '@/models/types/manager';
-import styles from '@/views/manager/invoices/detail.module.css';
-import { groupLines, METHOD_LABEL } from '@/views/shared/bill-format';
-import { vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
 import { ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
+import { vnd } from '@/views/shared/format';
+import type { InvoiceAttachment } from '@/models/types/manager';
+import ui from '@/views/shared/ui.module.css';
+import { groupLines, METHOD_LABEL } from '@/views/shared/bill-format';
+import { dateTime, REFUND_LABEL, STATUS_LABEL } from '@/models/manager/bill-data';
+import styles from '@/views/manager/invoices/detail.module.css';
 
 // M08 · Chi tiết bill (chỉ xem): dòng tính tiền, khoản thu kèm lịch sử sửa, khoản hoàn, ảnh chứng từ (QL08,
 // ảnh qua QL10). M12 · Lượt bàn của bill (QL09): mốc mở / đóng, gói, khách, diễn biến, đơn đã gọi.

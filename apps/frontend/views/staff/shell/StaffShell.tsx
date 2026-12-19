@@ -1,10 +1,10 @@
 'use client';
 
 import { useStaffShell } from '@/controllers/staff/use-staff-shell';
-import { LogoMark } from '@/views/shared/Brand';
-import styles from '@/views/shared/shell.module.css';
 import { LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { LogoMark } from '@/views/shared/Brand';
+import styles from '@/views/shared/shell.module.css';
 
 // Khung web nhân viên: sidebar trái, thanh trên có trạng thái kết nối, vùng làm việc ở giữa.
 // Trên điện thoại (≤ 900px): sidebar ẩn, thay bằng thanh điều hướng cố định ở đáy màn hình

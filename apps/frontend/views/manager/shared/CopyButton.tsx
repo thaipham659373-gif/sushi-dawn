@@ -1,8 +1,8 @@
 'use client';
 
-import ui from '@/views/shared/ui.module.css';
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
+import ui from '@/views/shared/ui.module.css';
 
 /** Nút sao chép nhỏ. Trình duyệt không cho sao chép (trang http không phải localhost) thì báo chọn tay. */
 export function CopyButton({ text, label = 'Sao chép' }: { text: string; label?: string }) {

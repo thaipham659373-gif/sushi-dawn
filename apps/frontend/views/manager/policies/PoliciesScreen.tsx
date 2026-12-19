@@ -1,12 +1,12 @@
 'use client';
 
 import { usePolicies } from '@/controllers/manager/use-policies';
+import { CalendarClock, FilePlus2, Info, X } from 'lucide-react';
+import Link from 'next/link';
+import ui from '@/views/shared/ui.module.css';
 import { dateTime, type PolicyState, shortCode, STATE_LABEL } from '@/models/manager/policy-data';
 import styles from '@/views/manager/policies/policies.module.css';
 import { RateCards } from '@/views/manager/policies/RateCards';
-import ui from '@/views/shared/ui.module.css';
-import { CalendarClock, FilePlus2, Info, X } from 'lucide-react';
-import Link from 'next/link';
 
 // M18 · Gói & chính sách: bảng giá đang áp dụng cho lượt mở mới, danh sách phiên bản.
 // "Tạo bản chính sách mới" sao chép bản đang áp dụng thành bản nháp (QL22) rồi mở màn soạn.

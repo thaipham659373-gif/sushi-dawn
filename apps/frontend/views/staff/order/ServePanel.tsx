@@ -1,14 +1,14 @@
 'use client';
 
 import { useServePanel } from '@/controllers/staff/use-serve-panel';
-import { EXCLUSION_REASONS } from '@/models/staff/order-utils';
+import { ArrowRight, Check } from 'lucide-react';
+import { clock } from '@/views/shared/format';
 import type { StaffOrderDetail } from '@/models/types/staff';
 import { remainingOf } from '@/models/types/staff';
-import { clock } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import styles from '@/views/staff/order/order.module.css';
 import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
-import { ArrowRight, Check } from 'lucide-react';
+import ui from '@/views/shared/ui.module.css';
+import { EXCLUSION_REASONS } from '@/models/staff/order-utils';
+import styles from '@/views/staff/order/order.module.css';
 
 // S20 Phục vụ đơn · S21 Ghi số phần vừa giao (NV24) · S22 Sửa lượng giao nhập nhầm (NV25)
 // · S23 Điều chỉnh phần chưa giao (NV21). Còn giao = duyệt − đã giao − loại sau duyệt.

@@ -1,14 +1,14 @@
 'use client';
 
 import { useRevenue } from '@/controllers/manager/use-revenue';
-import { pointLabel } from '@/models/manager/period';
-import { BarChart } from '@/views/manager/report/BarChart';
-import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
-import report from '@/views/manager/report/report.module.css';
-import { vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
 import { Info } from 'lucide-react';
 import Link from 'next/link';
+import { vnd } from '@/views/shared/format';
+import { BarChart } from '@/views/manager/report/BarChart';
+import { pointLabel } from '@/models/manager/period';
+import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
+import report from '@/views/manager/report/report.module.css';
+import ui from '@/views/shared/ui.module.css';
 
 // M05 · Doanh thu: doanh thu thuần = bill thu đủ (theo ngày thu đủ) − hoàn giảm giá bán (theo ngày hoàn).
 // Tiền nhận thừa / hoàn tiền thừa không làm tăng giảm doanh thu. Số "Hoàn giảm giá" cộng từ QL03.

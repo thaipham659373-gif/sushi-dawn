@@ -1,9 +1,9 @@
 'use client';
 
-import { useManager } from '@/controllers/manager/ManagerProvider';
+import { useCallback, useRef, useState } from 'react';
 import { api, errorText, type Command } from '@/models/api';
 import { uuid } from '@/models/uuid';
-import { useCallback, useRef, useState } from 'react';
+import { useManager } from '@/controllers/manager/ManagerProvider';
 
 // Gửi lệnh ghi của quản lý (tạo/sửa tài khoản, đặt lại mật khẩu…):
 // - Cùng lệnh, cùng nội dung dùng lại Idempotency-Key cho tới khi thành công → bấm lại sau lỗi

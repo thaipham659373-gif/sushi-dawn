@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export type Filter = 'all' | 'on' | 'off';
 
+/** Bỏ dấu tiếng Việt để tìm "ca hoi" ra "Cá hồi". */
 export const plain = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 

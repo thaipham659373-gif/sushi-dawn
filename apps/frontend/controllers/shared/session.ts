@@ -1,10 +1,10 @@
 'use client';
 
 import * as AuthModel from '@/models/auth.model';
-import styles from '@/views/shared/shell.module.css';
 import { useCallback, useEffect, useState } from 'react';
 
-// Phần chung của StaffProvider và ManagerProvider: kiểm tra phiên, màn chờ / lỗi kết nối, thông báo nhỏ.
+// Phần chung của StaffProvider và ManagerProvider: kiểm tra phiên, thông báo nhỏ (giao diện ở
+// views/shared/SessionViews.tsx).
 // Mỗi bên vẫn tự quyết API phiên của mình (XT03 / XT04), cách xử lý 401 / 403 và dữ liệu riêng.
 
 export type Toast = { id: number; text: string; tone: 'ok' | 'error' };
@@ -42,47 +42,4 @@ export function useToasts() {
     window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4500);
   }, []);
   return { toasts, notify };
-}
-
-export function Toasts({ role, toasts }: { role: 'staff' | 'manager'; toasts: Toast[] }) {
-  return (
-    <div className={styles.toasts} data-role={role} aria-live="polite">
-      {toasts.map((toast) => (
-        <div key={toast.id} className={`${styles.toast} ${toast.tone === 'error' ? styles.toastError : ''}`}>
-          {toast.text}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Màn chờ trong lúc kiểm tra phiên; lỗi kết nối thì có nút Thử lại. */
-export function SessionWait({
-  failed,
-  onRetry,
-  offlineHint = false,
-}: {
-  failed: boolean;
-  onRetry: () => void;
-  /** Báo riêng khi thiết bị mất mạng (app quản lý dùng ngoài quán). */
-  offlineHint?: boolean;
-}) {
-  return (
-    <div className={styles.loading} role="status">
-      {failed ? (
-        <>
-          <p>
-            {offlineHint && typeof navigator !== 'undefined' && !navigator.onLine
-              ? 'Thiết bị đang offline. Kết nối Wi-Fi hoặc 4G rồi thử lại.'
-              : 'Không kết nối được máy chủ. Kiểm tra backend (cổng 4000) đang chạy rồi thử lại.'}
-          </p>
-          <button type="button" className="btn btn-ghost" onClick={onRetry}>
-            Thử lại
-          </button>
-        </>
-      ) : (
-        'Đang kiểm tra phiên đăng nhập…'
-      )}
-    </div>
-  );
 }

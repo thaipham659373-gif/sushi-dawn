@@ -8,13 +8,13 @@ import {
   useGuestTime,
   useTimeChangeForm,
 } from '@/controllers/staff/use-guest-time';
-import type { StaffTable, Ticket, VisitDetail } from '@/models/types/staff';
-import { clock, minutesLeft, vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import styles from '@/views/staff/guest-time/guest-time.module.css';
-import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
-import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
 import { Info } from 'lucide-react';
+import { clock, minutesLeft, vnd } from '@/views/shared/format';
+import type { StaffTable, Ticket, VisitDetail } from '@/models/types/staff';
+import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
+import ui from '@/views/shared/ui.module.css';
+import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
+import styles from '@/views/staff/guest-time/guest-time.module.css';
 
 // Khách & thời gian của một lượt (S09–S15, S43–S44):
 // - Thêm người đến muộn (NV05): trả đủ giá gói đang dùng, giữ hạn chung của bàn.

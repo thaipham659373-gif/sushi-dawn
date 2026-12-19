@@ -1,7 +1,7 @@
 'use client';
 
-import styles from '@/views/manager/report/report.module.css';
 import { useState } from 'react';
+import styles from '@/views/manager/report/report.module.css';
 
 // Biểu đồ cột một chuỗi số liệu (một màu, không cần chú giải: tiêu đề đã nói chuỗi là gì).
 // Cột bo 4px ở đầu số liệu, gốc ở đường 0; số âm (ví dụ ngày chỉ có hoàn tiền) nằm dưới đường 0.

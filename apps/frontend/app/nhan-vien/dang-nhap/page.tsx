@@ -4,7 +4,7 @@ import { NetworkDenied } from '@/views/staff/network/NetworkDenied';
 
 export const metadata: Metadata = { title: 'Đăng nhập nhân viên' };
 
-// S01 · Đăng nhập nhân viên. Giao diện dùng chung ở components/noi-bo/LoginForm.
+// S01 · Đăng nhập nhân viên. Giao diện dùng chung ở views/shared/login/LoginForm.
 // `?tiep=` là trang cần quay lại sau khi đăng nhập (StaffProvider gắn vào khi phiên hết hạn giữa chừng).
 export default async function StaffLoginPage({
   searchParams,

@@ -1,12 +1,12 @@
 'use client';
 
 import { useTables } from '@/controllers/manager/use-tables';
+import { ExternalLink, Info, Printer, QrCode, TriangleAlert, X } from 'lucide-react';
+import { LogoMark } from '@/views/shared/Brand';
 import { CopyButton } from '@/views/manager/shared/CopyButton';
+import ui from '@/views/shared/ui.module.css';
 import { isLocalUrl } from '@/views/manager/tables/qr';
 import styles from '@/views/manager/tables/tables.module.css';
-import { LogoMark } from '@/views/shared/Brand';
-import ui from '@/views/shared/ui.module.css';
-import { ExternalLink, Info, Printer, QrCode, TriangleAlert, X } from 'lucide-react';
 
 // Bàn & mã QR. Mỗi bàn có một link cố định /ban/<mã>?k=<khóa bàn> (QL31) in thành QR dán trên bàn.
 // QR chỉ đưa khách vào đúng bàn; khách gọi món được khi nhân viên đã mở lượt. Ảnh QR tạo ngay trong

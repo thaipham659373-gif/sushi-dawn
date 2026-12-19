@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/staff-types.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN NHÂN VIÊN
+// models/types/staff.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN NHÂN VIÊN
 // ----------------------------------------------------------------------------
 // "type" chỉ mô tả dữ liệu backend trả về trông thế nào. Nó KHÔNG chạy, không hiện lên màn hình;
 // nó giúp VS Code gợi ý tên trường và gạch đỏ khi gõ sai.
@@ -56,7 +56,7 @@ export type StaffTable = {
   state: TableState;
 };
 
-// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem lib/fetch-all.ts
+// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem models/fetch-all.ts
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 // KHÁCH GỌI NHÂN VIÊN · API: NV26 GET /staff/assistance-requests · Dùng ở: AssistancePanel.tsx

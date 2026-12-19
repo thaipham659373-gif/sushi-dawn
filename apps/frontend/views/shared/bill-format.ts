@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/bill.ts — HIỂN THỊ DÒNG BILL CHO NHÂN VIÊN VÀ QUẢN LÝ
+// views/shared/bill-format.ts — HIỂN THỊ DÒNG BILL CHO NHÂN VIÊN VÀ QUẢN LÝ
 // ----------------------------------------------------------------------------
 // Backend gửi dòng bill dạng kỹ thuật: { itemKind: 'package', description: 'Vé 1 (adult)', amountVnd: '300000' }
 // File này đổi thành chữ dễ đọc và gộp các dòng giống nhau: "Vé người lớn × 3 · 900.000đ".

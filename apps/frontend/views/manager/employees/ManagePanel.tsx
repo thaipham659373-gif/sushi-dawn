@@ -1,12 +1,12 @@
 'use client';
 
 import { useManagePanel } from '@/controllers/manager/use-manage-panel';
+import { KeyRound, Lock, LockOpen, Save, X } from 'lucide-react';
 import type { Employee } from '@/models/types/manager';
+import ui from '@/views/shared/ui.module.css';
+import { CopyButton } from '@/views/manager/shared/CopyButton';
 import styles from '@/views/manager/employees/employees.module.css';
 import { PasswordField } from '@/views/manager/employees/PasswordField';
-import { CopyButton } from '@/views/manager/shared/CopyButton';
-import ui from '@/views/shared/ui.module.css';
-import { KeyRound, Lock, LockOpen, Save, X } from 'lucide-react';
 
 // M24 / M25 · Quản trị một tài khoản nhân viên:
 // - Sửa tên hiển thị, khóa / mở (QL29, cần If-Match = etag lần đọc gần nhất).

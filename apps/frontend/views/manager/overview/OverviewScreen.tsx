@@ -1,14 +1,14 @@
 'use client';
 
 import { useOverview } from '@/controllers/manager/use-overview';
-import styles from '@/views/manager/overview/overview.module.css';
+import { ArrowRight, Landmark, QrCode, Receipt, UserCog, UtensilsCrossed, WifiOff } from 'lucide-react';
+import Link from 'next/link';
+import { vnd } from '@/views/shared/format';
 import { BarChart } from '@/views/manager/report/BarChart';
 import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
 import report from '@/views/manager/report/report.module.css';
-import { vnd } from '@/views/shared/format';
+import styles from '@/views/manager/overview/overview.module.css';
 import ui from '@/views/shared/ui.module.css';
-import { ArrowRight, Landmark, QrCode, Receipt, UserCog, UtensilsCrossed, WifiOff } from 'lucide-react';
-import Link from 'next/link';
 
 // M03 · Tổng quan kinh doanh: doanh thu thuần, tiền vào, tiền trả khách, dòng tiền ròng, khách và lượt
 // trong kỳ đã chọn (QL01); biểu đồ doanh thu 7 ngày gần nhất (QL02). Dưới cùng là lối tắt quản trị.

@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/format.ts — ĐỊNH DẠNG GIỜ, TIỀN, MÔ TẢ MÓN ĐỂ HIỆN LÊN MÀN HÌNH
+// views/shared/format.ts — ĐỊNH DẠNG GIỜ, TIỀN, MÔ TẢ MÓN ĐỂ HIỆN LÊN MÀN HÌNH
 // ----------------------------------------------------------------------------
 // clock()            "2026-12-09T12:05:00Z" → "19:05"        (giờ Việt Nam)
 // minutesLeft()      hạn gọi món → số phút còn lại          (đồng hồ "Còn 45 phút")

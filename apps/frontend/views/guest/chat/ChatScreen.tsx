@@ -1,8 +1,8 @@
 'use client';
 
 import { MAX, useChat } from '@/controllers/guest/use-chat';
-import styles from '@/views/guest/chat/chat.module.css';
 import { clock } from '@/views/shared/format';
+import styles from '@/views/guest/chat/chat.module.css';
 
 // Màn "Chat với quầy" (thiết kế: khach-chat.dc.html).
 // - KH14 GET /guest/current/chat → { closed, messages[] }; cả bàn thấy chung một cuộc chat.

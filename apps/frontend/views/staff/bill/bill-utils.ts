@@ -1,4 +1,4 @@
-// Nhãn phiếu in và ô nhập tiền của màn Bill nhân viên. Gộp dòng bill, tên phương thức: lib/bill.ts.
+// Nhãn phiếu in và ô nhập tiền của màn Bill nhân viên. Gộp dòng bill, tên phương thức: views/shared/bill-format.ts.
 
 export const DOC_LABEL: Record<string, string> = {
   kitchen_ticket: 'Phiếu bếp',

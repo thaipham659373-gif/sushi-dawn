@@ -55,6 +55,7 @@ export function useEmployees() {
       if (!handleAuthError(e)) setError(errorText(e));
     }
   };
+  /** Tải lại danh sách và bản mới nhất (etag mới) của tài khoản đang mở. */
   const refreshManaged = useCallback(async () => {
     void load();
     if (panel?.mode !== 'manage') return;

@@ -1,15 +1,15 @@
 'use client';
 
 import { useJobDetail, usePrintQueue } from '@/controllers/staff/use-print-queue';
-import type { Tone } from '@/models/staff/table-status';
-import type { PrintJob, PrintJobStatus } from '@/models/types/staff';
-import { clock, vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import { DOC_LABEL } from '@/views/staff/bill/bill-utils';
-import styles from '@/views/staff/print-queue/print.module.css';
-import { ReasonInput } from '@/views/staff/shared/ReasonInput';
 import { Info } from 'lucide-react';
 import Link from 'next/link';
+import { clock, vnd } from '@/views/shared/format';
+import type { PrintJob, PrintJobStatus } from '@/models/types/staff';
+import { DOC_LABEL } from '@/views/staff/bill/bill-utils';
+import { ReasonInput } from '@/views/staff/shared/ReasonInput';
+import type { Tone } from '@/models/staff/table-status';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/staff/print-queue/print.module.css';
 
 // Hàng đợi in (NV41–NV44). Một máy in LAN dùng chung cho phiếu bếp và bill; hiện là máy giả lập nên phiếu nằm
 // "Chờ in" cho tới khi có chương trình in (print agent) lấy phiếu. Việc in có trạng thái riêng:

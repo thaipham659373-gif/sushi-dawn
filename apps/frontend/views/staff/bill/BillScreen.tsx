@@ -8,17 +8,17 @@ import {
   usePaidPanel,
   usePaymentsBox,
 } from '@/controllers/staff/use-bill';
-import type { StaffInvoice, StaffTable } from '@/models/types/staff';
-import { METHOD_LABEL, groupLines } from '@/views/shared/bill-format';
-import { clock, vnd } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import { PaperPreviewBox } from '@/views/staff/bill/PaperPreviewBox';
-import { digits } from '@/views/staff/bill/bill-utils';
-import styles from '@/views/staff/bill/bill.module.css';
-import { ReasonInput } from '@/views/staff/shared/ReasonInput';
-import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
 import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
+import { clock, vnd } from '@/views/shared/format';
+import type { StaffInvoice, StaffTable } from '@/models/types/staff';
+import { METHOD_LABEL, groupLines } from '@/views/shared/bill-format';
+import { digits } from '@/views/staff/bill/bill-utils';
+import { ReasonInput } from '@/views/staff/shared/ReasonInput';
+import ui from '@/views/shared/ui.module.css';
+import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
+import { PaperPreviewBox } from '@/views/staff/bill/PaperPreviewBox';
+import styles from '@/views/staff/bill/bill.module.css';
 
 // Bill & thu tiền của một bàn (S25–S35, S47, S49, S50):
 // - Tạm tính (draft): xử lý hết đơn/món rồi mới Chốt bill (NV32). Chốt bill khóa gọi món, thêm khách, nâng, gia hạn.

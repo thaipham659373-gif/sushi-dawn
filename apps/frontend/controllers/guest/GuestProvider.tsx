@@ -1,14 +1,13 @@
 'use client';
 
-import { isApiError } from '@/models/api';
 import * as DeviceModel from '@/models/device.model';
 import * as EventModel from '@/models/event.model';
-import { keys, writeLocal } from '@/models/local';
-import type { GuestSession } from '@/models/types/guest';
-import styles from '@/views/guest/shell/shell.module.css';
-import { TableBadge, TopBar } from '@/views/shared/Brand';
+import { GuestLoading, GuestToasts } from '@/views/guest/shell/GuestFrame';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { isApiError } from '@/models/api';
+import type { GuestSession } from '@/models/types/guest';
+import { keys, writeLocal } from '@/models/local';
 
 // Giữ phiên khách cho mọi trang trong bàn (thực đơn, đơn, hóa đơn, chat):
 // - Tải KH02 (GET /guest/current) lấy bàn, lượt, quyền gọi, csrfToken.
@@ -17,7 +16,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 // - Mất kết nối SSE hoặc quay lại tab: gọi lại KH02 để biết phiên còn không.
 // Trang con dùng hook useGuest() để đọc dữ liệu và gọi API ghi (cần csrf).
 
-type Toast = { id: number; text: string; tone: 'ok' | 'error'; href?: string; linkText?: string };
+export type Toast = { id: number; text: string; tone: 'ok' | 'error'; href?: string; linkText?: string };
 
 type GuestContextValue = {
   tableCode: string;
@@ -142,34 +141,12 @@ export function GuestProvider({ tableCode, children }: { tableCode: string; chil
     [tableCode, session, csrf, refresh, notify],
   );
 
-  if (!value)
-    return (
-      <div className={styles.loading}>
-        <TopBar>
-          <TableBadge code={tableCode} />
-        </TopBar>
-        <p role="status">Đang mở bàn {tableCode}…</p>
-      </div>
-    );
+  if (!value) return <GuestLoading tableCode={tableCode} />;
 
   return (
     <GuestContext.Provider value={value}>
       {children}
-      <div className={styles.toasts} aria-live="polite">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`${styles.toast} ${toast.tone === 'error' ? styles.toastError : ''}`}
-          >
-            <span>{toast.text}</span>
-            {toast.href ? (
-              <a href={toast.href} onClick={(e) => (e.preventDefault(), router.push(toast.href!))}>
-                {toast.linkText ?? 'Xem'}
-              </a>
-            ) : null}
-          </div>
-        ))}
-      </div>
+      <GuestToasts toasts={toasts} onOpen={(href) => router.push(href)} />
     </GuestContext.Provider>
   );
 }

@@ -170,6 +170,7 @@ export function usePolicyEditor({ policyId }: { policyId: string }) {
     setError('');
     setReviewing(false);
   };
+  /** QL23: lưu trọn cấu hình nháp. Trả true nếu đã lưu (hoặc không có gì để lưu). */
   const save = async (): Promise<boolean> => {
     setTried(true);
     setError('');

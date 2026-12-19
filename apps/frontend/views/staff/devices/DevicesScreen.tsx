@@ -1,12 +1,12 @@
 'use client';
 
 import { PHONE, useDevices } from '@/controllers/staff/use-devices';
-import { clock } from '@/views/shared/format';
-import ui from '@/views/shared/ui.module.css';
-import styles from '@/views/staff/devices/devices.module.css';
-import { ReasonInput } from '@/views/staff/shared/ReasonInput';
-import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
 import { Info } from 'lucide-react';
+import { clock } from '@/views/shared/format';
+import { ReasonInput } from '@/views/staff/shared/ReasonInput';
+import ui from '@/views/shared/ui.module.css';
+import { NoVisit, TableHead, TableMissing } from '@/views/staff/table/TableHead';
+import styles from '@/views/staff/devices/devices.module.css';
 
 // Thiết bị của bàn (NV13). Khách quét QR cố định dán trên bàn, mỗi điện thoại tự nhập tên + SĐT,
 // nên không có bước "cấp mã" như bản thiết kế cũ. Nhân viên được:

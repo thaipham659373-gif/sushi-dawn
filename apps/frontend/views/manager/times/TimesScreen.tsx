@@ -1,12 +1,12 @@
 'use client';
 
 import { useTimes } from '@/controllers/manager/use-times';
+import { Info } from 'lucide-react';
+import Link from 'next/link';
 import { dateTime } from '@/models/manager/bill-data';
 import { PeriodPicker } from '@/views/manager/report/PeriodPicker';
 import report from '@/views/manager/report/report.module.css';
 import ui from '@/views/shared/ui.module.css';
-import { Info } from 'lucide-react';
-import Link from 'next/link';
 
 // M11 · Thời gian dùng bàn: từ lúc bàn mở đến lúc đóng thực tế (không phải lúc khách bấm thanh toán).
 // M13 · Thời gian chờ món: từ lúc nhân viên nhận đơn đến lần giao cuối của phần thực phục vụ, gộp theo món.

@@ -93,11 +93,16 @@ export function useConfirmSheet({
   onClose: () => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  // Như giỏ món: giữ onClose trong ref để chỉ đặt focus một lần lúc mở khung.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
   useEffect(() => {
     panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
   return { panel };
 }

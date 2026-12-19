@@ -1,10 +1,10 @@
 'use client';
 
 import { Role, useLoginForm } from '@/controllers/shared/use-login-form';
-import { LogoMark } from '@/views/shared/Brand';
-import styles from '@/views/shared/login/login.module.css';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { type ReactNode } from 'react';
+import { LogoMark } from '@/views/shared/Brand';
+import styles from '@/views/shared/login/login.module.css';
 
 // Màn đăng nhập dùng chung cho nhân viên (S01 · XT01) và quản lý (M01/M02 · XT02).
 // Hai bên chỉ dùng chung giao diện; mọi thứ quyết định quyền vẫn tách riêng theo `role`:

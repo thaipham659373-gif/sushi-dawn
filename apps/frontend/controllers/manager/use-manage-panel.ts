@@ -31,7 +31,7 @@ export function useManagePanel({
     setTriedPassword(false);
     setConfirming(false);
     setNotice(null);
-  }, [employee.id]);
+  }, [employee.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = async (body: { displayName?: string; active?: boolean }, done: string) => {
     const result = await run('patch', EmployeeModel.updateEmployee(employee.id, body), {
       'If-Match': employee.etag,

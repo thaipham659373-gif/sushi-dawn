@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/guest-types.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN KHÁCH
+// models/types/guest.ts — MÔ TẢ DẠNG DỮ LIỆU PHẦN KHÁCH
 // ----------------------------------------------------------------------------
 // "type" chỉ mô tả dữ liệu backend trả về trông thế nào. Nó KHÔNG chạy, không hiện lên màn hình;
 // nó giúp VS Code gợi ý tên trường và gạch đỏ khi gõ sai.
@@ -55,7 +55,7 @@ export type Dish = {
   groupName: string;
   // tên món, ví dụ "Cơm cuộn lươn nhật nướng"
   name: string;
-  // mô tả (có thể không có) — hiện qua guestDescription() trong lib/format.ts
+  // mô tả (có thể không có) — hiện qua guestDescription() trong views/shared/format.ts
   description: string | null;
   // đơn vị "phần" và quy cách, ví dụ "4 viên"
   portionUnit: string;
@@ -72,7 +72,7 @@ export type Dish = {
   imageUrl: string | null;
 };
 
-// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem lib/fetch-all.ts
+// MỘT TRANG CỦA DANH SÁCH: các dòng + mã trang sau (null = hết trang). Xem models/fetch-all.ts
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 // KẾT QUẢ KHI GỬI ĐƠN THÀNH CÔNG: mã đơn, trạng thái, giờ nhận

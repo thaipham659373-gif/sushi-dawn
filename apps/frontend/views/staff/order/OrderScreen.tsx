@@ -1,15 +1,15 @@
 'use client';
 
 import { useOrder } from '@/controllers/staff/use-order';
-import { ORDER_STATUS, tableOf } from '@/models/staff/order-utils';
-import type { StaffOrderDetail } from '@/models/types/staff';
+import { ArrowLeft, Info } from 'lucide-react';
+import Link from 'next/link';
 import { clock } from '@/views/shared/format';
+import type { StaffOrderDetail } from '@/models/types/staff';
 import ui from '@/views/shared/ui.module.css';
+import { ORDER_STATUS, tableOf } from '@/models/staff/order-utils';
 import { ApproveForm } from '@/views/staff/order/ApproveForm';
 import { ServePanel } from '@/views/staff/order/ServePanel';
 import styles from '@/views/staff/order/order.module.css';
-import { ArrowLeft, Info } from 'lucide-react';
-import Link from 'next/link';
 
 // Chi tiết một đơn (NV18), đổi theo trạng thái:
 // - Chờ duyệt → S17/S18/S19: duyệt đủ, duyệt một phần (loại phần có lý do), từ chối toàn bộ, hủy theo yêu cầu khách.

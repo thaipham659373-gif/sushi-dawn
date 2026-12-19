@@ -1,12 +1,12 @@
 'use client';
 
 import { useApproveForm } from '@/controllers/staff/use-approve-form';
-import { EXCLUSION_REASONS } from '@/models/staff/order-utils';
-import type { StaffOrderDetail } from '@/models/types/staff';
-import ui from '@/views/shared/ui.module.css';
-import styles from '@/views/staff/order/order.module.css';
-import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
 import { Printer } from 'lucide-react';
+import type { StaffOrderDetail } from '@/models/types/staff';
+import { ReasonInput, Stepper } from '@/views/staff/shared/ReasonInput';
+import ui from '@/views/shared/ui.module.css';
+import { EXCLUSION_REASONS } from '@/models/staff/order-utils';
+import styles from '@/views/staff/order/order.module.css';
 
 // S17 Duyệt đơn · S18 Duyệt phần còn phục vụ được · S19 Từ chối toàn bộ · hủy theo yêu cầu khách.
 // NV19 nhận từng dòng {approvedQuantity, excludedQuantity, exclusionReason}; duyệt + loại phải bằng

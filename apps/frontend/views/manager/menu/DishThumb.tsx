@@ -1,8 +1,8 @@
 'use client';
 
-import styles from '@/views/manager/menu/menu.module.css';
 import { ImageOff, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
+import styles from '@/views/manager/menu/menu.module.css';
 
 /** Ảnh món hoặc khung trung tính khi chưa có ảnh / ảnh lỗi. Ảnh không quyết định Còn/Hết. */
 export function DishThumb({ src, alt, size = 84 }: { src: string | null; alt: string; size?: number }) {

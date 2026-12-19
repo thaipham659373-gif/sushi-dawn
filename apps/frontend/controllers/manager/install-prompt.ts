@@ -1,7 +1,7 @@
 'use client';
 
 // ============================================================================
-// lib/install-prompt.ts — NÚT "CÀI APP" CỦA APP QUẢN LÝ (PWA)
+// controllers/manager/install-prompt.ts — NÚT "CÀI APP" CỦA APP QUẢN LÝ (PWA)
 // ----------------------------------------------------------------------------
 // Dùng ở: PwaRegister.tsx (bắt đầu lắng nghe khi mở /quan-ly),
 //         SettingsScreen.tsx (màn Cài app & tài khoản: hiện nút, bấm để cài).

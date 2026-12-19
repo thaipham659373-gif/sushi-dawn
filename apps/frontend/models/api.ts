@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/api.ts — HÀM GỌI BACKEND DÙNG CHUNG CHO CẢ 3 PHẦN (khách, nhân viên, quản lý)
+// models/api.ts — HÀM GỌI BACKEND DÙNG CHUNG CHO CẢ 3 PHẦN (khách, nhân viên, quản lý)
 // ----------------------------------------------------------------------------
 // Màn hình nào cần dữ liệu từ backend đều gọi: api('GET' | 'POST' | ..., '/đường-dẫn', {...})
 // Ví dụ (EntryScreen.tsx dòng 80): await api<GuestSession>('GET', '/guest/current')
@@ -10,13 +10,13 @@
 // File này lo giùm mọi màn hình 4 việc:
 //   1. Kèm thông tin chuẩn (X-API-Contract, CSRF, Idempotency-Key)
 //   2. Đổi dữ liệu gửi đi thành JSON
-//   3. Lỗi → tạo "phiếu lỗi" ApiError có câu tiếng Việt (lấy từ lib/errors.ts)
+//   3. Lỗi → tạo "phiếu lỗi" ApiError có câu tiếng Việt (lấy từ models/errors.ts)
 //   4. Thành công → chỉ trả lại phần `data` trong phản hồi
 // ============================================================================
 
-// messageFor: đổi mã lỗi thành câu tiếng Việt (lib/errors.ts)
+// messageFor: đổi mã lỗi thành câu tiếng Việt (models/errors.ts)
 import { messageFor } from '@/models/errors';
-// uuid: tạo mã ngẫu nhiên không trùng, dùng làm Idempotency-Key (lib/uuid.ts)
+// uuid: tạo mã ngẫu nhiên không trùng, dùng làm Idempotency-Key (models/uuid.ts)
 import { uuid } from '@/models/uuid';
 
 // Gọi API backend qua /api/v1 (Next chuyển tiếp sang Express, xem next.config.ts).

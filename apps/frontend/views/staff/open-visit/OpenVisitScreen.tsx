@@ -1,11 +1,11 @@
 'use client';
 
 import { useOpenVisit } from '@/controllers/staff/use-open-visit';
+import { ArrowLeft, ArrowRight, Info, Minus, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { vnd } from '@/views/shared/format';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/open-visit/open.module.css';
-import { ArrowLeft, ArrowRight, Info, Minus, Plus } from 'lucide-react';
-import Link from 'next/link';
 
 // S04 · Mở lượt (NV03). Bắt buộc ghi riêng người lớn / trẻ em và chọn gói 60 hoặc 90 phút.
 // Đồng hồ buffet chạy ngay khi xác nhận, không có nút tạm dừng. Giá tạm tính lấy từ gói đang

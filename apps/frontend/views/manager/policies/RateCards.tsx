@@ -1,9 +1,9 @@
 'use client';
 
-import { type Detail, dateTime, rateOf } from '@/models/manager/policy-data';
-import styles from '@/views/manager/policies/policies.module.css';
 import { vnd } from '@/views/shared/format';
 import ui from '@/views/shared/ui.module.css';
+import { type Detail, dateTime, rateOf } from '@/models/manager/policy-data';
+import styles from '@/views/manager/policies/policies.module.css';
 
 // Ba thẻ tóm tắt một phiên bản chính sách: gói buffet, trẻ em & gia hạn, ưu đãi ngày lễ.
 

@@ -1,10 +1,10 @@
 'use client';
 
 import { useChatBox } from '@/controllers/staff/use-chat-box';
+import { Send } from 'lucide-react';
 import { clock } from '@/views/shared/format';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/table/chat.module.css';
-import { Send } from 'lucide-react';
 
 // Chat với khách của một lượt (NV47 đọc, NV48 gửi). Tin nằm trong bộ nhớ máy chủ và bị xóa khi
 // thu đủ tiền hoặc đóng lượt. Tải lại khi bàn có tin mới (chatLastMessageAt trong NV01 qua SSE)

@@ -1,10 +1,10 @@
 'use client';
 
 import { Created, useCreatePanel, USERNAME } from '@/controllers/manager/use-create-panel';
+import { UserPlus, X } from 'lucide-react';
+import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/manager/employees/employees.module.css';
 import { PasswordField } from '@/views/manager/employees/PasswordField';
-import ui from '@/views/shared/ui.module.css';
-import { UserPlus, X } from 'lucide-react';
 
 // M24New / M24Error · Tạo tài khoản nhân viên (QL28). Vai trò luôn là Nhân viên (server cố định).
 

@@ -44,130 +44,110 @@ Trên PowerShell đặt biến môi trường bằng `$env:BOOTSTRAP_USERNAME='q
 
 **Turnstile khi phát triển:** `.env.example` dùng site key test `1x00000000000000000000AA` (luôn qua). Backend dùng secret test tương ứng `1x0000000000000000000000000000000AA`. Khi có tên miền thì thay cả hai bằng khóa thật.
 
-## Cấu trúc
+## Cấu trúc (MVC)
+
+Mã nguồn chia ba lớp, mỗi lớp một thư mục. Thư mục `app/` của Next.js chỉ còn khai báo đường dẫn: mỗi `page.tsx` / `layout.tsx` lấy màn hình từ `views/` rồi hiển thị.
 
 ```
-app/
-  layout.tsx, globals.css        font Be Vietnam Pro, màu, nút .btn dùng chung
-  page.tsx                       trang gốc (khách mở tên miền không qua QR)
-  ban/[maBan]/
-    page.tsx, EntryScreen.tsx    vào bàn: kiểm tra QR (CC02) → tên + SĐT + Turnstile → KH01
-    ket-thuc/                    phiên máy đã kết thúc (thanh toán xong hoặc bị thu hồi)
-    (trong-ban)/                 các trang sau khi vào bàn, dùng chung phiên + khung
-      layout.tsx
-      GuestProvider.tsx          phiên khách: KH02 + SSE, hook useGuest()
-      GuestShell.tsx             thanh trên (Gọi nhân viên) + thanh dưới 4 tab
-      thuc-don/                  ✅ thực đơn, giỏ, gửi đơn (MẪU để làm các màn khác)
-      don/                       ✅ Đơn đã gọi (24/11)
-      hoa-don/                   ✅ Hóa đơn (24/11)
-      chat/                      ✅ Chat với quầy (24/11)
-  nhan-vien/
-    dang-nhap/                   ✅ S01 đăng nhập (XT01, giao diện ở components/noi-bo); đã đăng nhập thì tự vào trong
-    NetworkDenied.tsx            S02 báo cần mạng quán (lỗi NETWORK_DENIED)
-    (lam-viec)/                  các trang cần phiên nhân viên, dùng chung khung sidebar
-      layout.tsx
-      StaffProvider.tsx          phiên nhân viên: XT03 + danh sách bàn NV01 + SSE HT02, hook useStaff()
-      StaffShell.tsx             sidebar (số việc trên menu), thanh trên, đăng xuất
-      table-status.ts            đọc trạng thái bàn (nhãn, việc cần làm)
-      AssistancePanel.tsx        Khách gọi nhân viên: Tiếp nhận (NV27) → Đã hỗ trợ xong (NV28)
-      page.tsx, TablesScreen.tsx ✅ S03 Bàn ăn
-      use-command.ts             gửi lệnh ghi: giữ Idempotency-Key khi bấm lại, báo lỗi, tải lại bàn
-      ReasonInput.tsx            ô lý do có lý do mẫu + ô số phần − / +
-      ban/[maBan]/               ✅ S05 chi tiết bàn: tổng quan, đơn của bàn, chat với khách (NV47–48)
-        TableHead.tsx            đầu trang + tab Tổng quan / Khách & thời gian / Thiết bị
-        mo-luot/                 ✅ S04 mở lượt (NV03)
-        khach-thoi-gian/         ✅ S09–S15 thêm khách (NV05), khách rời theo vé (NV06), sửa nhầm (NV07),
-                                    nâng 60→90 (NV09), gia hạn 30/60 (NV10), xem trước phí (NV08)
-        thiet-bi/                ✅ S06/S08 máy khách (NV13), thu hồi (NV16), sửa tên/SĐT (NV49)
-        bill/                    ✅ S25–S35 chốt bill (NV32), hủy chốt (NV33), phiếu tạm tính/thu bù + QR (NV34/35),
-                                    thu tiền mặt / chuyển khoản kèm ảnh (NV36), xác nhận đủ (NV37), sửa khoản (NV38),
-                                    hoàn tiền (NV39), đóng lượt (NV12)
-      don/                       ✅ S16 đơn gọi món (NV17), lọc ?ban=B03
-        [orderId]/               ✅ S17–S19 duyệt / duyệt một phần / từ chối / khách nhờ hủy (NV19, NV20)
-                                    ✅ S20–S23 ghi giao, loại phần chưa giao, sửa lượng giao (NV24, NV21, NV25)
-      giao-mon/                  ✅ các phần chưa giao của mọi bàn, ghi giao nhanh
-      con-het/                   ✅ S24 còn / hết món (NV22, NV23)
-      bill-utils.ts              tên loại phiếu in, đọc số tiền từ ô nhập
-      thanh-toan/                ✅ yêu cầu thanh toán (NV29/30), bàn chờ thu, bàn đã thu chờ đóng lượt
-      hang-doi-in/               ✅ S36–S38 hàng đợi in (NV41/42), kiểm tra giấy (NV44), in lại (NV43)
-      doi-chieu/                 ✅ S40 đối chiếu phiếu giấy (NV45 kiểm tra, NV46 ghi nhận)
-  quan-ly/
-    layout.tsx, PwaRegister.tsx  PWA cho cả /quan-ly: manifest, biểu tượng, đăng ký service worker, bắt sự kiện cài app
-    dang-nhap/                   ✅ M01/M02 đăng nhập quản lý (XT02, cookie riêng sd_manager, vào được từ xa)
-    (quan-tri)/                  route group: mọi trang cần phiên quản lý
-      ManagerProvider.tsx        phiên XT04 + csrf, 401 → đăng nhập; useManager(), notify
-      ManagerShell.tsx           sidebar "Quản trị & báo cáo"; dải báo mất mạng (M27)
-      use-manager-command.ts     lệnh ghi giữ Idempotency-Key khi bấm lại, trả lỗi để hiện cạnh form
-      CopyButton.tsx             nút sao chép (mật khẩu, link QR)
-      page.tsx, OverviewScreen   ✅ M03 tổng quan kinh doanh (QL01) + doanh thu 7 ngày (QL02) + lối tắt quản trị;
-                                    mất mạng thì hiện số đã tải lần trước kèm giờ tải
-      _report/                   dùng chung cho báo cáo (thư mục có `_` không thành đường dẫn): chọn kỳ ngày kinh
-                                    doanh (period.ts, PeriodPicker), biểu đồ cột (BarChart)
-      doanh-thu/                 ✅ M04/M05 doanh thu thuần theo ngày / tháng / năm (QL02), hoàn giảm giá (QL03)
-      tien-vao-ra/               ✅ M06 tiền vào, tiền trả khách, chia tiền mặt / chuyển khoản, từng giao dịch (QL03)
-      khach-hang/                ✅ M10 khách đã tham gia, người lớn / trẻ em, lượt buffet (QL04)
-      thoi-gian/                 ✅ M11 thời gian dùng bàn (QL05) và M13 thời gian chờ món theo món (QL06)
-      cai-dat/                   ✅ M26 cài app (nút cài hoặc hướng dẫn Android / iPhone / máy tính), tài khoản
-                                    đang đăng nhập + hạn phiên, quyền của vai trò quản lý
-      nhan-vien/                 ✅ M23–M25 tài khoản nhân viên: tìm, lọc, tạo (QL28), sửa tên / khóa / mở
-                                    (QL29, If-Match), đặt lại mật khẩu (QL30, đăng xuất mọi máy)
-      thuc-don/                  ✅ M14–M17 thực đơn: món theo nhóm, tìm / lọc, lưu trữ / khôi phục (QL14, QL17)
-        mon-moi/, [dishId]/      thêm / sửa món (QL15, QL16, QL17 If-Match), ảnh món tùy chọn (QL18 thay, QL19 gỡ)
-        nhom/                    M16 nhóm món: thêm, đổi tên / thứ tự, lưu trữ / khôi phục (QL11–QL13)
-      bill/                      ✅ M07 tra cứu bill: mã, kỳ ngày kinh doanh (09:00 → 09:00), trạng thái (QL07)
-        [invoiceId]/             M08/M09/M12 chi tiết bill: dòng tính tiền, khoản thu + lịch sử sửa, hoàn tiền,
-                                    ảnh chứng từ (QL08, QL10), lượt bàn: mốc, khách, diễn biến, món (QL09). Chỉ xem
-      chinh-sach/                ✅ M18 bảng giá đang áp dụng + các phiên bản (QL20, QL21), tạo nháp sao chép
-                                    bản hiện hành (QL22)
-        [policyId]/              M19–M21 soạn nháp: giá người lớn, trẻ em (giá trẻ tự tính), đợt ưu đãi lễ
-                                    (QL23 If-Match); M20 xem lại & công bố ngay / hẹn giờ (QL24); bản đã công bố chỉ xem
-      ban/                       ✅ bàn & mã QR cố định (QL32, QL31): QR tạo trong trình duyệt (thư viện qrcode),
-                                    in một bàn hoặc tất cả (4 thẻ / A4)
-      nhan-chuyen-khoan/         ✅ M22 tài khoản nhận tiền (QL25 xem, QL26 lưu với If-None-Match / If-Match),
-                                    chọn ngân hàng theo mã BIN, xác nhận đối chiếu, QR quét thử
-components/                      Brand (logo, mã bàn), Turnstile
-  noi-bo/                        dùng chung cho web nhân viên và app quản lý (chỉ giao diện, quyền vẫn tách riêng):
-    LoginForm.tsx, login.module.css   màn đăng nhập; role="staff" gọi XT01, role="manager" gọi XT02
-    shell.module.css             khung sidebar, thanh trên, thông báo; phần điện thoại / khi in viết riêng theo
-                                    data-role="staff" | "manager" mà StaffShell / ManagerShell gắn lên khung
-    ui.module.css                đầu trang, thẻ chỉ số, nhãn trạng thái, bộ lọc, khung nội dung
-    session.tsx                  kiểm tra phiên (XT03 / XT04), màn chờ, thông báo nhỏ — StaffProvider / ManagerProvider dùng
-public/
-  quan-ly-sw.js                  service worker app quản lý (đặt ở gốc để phạm vi là /quan-ly)
-  quan-ly/                       manifest.webmanifest, biểu tượng 192 / 512 / maskable / apple-touch, offline.html
-lib/
-  api.ts                         gọi API (xem "Quy ước")
-  errors.ts                      mã lỗi → câu tiếng Việt
-  guest-types.ts                 kiểu dữ liệu khách theo phản hồi thật của backend
-  staff-types.ts                 kiểu dữ liệu nhân viên (bàn, lượt, vé, yêu cầu hỗ trợ…)
-  manager-types.ts               kiểu dữ liệu quản lý (phiên, nhân viên, bàn, thực đơn, chính sách, bill, báo cáo)
-  install-prompt.ts              bắt sự kiện cài app (beforeinstallprompt), kiểm tra đang mở bằng app
-  banks.ts                       danh sách ngân hàng + mã BIN (VietQR), chuẩn hóa tên chủ tài khoản
-  password.ts                    tạo mật khẩu ngẫu nhiên dễ đọc cho nhân viên (≥ 12 ký tự)
-  format.ts                      giờ VN, số phút còn lại, tiền VND
-  fetch-all.ts                   đọc nối các trang của API danh sách (nextCursor)
-  bill.ts                        gộp dòng bill, tên phương thức thanh toán (nhân viên + quản lý)
-  local.ts                       localStorage (giỏ, link QR gần nhất, tên/SĐT lần trước)
-next.config.ts                   chuyển /api/* sang backend
+models/        MODEL — dữ liệu và cách lấy dữ liệu, không có giao diện
+  api.ts         hàm api() gọi backend (cookie, CSRF, Idempotency-Key, lỗi tiếng Việt) + kiểu Command
+  fetch-all.ts   đọc nối các trang của API danh sách (nextCursor)
+  *.model.ts     mỗi tệp một nhóm API, mỗi hàm một API (mã API ở đầu chú thích):
+                   auth (XT), device, table, visit, menu, order, request, chat, bill, print,
+                   report, policy, bank-account, employee, event (SSE HT01/HT02)
+  types/         kiểu dữ liệu trả về: guest.ts, staff.ts, manager.ts
+  staff/, manager/  dữ liệu tính sẵn: trạng thái bàn, gộp đơn, kỳ báo cáo, dữ liệu soạn chính sách / món
+  errors.ts, local.ts, uuid.ts, banks.ts, password.ts
+controllers/   CONTROLLER — trạng thái màn hình và xử lý sự kiện (React hook useXxx)
+  guest/         GuestProvider (phiên khách KH02 + SSE), use-menu, use-orders, use-bill, use-chat, use-entry…
+  staff/         StaffProvider (XT03 + NV01 + SSE HT02), use-command (gửi lệnh ghi), use-table, use-bill…
+  manager/       ManagerProvider (XT04), use-manager-command, use-overview, use-dish-editor, use-employees…
+  shared/        session.ts (phiên + thông báo), use-login-form, use-turnstile
+views/         VIEW — chỉ JSX + CSS: nhận dữ liệu từ controller, vẽ ra, gọi lại hàm khi người dùng bấm
+  guest/         entry, menu, orders, bill, chat, ended, shell
+  staff/         tables, table, open-visit, guest-time, devices, bill, orders, order, delivery,
+                 availability, payments, print-queue, paper, network, shell, shared
+  manager/       overview, revenue, cash-flow, guests, times, invoices, menu, menu-groups, policies,
+                 tables, bank, employees, settings, report, shell, shared
+  shared/        Brand, Turnstile, login/LoginForm, SessionViews, format.ts (giờ, tiền), CSS dùng chung
+app/           đường dẫn Next.js (page.tsx, layout.tsx) — không chứa logic
+public/        service worker + manifest app quản lý
+next.config.ts chuyển /api/* sang backend
 ```
 
-`(trong-ban)` có ngoặc là *route group*: không thêm gì vào URL, `/ban/B01/thuc-don` vẫn là `/ban/B01/thuc-don`.
+Luồng một thao tác, ví dụ nhân viên bấm **Chốt bill**:
+
+```
+views/staff/bill/BillScreen.tsx         CheckoutPanel: nút "Chốt bill" gọi checkout()   (VIEW)
+  → controllers/staff/use-bill.ts       useCheckoutPanel().checkout(): run('checkout', BillModel.checkout(visitId, {}))   (CONTROLLER)
+    → models/bill.model.ts              checkout() trả lệnh { POST /staff/visits/{id}/checkout }      (MODEL)
+    → controllers/staff/use-command.ts  gửi lệnh bằng api() + Idempotency-Key, báo lỗi, tải lại bàn
+  ← view vẽ lại theo trạng thái mới
+```
+
+Quy tắc:
+
+- View không gọi `api()` và không ghép đường dẫn API; chỉ dùng giá trị và hàm mà hook controller trả về.
+- Controller không tự ghép đường dẫn; gọi hàm trong `models/*.model.ts` (ví dụ `OrderModel.orderDetail(id)`).
+- Lệnh ghi của nhân viên / quản lý: Model trả một `Command` (method + path + body), controller gửi qua `useCommand` / `useManagerCommand` để bấm lại sau lỗi mạng không ghi trùng.
+- Thêm API mới: thêm hàm vào model phù hợp → gọi từ hook controller → hiển thị ở view.
+
+### Các trang (đường dẫn trong `app/`) và màn hình
+
+```
+/                                trang gốc (khách mở tên miền không qua QR)
+/ban/[maBan]                     vào bàn: kiểm tra QR (CC02) → tên + SĐT + Turnstile → KH01   views/guest/entry
+/ban/[maBan]/ket-thuc            phiên máy đã kết thúc                                          views/guest/ended
+/ban/[maBan]/(trong-ban)/        các trang sau khi vào bàn (GuestProvider + khung 4 tab)        views/guest/shell
+  thuc-don                       thực đơn, giỏ, gửi đơn (KH03, KH05)                             views/guest/menu
+  don                            đơn đã gọi (KH04, KH07)                                         views/guest/orders
+  hoa-don                        hóa đơn, yêu cầu thanh toán (KH08–KH10)                         views/guest/bill
+  chat                           chat với quầy (KH14, KH15)                                      views/guest/chat
+/nhan-vien/dang-nhap             S01 đăng nhập (XT01); S02 báo cần mạng quán                     views/shared/login, views/staff/network
+/nhan-vien/(lam-viec)/           cần phiên nhân viên (StaffProvider + sidebar)                   views/staff/shell
+  (trang chính)                  S03 bàn ăn, khách gọi nhân viên (NV01, NV27, NV28)              views/staff/tables
+  ban/[maBan]                    S05 chi tiết bàn, đơn của bàn, chat (NV04, NV17, NV47, NV48)    views/staff/table
+    mo-luot                      S04 mở lượt (NV03)                                              views/staff/open-visit
+    khach-thoi-gian              S09–S15 thêm / bớt / sửa khách, nâng gói, gia hạn (NV05–NV10)  views/staff/guest-time
+    thiet-bi                     S06/S08 máy khách, thu hồi, sửa tên / SĐT (NV13, NV16, NV49)    views/staff/devices
+    bill                         S25–S35 chốt, hủy chốt, phiếu, thu tiền, hoàn tiền, đóng lượt   views/staff/bill
+  don, don/[orderId]             S16–S23 đơn gọi món: duyệt, từ chối, giao, loại phần (NV17–NV25) views/staff/orders, views/staff/order
+  giao-mon                       các phần chưa giao của mọi bàn                                  views/staff/delivery
+  con-het                        S24 còn / hết món (NV22, NV23)                                  views/staff/availability
+  thanh-toan                     yêu cầu thanh toán (NV29, NV30)                                 views/staff/payments
+  hang-doi-in                    S36–S38 hàng đợi in, kiểm tra giấy, in lại (NV41–NV44)          views/staff/print-queue
+  doi-chieu                      S40 đối chiếu phiếu giấy (NV45, NV46)                           views/staff/paper
+/quan-ly/dang-nhap               M01/M02 đăng nhập quản lý (XT02)                                views/shared/login
+/quan-ly/(quan-tri)/             cần phiên quản lý (ManagerProvider + sidebar, PWA)              views/manager/shell
+  (trang chính)                  M03 tổng quan (QL01, QL02)                                      views/manager/overview
+  doanh-thu, tien-vao-ra         M04–M06 doanh thu, tiền vào / ra (QL02, QL03)                   views/manager/revenue, cash-flow
+  khach-hang, thoi-gian          M10, M11, M13 khách, thời gian bàn, thời gian chờ món (QL04–QL06) views/manager/guests, times
+  bill, bill/[invoiceId]         M07–M09, M12 tra cứu bill, chi tiết, ảnh chứng từ (QL07–QL10)   views/manager/invoices
+  thuc-don, mon-moi, [dishId], nhom  M14–M17 thực đơn, món, ảnh, nhóm (QL11–QL19)               views/manager/menu, menu-groups
+  chinh-sach, [policyId]         M18–M21 bảng giá, soạn nháp, công bố (QL20–QL24)                views/manager/policies
+  nhan-chuyen-khoan              M22 tài khoản nhận tiền (QL25, QL26)                            views/manager/bank
+  nhan-vien                      M23–M25 tài khoản nhân viên (QL27–QL30)                         views/manager/employees
+  ban                            bàn & mã QR (QL31, QL32)                                        views/manager/tables
+  cai-dat                        M26 cài app, phiên đang đăng nhập                               views/manager/settings
+```
+
+`(trong-ban)`, `(lam-viec)`, `(quan-tri)` có ngoặc là *route group*: không thêm gì vào URL, `/ban/B01/thuc-don` vẫn là `/ban/B01/thuc-don`.
 
 ## Quy ước
 
-**Gọi API:** luôn dùng `api()` trong `lib/api.ts`, không gọi `fetch` trực tiếp.
+**Gọi API:** controller gọi hàm trong `models/*.model.ts`, không gọi `fetch` hay `api()` trực tiếp. Mọi hàm model đi qua `api()` trong `models/api.ts`.
 
 ```ts
 const { csrf } = useGuest();
-const orders = await api<Page<Order>>('GET', '/guest/current/orders');
-await api('POST', `/guest/current/orders/${id}/cancel`, { csrf, body: { reason: null } });
+const orders = await OrderModel.tableOrders();                       // KH04, đọc hết các trang
+await OrderModel.cancelMyOrder(id, { csrf, body: { reason: null } }); // KH07
 ```
 
 - Đường dẫn bỏ phần `/api/v1`. Hàm tự gửi `X-API-Contract: ui-v1` và tự tạo `Idempotency-Key` cho lệnh ghi.
 - Kết quả trả về là phần `data` (null nếu backend không gửi dữ liệu).
 - Lệnh ghi của khách cần `csrf` (lấy từ `useGuest()`).
-- Lỗi ném `ApiError` có `status`, `code` và `message` tiếng Việt, hiện thẳng cho khách bằng `errorText(error)`. Gặp mã mới thì thêm câu vào `lib/errors.ts`.
-- Khi bấm "gửi lại" sau lỗi mạng, giữ nguyên `idempotencyKey` của lần đầu để backend không tạo trùng. Xem cách làm ở `send()` trong `MenuScreen.tsx`.
+- Lỗi ném `ApiError` có `status`, `code` và `message` tiếng Việt, hiện thẳng cho khách bằng `errorText(error)`. Gặp mã mới thì thêm câu vào `models/errors.ts`.
+- Khi bấm "gửi lại" sau lỗi mạng, giữ nguyên `idempotencyKey` của lần đầu để backend không tạo trùng. Xem cách làm ở `send()` trong `controllers/guest/use-menu.ts`.
 
 **Phiên khách:** trang trong `(trong-ban)` gọi `useGuest()` để có `session` (bàn, lượt, tên khách, `canOrder`, `orderDeadline`, `chatLastMessageAt`…), `csrf`, `now()` (giờ theo máy chủ), `refresh()` và `notify(text)` (hiện thông báo nhỏ). GuestProvider tự lo SSE:
 
@@ -176,9 +156,9 @@ await api('POST', `/guest/current/orders/${id}/cancel`, { csrf, body: { reason: 
 
 **Phiên nhân viên:** trang trong `nhan-vien/(lam-viec)` gọi `useStaff()` để có `account`, `csrf`, `tables` (NV01, tự cập nhật qua SSE HT02), `version` (tăng mỗi khi danh sách bàn đổi, dùng làm điều kiện tải lại dữ liệu riêng của màn), `now`, `refreshTables()`, `notify(text, 'ok' | 'error')` và `logout()`. Hết phiên (401) thì tự về trang đăng nhập rồi quay lại đúng trang đang mở. Đường dẫn bàn dùng mã bàn (`/nhan-vien/ban/B03`), đổi sang id bàn bằng `tables`.
 
-**Không có trong SSE:** backend chỉ báo khi lượt đổi. Đơn được duyệt/giao, bill đổi hay tin chat mới (ngoài `chatLastMessageAt`) không có sự kiện riêng. Trang Đơn và Hóa đơn nên tải lại mỗi 10–15 giây và khi quay lại tab, giống cách `MenuScreen` tải lại thực đơn.
+**Không có trong SSE:** backend chỉ báo khi lượt đổi. Đơn được duyệt/giao, bill đổi hay tin chat mới (ngoài `chatLastMessageAt`) không có sự kiện riêng. Trang Đơn và Hóa đơn nên tải lại mỗi 10–15 giây và khi quay lại tab, giống cách `useMenu` (controllers/guest/use-menu.ts) tải lại thực đơn.
 
-**Giao diện:** mỗi màn một file `.module.css` cạnh component, dùng biến màu trong `globals.css` (`var(--forest)`, `var(--action)`…).
+**Giao diện:** mỗi màn một file `.module.css` cạnh component trong `views/`, dùng biến màu trong `globals.css` (`var(--forest)`, `var(--action)`…).
 
 - Nút chính dùng class toàn cục `btn`, nút phụ thêm `btn-ghost`.
 - Hiệu ứng vào màn dùng `fade-up d1…d5`.
@@ -186,9 +166,9 @@ await api('POST', `/guest/current/orders/${id}/cancel`, { csrf, body: { reason: 
 
 ## Làm tiếp web khách
 
-Làm theo mẫu `thuc-don/MenuScreen.tsx`: `'use client'`, `useGuest()`, `api()`, CSS module riêng; `page.tsx` chỉ render component.
+Làm theo mẫu thực đơn: hàm API trong `models/order.model.ts`, hook `controllers/guest/use-menu.ts` (`useGuest()`, gọi model), giao diện `views/guest/menu/MenuScreen.tsx` + CSS module riêng; `app/.../page.tsx` chỉ render màn hình.
 
-### 1. Đơn đã gọi — `(trong-ban)/don/` (đã làm 24/11, xem OrdersScreen.tsx)
+### 1. Đơn đã gọi — `(trong-ban)/don/` (đã làm 24/11, xem views/guest/orders + controllers/guest/use-orders.ts)
 
 - KH04 `GET /guest/current/orders` trả `{ items, nextCursor }`. Mỗi đơn có:
   - `id`, `status` (`pending` / `approved` / `completed` / `cancelled`…), `receivedAt`, `note`, `guestName` (người gọi), `creatorSessionId`;
@@ -197,14 +177,14 @@ Làm theo mẫu `thuc-don/MenuScreen.tsx`: `'use client'`, `useGuest()`, `api()`
 - Sửa đơn chờ (KH13, cần `If-Match`) để sau, không bắt buộc.
 - Thiết kế: bộ 01-khach-hang, nhóm màn đơn đã gọi.
 
-### 2. Hóa đơn — `(trong-ban)/hoa-don/` (đã làm 24/11, xem BillScreen.tsx)
+### 2. Hóa đơn — `(trong-ban)/hoa-don/` (đã làm 24/11, xem views/guest/bill + controllers/guest/use-bill.ts)
 
 - KH08 `GET /guest/current/bill` trả `{ status, guestInfo, items[{ description, amountVnd }], total, refunds, overpaymentPendingVnd }`. `amountVnd` là **tổng dòng**, không nhân số lượng. Định dạng tiền bằng `vnd()`.
 - KH09 `GET /guest/current/payment-request` trả `null` khi chưa yêu cầu. KH10 `POST /guest/current/payment-requests` `{}` để gọi thanh toán; nhiều máy cùng bấm vẫn chỉ một yêu cầu.
 - Web khách **không** hiện QR chuyển khoản. QR chỉ in trên phiếu của nhân viên.
 - Thiết kế: `khach-hoa-don`.
 
-### 3. Chat với quầy — `(trong-ban)/chat/` (đã làm 24/11, xem ChatScreen.tsx)
+### 3. Chat với quầy — `(trong-ban)/chat/` (đã làm 24/11, xem views/guest/chat + controllers/guest/use-chat.ts)
 
 - KH14 `GET /guest/current/chat` trả `{ closed, messages[{ id, senderRole, text, sentAt }] }`. KH15 `POST /guest/current/chat` `{ text }` (1–500 ký tự), không cần Idempotency-Key.
 - Khi mở màn, ghi `writeLocal(keys.chatRead(session.visit.id), new Date().toISOString())` để tắt chấm đỏ ở tab Chat.

@@ -1,11 +1,11 @@
 'use client';
 
 import { usePayments } from '@/controllers/staff/use-payments';
+import { ArrowRight, Check, Info } from 'lucide-react';
+import Link from 'next/link';
 import { clock } from '@/views/shared/format';
 import ui from '@/views/shared/ui.module.css';
 import styles from '@/views/staff/payments/payments.module.css';
-import { ArrowRight, Check, Info } from 'lucide-react';
-import Link from 'next/link';
 
 // Thanh toán: nơi gom việc tiền của ca.
 // - Yêu cầu thanh toán (NV29): khách bấm trên web. Đây chỉ là thông báo; Tiếp nhận (NV30) cho biết đã có người

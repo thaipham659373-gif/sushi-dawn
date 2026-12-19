@@ -1,9 +1,9 @@
 'use client';
 
-import { PASSWORD_MIN, randomPassword } from '@/models/password';
-import styles from '@/views/manager/employees/employees.module.css';
 import { Eye, EyeOff, Wand2 } from 'lucide-react';
 import { useState } from 'react';
+import { PASSWORD_MIN, randomPassword } from '@/models/password';
+import styles from '@/views/manager/employees/employees.module.css';
 
 // Ô mật khẩu cho quản lý đặt cho nhân viên: hiện/ẩn và nút tạo ngẫu nhiên (≥ 12 ký tự).
 export function PasswordField({

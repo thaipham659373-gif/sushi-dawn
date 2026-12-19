@@ -1,6 +1,7 @@
 'use client';
 
 import { businessDate } from '@/models/manager/bill-data';
+import ui from '@/views/shared/ui.module.css';
 import {
   type GroupBy,
   PRESETS,
@@ -11,7 +12,6 @@ import {
   validPeriod,
 } from '@/models/manager/period';
 import styles from '@/views/manager/report/report.module.css';
-import ui from '@/views/shared/ui.module.css';
 
 // Bộ chọn kỳ báo cáo: kỳ có sẵn (hôm nay, hôm qua, 7 ngày, tháng này, năm nay) hoặc khoảng ngày tùy chọn;
 // tùy màn có thêm "Xem theo ngày / tháng / năm" cho biểu đồ.

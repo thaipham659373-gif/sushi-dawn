@@ -1,5 +1,5 @@
 // ============================================================================
-// lib/password.ts — MẬT KHẨU NGẪU NHIÊN CHO TÀI KHOẢN NHÂN VIÊN
+// models/password.ts — MẬT KHẨU NGẪU NHIÊN CHO TÀI KHOẢN NHÂN VIÊN
 // ----------------------------------------------------------------------------
 // Dùng ở màn quản lý Tài khoản nhân viên: PasswordField (nút tạo ngẫu nhiên),
 // CreatePanel / ManagePanel (kiểm tra đủ độ dài PASSWORD_MIN).

@@ -9,6 +9,7 @@ import type { Policy } from '@/models/types/manager';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+/** Giá đã chốt với quán, dùng khi chưa có phiên bản nào để sao chép. */
 export const DEFAULT_RATES = [
   { kind: 'package', minutes: 60, age: 'adult', amount: '179000' },
   { kind: 'package', minutes: 60, age: 'child', amount: '125300' },

@@ -153,6 +153,7 @@ export function useDishEditor({ dishId }: { dishId?: string }) {
     }
     router.push('/quan-ly/thuc-don?luu=' + old.id);
   };
+  /** QL18: tải ảnh lên. Trả câu lỗi hoặc null. */
   const uploadImage = async (id: string, file: File): Promise<string | null> => {
     let etag: string;
     try {

@@ -1,10 +1,10 @@
 'use client';
 
 import { useSettings } from '@/controllers/manager/use-settings';
-import { dateTime } from '@/models/manager/bill-data';
-import styles from '@/views/manager/settings/settings.module.css';
-import ui from '@/views/shared/ui.module.css';
 import { CheckCircle2, Download, Info, LogOut, MonitorSmartphone, ShieldCheck } from 'lucide-react';
+import { dateTime } from '@/models/manager/bill-data';
+import ui from '@/views/shared/ui.module.css';
+import styles from '@/views/manager/settings/settings.module.css';
 
 // M26 · Cài app quản lý (PWA) + tài khoản đang đăng nhập + giới hạn quyền của vai trò quản lý.
 // Chrome / Edge có nút cài trực tiếp; Safari trên iPhone phải dùng "Thêm vào MH chính".

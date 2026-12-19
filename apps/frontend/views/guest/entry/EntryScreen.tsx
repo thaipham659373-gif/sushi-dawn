@@ -1,10 +1,10 @@
 'use client';
 
 import { useEntry } from '@/controllers/guest/use-entry';
-import styles from '@/views/guest/entry/entry.module.css';
+import Link from 'next/link';
 import { TableBadge, TopBar } from '@/views/shared/Brand';
 import { Turnstile } from '@/views/shared/Turnstile';
-import Link from 'next/link';
+import styles from '@/views/guest/entry/entry.module.css';
 
 // Luồng vào bàn (thiết kế: Main.dc.html + khach-loi-vao-ban.dc.html):
 // 1. Máy đã có phiên của đúng bàn này → vào thẳng thực đơn (quét lại QR không phải nhập lại).

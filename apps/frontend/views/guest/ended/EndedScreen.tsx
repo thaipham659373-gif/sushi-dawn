@@ -1,9 +1,9 @@
 'use client';
 
 import { useEnded } from '@/controllers/guest/use-ended';
-import styles from '@/views/guest/ended/ended.module.css';
-import { TableBadge, TopBar } from '@/views/shared/Brand';
 import Link from 'next/link';
+import { TableBadge, TopBar } from '@/views/shared/Brand';
+import styles from '@/views/guest/ended/ended.module.css';
 
 // Phiên máy kết thúc khi bàn thanh toán đủ (lượt đóng) hoặc nhân viên thu hồi máy.
 // Backend hiện trả cùng một lỗi 401 cho cả hai nên màn này nói chung cho cả hai trường hợp

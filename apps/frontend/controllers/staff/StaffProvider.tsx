@@ -1,14 +1,15 @@
 'use client';
 
-import { SessionWait, Toasts, useSession, useToasts, type Toast } from '@/controllers/shared/session';
-import { isApiError } from '@/models/api';
+import { SessionWait, Toasts } from '@/views/shared/SessionViews';
 import * as AuthModel from '@/models/auth.model';
 import * as EventModel from '@/models/event.model';
 import * as TableModel from '@/models/table.model';
-import type { Page, StaffAccount, StaffSessionInfo, StaffTable } from '@/models/types/staff';
-import { NetworkDenied } from '@/views/staff/network/NetworkDenied';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { isApiError } from '@/models/api';
+import type { Page, StaffAccount, StaffSessionInfo, StaffTable } from '@/models/types/staff';
+import { NetworkDenied } from '@/views/staff/network/NetworkDenied';
+import { useSession, useToasts, type Toast } from '@/controllers/shared/session';
 
 // Giữ phiên nhân viên cho mọi trang trong /nhan-vien (trừ trang đăng nhập):
 // - XT03 (GET /auth/staff/session): biết ai đang đăng nhập và lấy csrfToken cho lệnh ghi.

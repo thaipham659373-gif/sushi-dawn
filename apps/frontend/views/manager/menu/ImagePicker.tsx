@@ -1,11 +1,11 @@
 'use client';
 
 import { Props, useImagePicker } from '@/controllers/manager/use-image-picker';
-import { IMAGE_TYPES } from '@/models/manager/menu-data';
+import { ImagePlus, Trash2 } from 'lucide-react';
+import ui from '@/views/shared/ui.module.css';
 import { DishThumb } from '@/views/manager/menu/DishThumb';
 import styles from '@/views/manager/menu/dish.module.css';
-import ui from '@/views/shared/ui.module.css';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { IMAGE_TYPES } from '@/models/manager/menu-data';
 
 // M15Upload · Ảnh món (không bắt buộc).
 // - Món mới: chọn ảnh để xem trước, ảnh được tải lên ngay sau khi tạo món (`onPick`).

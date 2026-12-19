@@ -3,7 +3,7 @@ import { LoginForm } from '@/views/shared/login/LoginForm';
 
 export const metadata: Metadata = { title: 'Đăng nhập quản lý' };
 
-// M01 · Đăng nhập quản lý. Giao diện dùng chung ở components/noi-bo/LoginForm.
+// M01 · Đăng nhập quản lý. Giao diện dùng chung ở views/shared/login/LoginForm.
 // `?tiep=` là trang cần quay lại sau khi đăng nhập (ManagerProvider gắn vào khi phiên hết hạn giữa chừng).
 export default async function ManagerLoginPage({
   searchParams,

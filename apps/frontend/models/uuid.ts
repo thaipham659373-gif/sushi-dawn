@@ -1,8 +1,8 @@
 // ============================================================================
-// lib/uuid.ts — TẠO MÃ NGẪU NHIÊN KHÔNG TRÙNG (UUID)
+// models/uuid.ts — TẠO MÃ NGẪU NHIÊN KHÔNG TRÙNG (UUID)
 // ----------------------------------------------------------------------------
 // Ví dụ kết quả: "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90"
-// Dùng làm mã chống ghi trùng (Idempotency-Key) trong lib/api.ts, use-command.ts,
+// Dùng làm mã chống ghi trùng (Idempotency-Key) trong models/api.ts, use-command.ts,
 // use-manager-command.ts, và một số màn gửi lệnh (MenuScreen, BillScreen, OpenVisitScreen...).
 // ============================================================================
 

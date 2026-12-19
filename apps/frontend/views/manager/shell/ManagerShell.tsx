@@ -1,8 +1,6 @@
 'use client';
 
 import { useManagerShell } from '@/controllers/manager/use-manager-shell';
-import { LogoMark } from '@/views/shared/Brand';
-import styles from '@/views/shared/shell.module.css';
 import {
   BarChart3,
   BookOpen,
@@ -20,6 +18,8 @@ import {
   WifiOff,
 } from 'lucide-react';
 import Link from 'next/link';
+import { LogoMark } from '@/views/shared/Brand';
+import styles from '@/views/shared/shell.module.css';
 
 // Khung app quản lý (03-quan-ly): sidebar trái "QUẢN TRỊ & BÁO CÁO" (thu thành thanh ngang trên
 // màn hẹp), thanh trên, vùng nội dung. Mất mạng thì hiện dải báo offline (M27).

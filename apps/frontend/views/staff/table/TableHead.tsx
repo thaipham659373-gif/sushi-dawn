@@ -1,10 +1,10 @@
 'use client';
 
 import { useTableHead } from '@/controllers/staff/use-table-head';
-import type { StaffTable } from '@/models/types/staff';
-import ui from '@/views/shared/ui.module.css';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import type { StaffTable } from '@/models/types/staff';
+import ui from '@/views/shared/ui.module.css';
 
 // Đầu trang dùng chung cho các trang của một bàn: nút về Bàn ăn, tiêu đề, nhãn trạng thái và
 // thanh chuyển giữa Tổng quan / Khách & thời gian / Thiết bị / Bill & thu tiền.
